@@ -3,27 +3,94 @@ let graficoServicos = null;
 
 
 // ===============================
+// RESUMO DASHBOARD
+// ===============================
+
+
+fetch(`${API}/dashboard/resumo`)
+
+    .then(res => res.json())
+
+    .then(dados => {
+
+
+        const clientes =
+            document.getElementById("totalClientes");
+
+
+        const agendamentos =
+            document.getElementById("totalAgendamentos");
+
+
+        const realizados =
+            document.getElementById("totalRealizados");
+
+
+        const faturamento =
+            document.getElementById("faturamento");
+
+
+
+        if (clientes) {
+
+            clientes.innerHTML = dados.clientes;
+
+        }
+
+
+        if (agendamentos) {
+
+            agendamentos.innerHTML = dados.agendamentos;
+
+        }
+
+
+        if (realizados) {
+
+            realizados.innerHTML = dados.realizados;
+
+        }
+
+
+        if (faturamento) {
+
+            faturamento.innerHTML =
+                Number(dados.faturamento)
+                    .toLocaleString("pt-BR", {
+                        style: "currency",
+                        currency: "BRL"
+                    });
+
+        }
+
+
+    })
+
+    .catch(err => console.log(err));
+
+
+// ===============================
 // CLIENTES
 // ===============================
 
 
 fetch(`${API}/clientes`)
 
-.then(res => res.json())
+    .then(res => res.json())
 
-.then(clientes => {
-
-
-    const lista = document.getElementById("listaClientes");
+    .then(clientes => {
 
 
-    if(lista){
+        const lista = document.getElementById("listaClientes");
 
 
-        clientes.forEach(cliente => {
+        if (lista) {
 
 
-            lista.innerHTML += `
+            clientes.forEach(cliente => {
+
+
+                lista.innerHTML += `
 
             <div class="cliente-card">
 
@@ -59,26 +126,17 @@ fetch(`${API}/clientes`)
             `;
 
 
-        });
+            });
 
 
-    }
+        }
 
 
-    const totalClientes =
-    document.getElementById("totalClientes");
 
 
-    if(totalClientes){
+    })
 
-        totalClientes.innerHTML = clientes.length;
-
-    }
-
-
-})
-
-.catch(err => console.log(err));
+    .catch(err => console.log(err));
 
 
 
@@ -90,71 +148,71 @@ fetch(`${API}/clientes`)
 
 
 const formulario =
-document.getElementById("formCliente");
+    document.getElementById("formCliente");
 
 
-if(formulario){
+if (formulario) {
 
 
-formulario.addEventListener("submit", e => {
+    formulario.addEventListener("submit", e => {
 
 
-    e.preventDefault();
-
-
-
-    const cliente = {
-
-
-        nome:
-        document.getElementById("nome").value,
-
-
-        telefone:
-        document.getElementById("telefone").value
-
-
-    };
+        e.preventDefault();
 
 
 
-    fetch(`${API}/clientes`,{
+        const cliente = {
 
 
-        method:"POST",
+            nome:
+                document.getElementById("nome").value,
 
 
-        headers:{
+            telefone:
+                document.getElementById("telefone").value
 
 
-            "Content-Type":"application/json"
+        };
 
 
-        },
+
+        fetch(`${API}/clientes`, {
 
 
-        body:JSON.stringify(cliente)
+            method: "POST",
 
 
-    })
+            headers: {
 
 
-    .then(res => res.json())
+                "Content-Type": "application/json"
 
 
-    .then(()=>{
+            },
 
 
-        alert("Cliente cadastrado!");
+            body: JSON.stringify(cliente)
 
 
-        location.reload();
+        })
+
+
+            .then(res => res.json())
+
+
+            .then(() => {
+
+
+                alert("Cliente cadastrado!");
+
+
+                location.reload();
+
+
+            });
 
 
     });
-
-
-});
 
 
 }
@@ -169,51 +227,51 @@ formulario.addEventListener("submit", e => {
 // ===============================
 
 
-function editarCliente(id,nome,telefone){
+function editarCliente(id, nome, telefone) {
 
 
     const novoNome =
-    prompt("Novo nome:",nome);
+        prompt("Novo nome:", nome);
 
 
 
-    if(novoNome === null)
-    return;
+    if (novoNome === null)
+        return;
 
 
 
     const novoTelefone =
-    prompt("Novo telefone:",telefone);
+        prompt("Novo telefone:", telefone);
 
 
 
-    if(novoTelefone === null)
-    return;
+    if (novoTelefone === null)
+        return;
 
 
 
-    fetch(`${API}/clientes/${id}`,{
+    fetch(`${API}/clientes/${id}`, {
 
 
-        method:"PUT",
+        method: "PUT",
 
 
-        headers:{
+        headers: {
 
 
-            "Content-Type":"application/json"
+            "Content-Type": "application/json"
 
 
         },
 
 
-        body:JSON.stringify({
+        body: JSON.stringify({
 
 
-            nome:novoNome,
+            nome: novoNome,
 
 
-            telefone:novoTelefone
+            telefone: novoTelefone
 
 
         })
@@ -222,16 +280,16 @@ function editarCliente(id,nome,telefone){
     })
 
 
-    .then(res=>res.json())
+        .then(res => res.json())
 
 
-    .then(()=>{
+        .then(() => {
 
 
-        location.reload();
+            location.reload();
 
 
-    });
+        });
 
 
 
@@ -246,31 +304,31 @@ function editarCliente(id,nome,telefone){
 // ===============================
 
 
-function excluirCliente(id){
+function excluirCliente(id) {
 
 
-    fetch(`${API}/clientes/${id}`,{
+    fetch(`${API}/clientes/${id}`, {
 
 
-        method:"DELETE"
+        method: "DELETE"
 
 
     })
 
 
-    .then(res=>res.json())
+        .then(res => res.json())
 
 
-    .then(resultado=>{
+        .then(resultado => {
 
 
-        alert(resultado.mensagem);
+            alert(resultado.mensagem);
 
 
-        location.reload();
+            location.reload();
 
 
-    });
+        });
 
 
 }
@@ -281,23 +339,23 @@ function excluirCliente(id){
 
 fetch(`${API}/servicos`)
 
-.then(res => res.json())
+    .then(res => res.json())
 
-.then(servicos => {
-
-
-    const lista =
-    document.getElementById("listaServicos");
+    .then(servicos => {
 
 
-
-    if(lista){
-
-
-        servicos.forEach(servico => {
+        const lista =
+            document.getElementById("listaServicos");
 
 
-            lista.innerHTML += `
+
+        if (lista) {
+
+
+            servicos.forEach(servico => {
+
+
+                lista.innerHTML += `
 
 
             <div class="cliente-card">
@@ -324,168 +382,134 @@ fetch(`${API}/servicos`)
             `;
 
 
-        });
+            });
 
-
-    }
-
-
-
-
-    const totalServicos =
-    document.getElementById("totalServicos");
-
-
-    if(totalServicos){
-
-
-        totalServicos.innerHTML =
-        servicos.length;
-
-
-    }
-
-
-})
-
-.catch(err=>console.log(err));
-
-
-
-
-
-
-
-// ===============================
-// FATURAMENTO
-// ===============================
-
-fetch(`${API}/dashboard/faturamento`)
-.then(res => res.json())
-.then(dados => {
-
-    const faturamento = document.getElementById("faturamento");
-
-    if(!faturamento) return;
-
-    faturamento.innerHTML =
-        Number(dados.faturamento).toLocaleString("pt-BR", {
-            style: "currency",
-            currency: "BRL"
-        });
-
-})
-.catch(err => console.log(err));
-
-
-
-
-
-
-
-// ===============================
-// GRÁFICO SERVIÇOS POPULARES
-// ===============================
-
-
-// ===============================
-// GRÁFICO SERVIÇOS POPULARES
-// ===============================
-
-function carregarGrafico(){
-
-
-    fetch(`${API}/dashboard/servicos-populares`)
-
-
-    .then(res=>res.json())
-
-
-    .then(dados=>{
-
-
-        const canvas =
-        document.getElementById("graficoServicos");
-
-
-        if(!canvas)
-        return;
-
-
-
-        const nomes =
-        dados.map(item=>item.nome);
-
-
-
-        const quantidades =
-        dados.map(item=>item.quantidade);
-
-
-
-        // apaga gráfico antigo
-        if(graficoServicos){
-
-            graficoServicos.destroy();
 
         }
 
 
 
-        graficoServicos = new Chart(
-            canvas.getContext("2d"),
-            {
+
+        const totalServicos =
+            document.getElementById("totalServicos");
 
 
-                type:"pie",
+        if (totalServicos) {
 
 
-                data:{
+            totalServicos.innerHTML =
+                servicos.length;
 
 
-                    labels:nomes,
+        }
 
 
-                    datasets:[{
+    })
+
+    .catch(err => console.log(err));
 
 
-                        data:quantidades,
+// ===============================
+// GRÁFICO SERVIÇOS POPULARES
+// ===============================
+
+function carregarGrafico() {
 
 
-                        backgroundColor:[
-
-                            "#00aaff",
-                            "#22d3ee",
-                            "#006eff",
-                            "#00c853",
-                            "#ff9800",
-                            "#9c27b0"
-
-                        ]
+    fetch(`${API}/dashboard/servicos-populares`)
 
 
-                    }]
+        .then(res => res.json())
 
 
-                },
+        .then(dados => {
 
 
-                options:{
+            const canvas =
+                document.getElementById("graficoServicos");
 
 
-                    responsive:true,
+            if (!canvas)
+                return;
 
 
-                    maintainAspectRatio:false,
+
+            const nomes =
+                dados.map(item => item.nome);
 
 
-                    plugins:{
+
+            const quantidades =
+                dados.map(item => item.quantidade);
 
 
-                        legend:{
+
+            // apaga gráfico antigo
+            if (graficoServicos) {
+
+                graficoServicos.destroy();
+
+            }
 
 
-                            position:"bottom"
+
+            graficoServicos = new Chart(
+                canvas.getContext("2d"),
+                {
+
+
+                    type: "pie",
+
+
+                    data: {
+
+
+                        labels: nomes,
+
+
+                        datasets: [{
+
+
+                            data: quantidades,
+
+
+                            backgroundColor: [
+
+                                "#00aaff",
+                                "#22d3ee",
+                                "#006eff",
+                                "#00c853",
+                                "#ff9800",
+                                "#9c27b0"
+
+                            ]
+
+
+                        }]
+
+
+                    },
+
+
+                    options: {
+
+
+                        responsive: true,
+
+
+                        maintainAspectRatio: false,
+
+
+                        plugins: {
+
+
+                            legend: {
+
+
+                                position: "bottom"
+
+
+                            }
 
 
                         }
@@ -495,16 +519,13 @@ function carregarGrafico(){
 
 
                 }
+            );
 
 
-            }
-        );
+        })
 
 
-    })
-
-
-    .catch(err=>console.log(err));
+        .catch(err => console.log(err));
 
 
 }
@@ -523,30 +544,30 @@ carregarGrafico();
 fetch(`${API}/dashboard/proximos-atendimentos`)
 
 
-.then(res=>res.json())
+    .then(res => res.json())
 
 
-.then(atendimentos=>{
+    .then(atendimentos => {
 
 
-    const lista =
-    document.getElementById("listaAtendimentos");
-
-
-
-    if(!lista)
-    return;
+        const lista =
+            document.getElementById("listaAtendimentos");
 
 
 
-    lista.innerHTML="";
+        if (!lista)
+            return;
 
 
 
-    if(atendimentos.length === 0){
+        lista.innerHTML = "";
 
 
-        lista.innerHTML = `
+
+        if (atendimentos.length === 0) {
+
+
+            lista.innerHTML = `
 
         <p>
             Nenhum atendimento próximo.
@@ -555,19 +576,19 @@ fetch(`${API}/dashboard/proximos-atendimentos`)
         `;
 
 
-        return;
+            return;
 
 
-    }
+        }
 
 
 
 
 
-    atendimentos.forEach(atendimento=>{
+        atendimentos.forEach(atendimento => {
 
 
-        lista.innerHTML += `
+            lista.innerHTML += `
 
 
         <div class="atendimento-card">
@@ -585,7 +606,7 @@ fetch(`${API}/dashboard/proximos-atendimentos`)
 
             <p>
                 📅 ${new Date(atendimento.data)
-                .toLocaleDateString("pt-BR")}
+                    .toLocaleDateString("pt-BR")}
             </p>
 
 
@@ -608,76 +629,76 @@ data-id="${atendimento.id}">
         `;
 
 
-    });
+        });
 
-    document.querySelectorAll(".btn-realizado").forEach(botao => {
-
-
-    botao.addEventListener("click", ()=>{
+        document.querySelectorAll(".btn-realizado").forEach(botao => {
 
 
-        const id = botao.dataset.id;
+            botao.addEventListener("click", () => {
 
 
-        const card = botao.closest(".atendimento-card");
+                const id = botao.dataset.id;
 
 
-        marcarRealizado(id, card);
+                const card = botao.closest(".atendimento-card");
 
 
-    });
+                marcarRealizado(id, card);
 
 
-});
+            });
+
+
+        });
 
 
 
-})
+    })
 
-.catch(err=>console.log(err));
+    .catch(err => console.log(err));
 
 // ===============================
 // MARCAR COMO REALIZADO
 // ===============================
 
 
-function marcarRealizado(id, card){
+function marcarRealizado(id, card) {
 
 
     fetch(`${API}/agendamentos/${id}/realizado`, {
 
-        method:"PUT"
+        method: "PUT"
 
     })
 
 
-    .then(resposta => resposta.json())
+        .then(resposta => resposta.json())
 
 
-   .then(resultado => {
+        .then(resultado => {
 
 
-    console.log(resultado.mensagem);
+            console.log(resultado.mensagem);
 
 
-    card.remove();
+            card.remove();
 
 
-    carregarGrafico();
+            carregarGrafico();
 
 
-})
+        })
 
-    .catch(erro => {
-
-
-        console.log(
-            "Erro ao marcar realizado:",
-            erro
-        );
+        .catch(erro => {
 
 
-    });
+            console.log(
+                "Erro ao marcar realizado:",
+                erro
+            );
+
+
+        });
 
 
 }
@@ -692,7 +713,7 @@ function marcarRealizado(id, card){
 // ===============================
 
 
-document.addEventListener("mousemove",(e)=>{
+document.addEventListener("mousemove", (e) => {
 
 
     document.documentElement.style.setProperty(

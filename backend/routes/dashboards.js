@@ -5,14 +5,100 @@ const router = express.Router();
 const conexao = require("../database/conexao");
 
 
+
+// ===============================
+// RESUMO DASHBOARD
+// ===============================
+
+router.get("/resumo", (req, res) => {
+
+
+    const sql = `
+
+    SELECT
+
+        (SELECT COUNT(*)
+        FROM usuarios
+        WHERE tipo = 'cliente') AS clientes,
+
+
+        (SELECT COUNT(*)
+        FROM agendamentos
+        WHERE status NOT IN ('cancelado')) AS agendamentos,
+
+
+        (SELECT COUNT(*)
+        FROM agendamentos
+        WHERE status = 'realizado') AS realizados,
+
+
+        COALESCE(
+
+            (SELECT SUM(servicos.preco)
+
+            FROM agendamentos
+
+            INNER JOIN servicos
+
+            ON agendamentos.servico_id = servicos.id
+
+            WHERE agendamentos.status = 'realizado'),
+
+        0) AS faturamento
+
+    `;
+
+
+
+    conexao.query(sql, (erro, resultado) => {
+
+
+        if (erro) {
+
+
+            console.log(erro);
+
+
+            return res.status(500).json({
+
+                erro: "Erro ao buscar resumo"
+
+            });
+
+
+        }
+
+
+
+        res.json(resultado[0]);
+
+
+    });
+
+
+});
+
+
+
+
+
+
+// ===============================
+// SERVIÇOS POPULARES
+// ===============================
+
+
 router.get("/servicos-populares", (req, res) => {
 
 
     const sql = `
 
     SELECT 
+
         servicos.nome,
+
         COUNT(agendamentos.servico_id) AS quantidade
+
 
     FROM agendamentos
 
@@ -33,16 +119,22 @@ router.get("/servicos-populares", (req, res) => {
     `;
 
 
+
     conexao.query(sql, (erro, resultado) => {
 
 
         if (erro) {
 
+
             console.log(erro);
 
+
             return res.status(500).json({
-                erro: "Erro ao buscar serviços"
+
+                erro:"Erro ao buscar serviços"
+
             });
+
 
         }
 
@@ -54,43 +146,63 @@ router.get("/servicos-populares", (req, res) => {
 
 
 });
+
+
+
+
+
+
+
+// ===============================
+// PRÓXIMOS ATENDIMENTOS
+// ===============================
+
 
 router.get("/proximos-atendimentos", (req, res) => {
 
 
     const sql = `
 
-      SELECT 
-    agendamentos.id,
-    usuarios.nome AS cliente,
-    servicos.nome AS servico,
-    agendamentos.data,
-    agendamentos.horario
+    SELECT 
 
-        FROM agendamentos
+        agendamentos.id,
 
+        usuarios.nome AS cliente,
 
-        INNER JOIN usuarios
+        servicos.nome AS servico,
 
-        ON agendamentos.usuario_id = usuarios.id
+        agendamentos.data,
+
+        agendamentos.horario
 
 
-        INNER JOIN servicos
-
-        ON agendamentos.servico_id = servicos.id
+    FROM agendamentos
 
 
-WHERE agendamentos.status NOT IN ('cancelado','realizado')
+    INNER JOIN usuarios
 
-        AND agendamentos.data >= CURDATE()
-
-
-        ORDER BY agendamentos.data, agendamentos.horario
+    ON agendamentos.usuario_id = usuarios.id
 
 
-        LIMIT 5
+    INNER JOIN servicos
+
+    ON agendamentos.servico_id = servicos.id
+
+
+
+    WHERE agendamentos.status NOT IN ('cancelado','realizado')
+
+
+    AND agendamentos.data >= CURDATE()
+
+
+    ORDER BY agendamentos.data, agendamentos.horario
+
+
+    LIMIT 5
 
     `;
+
 
 
     conexao.query(sql, (erro, resultado) => {
@@ -98,11 +210,16 @@ WHERE agendamentos.status NOT IN ('cancelado','realizado')
 
         if (erro) {
 
+
             console.log(erro);
 
+
             return res.status(500).json({
-                erro: "Erro ao buscar atendimentos"
+
+                erro:"Erro ao buscar atendimentos"
+
             });
+
 
         }
 
@@ -115,57 +232,71 @@ WHERE agendamentos.status NOT IN ('cancelado','realizado')
 
 });
 
+
+
+
+
+
+
+// ===============================
+// FATURAMENTO
+// ===============================
+
+
 router.get("/faturamento", (req, res) => {
 
+
     const sql = `
+
         SELECT
-            COALESCE(SUM(servicos.preco), 0) AS faturamento
+
+            COALESCE(SUM(servicos.preco),0) AS faturamento
+
+
         FROM agendamentos
+
+
         INNER JOIN servicos
-            ON agendamentos.servico_id = servicos.id
+
+
+        ON agendamentos.servico_id = servicos.id
+
+
         WHERE agendamentos.status = 'realizado'
+
     `;
+
+
 
     conexao.query(sql, (erro, resultado) => {
 
+
         if (erro) {
+
+
             console.log(erro);
 
+
             return res.status(500).json({
-                erro: "Erro ao calcular faturamento"
+
+                erro:"Erro ao calcular faturamento"
+
             });
+
+
         }
+
 
         res.json(resultado[0]);
 
+
     });
 
+
 });
+
+
+
+
 
 module.exports = router;
-
-router.get("/faturamento", (req, res) => {
-
-    const sql = `
-        SELECT
-            COALESCE(SUM(servicos.preco), 0) AS faturamento
-        FROM agendamentos
-        INNER JOIN servicos
-            ON agendamentos.servico_id = servicos.id
-        WHERE agendamentos.status = 'realizado'
-    `;
-
-    conexao.query(sql, (erro, resultado) => {
-
-        if (erro) {
-            console.log(erro);
-            return res.status(500).json({
-                erro: "Erro ao calcular faturamento"
-            });
-        }
-
-        res.json(resultado[0]);
-
-    });
-
-});
