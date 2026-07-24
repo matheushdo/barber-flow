@@ -360,19 +360,22 @@ fetch(`${API}/servicos`)
 // FATURAMENTO
 // ===============================
 
+fetch(`${API}/dashboard/faturamento`)
+.then(res => res.json())
+.then(dados => {
 
-const faturamento =
-document.getElementById("faturamento");
+    const faturamento = document.getElementById("faturamento");
 
-
-if(faturamento){
-
+    if(!faturamento) return;
 
     faturamento.innerHTML =
-    "R$ 0,00";
+        Number(dados.faturamento).toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        });
 
-
-}
+})
+.catch(err => console.log(err));
 
 
 

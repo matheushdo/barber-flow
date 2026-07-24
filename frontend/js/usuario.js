@@ -1,163 +1,139 @@
 const API = "http://localhost:3000";
 
 
-// Cadastro
+// ==================== CADASTRO ====================
 
-const cadastro =
-document.getElementById("formCadastro");
+const cadastro = document.getElementById("formCadastro");
 
+if (cadastro) {
 
-if(cadastro){
+    cadastro.addEventListener("submit", e => {
 
+        e.preventDefault();
 
-cadastro.addEventListener("submit", e => {
+        const usuario = {
 
+            nome: document.getElementById("nome").value,
 
-e.preventDefault();
+            email: document.getElementById("email").value,
 
+            telefone: document.getElementById("telefone").value,
 
+            senha: document.getElementById("senha").value
 
-const usuario = {
+        };
 
+        fetch(`${API}/usuarios`, {
 
-nome:
-document.getElementById("nome").value,
+            method: "POST",
 
+            headers: {
 
-email:
-document.getElementById("email").value,
+                "Content-Type": "application/json"
 
+            },
 
-telefone:
-document.getElementById("telefone").value,
+            body: JSON.stringify(usuario)
 
+        })
 
-senha:
-document.getElementById("senha").value
+            .then(res => res.json())
 
+            .then(resultado => {
 
-};
+                if (resultado.erro) {
 
+                    alert(resultado.erro);
+                    return;
 
+                }
 
-fetch(`${API}/usuarios`,{
+                alert(resultado.mensagem || "Operação realizada com sucesso!");
 
+                window.location.href = "login.html";
 
-method:"POST",
+            })
 
+            .catch(() => {
 
-headers:{
+                alert("Erro ao conectar com o servidor.");
 
+            });
 
-"Content-Type":"application/json"
-
-
-},
-
-
-body:JSON.stringify(usuario)
-
-
-})
-
-
-.then(res => res.json())
-
-
-.then(resultado=>{
-
-
-alert(resultado.mensagem);
-
-
-window.location.href="login.html";
-
-
-});
-
-
-});
+    });
 
 }
 
 
 
-// Login
+// ==================== LOGIN ====================
 
+const login = document.getElementById("formLogin");
 
-const login =
-document.getElementById("formLogin");
+if (login) {
 
+    login.addEventListener("submit", e => {
 
-if(login){
+        e.preventDefault();
 
+        const dados = {
 
-login.addEventListener("submit", e=>{
+            email: document.getElementById("emailLogin").value,
 
+            senha: document.getElementById("senhaLogin").value
 
-e.preventDefault();
+        };
 
+        fetch(`${API}/usuarios/login`, {
 
+            method: "POST",
 
-const dados = {
+            headers: {
 
+                "Content-Type": "application/json"
 
-email:
-document.getElementById("emailLogin").value,
+            },
 
+            body: JSON.stringify(dados)
 
-senha:
-document.getElementById("senhaLogin").value
+        })
 
+            .then(res => res.json())
 
-};
+            .then(resultado => {
 
+                if (resultado.erro) {
 
+                    alert(resultado.erro);
+                    return;
 
-fetch(`${API}/usuarios/login`,{
+                }
 
+                alert(resultado.mensagem);
 
-method:"POST",
+                localStorage.setItem(
+                    "usuario",
+                    JSON.stringify(resultado.usuario)
+                );
 
+                if (resultado.usuario.tipo === "admin") {
 
-headers:{
+                    window.location.href = "admin/admin.html";
 
+                } else {
 
-"Content-Type":"application/json"
+                    window.location.href = "index.html";
 
+                }
 
-},
+            })
 
+            .catch(() => {
 
-body:JSON.stringify(dados)
+                alert("Erro ao conectar com o servidor.");
 
+            });
 
-})
-
-
-.then(res=>res.json())
-
-
-.then(resultado=>{
-
-
-alert(resultado.mensagem);
-
-
-localStorage.setItem(
-"usuario",
-JSON.stringify(resultado.usuario)
-);
-
-
-
-window.location.href="index.html";
-
-
-});
-
-
-});
-
+    });
 
 }

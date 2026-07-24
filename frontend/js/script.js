@@ -1,12 +1,14 @@
 const API = "http://localhost:3000";
 
 
+// ================= BOTÕES =================
+
 const botao = document.querySelectorAll(".btn");
 
 
-botao.forEach(function(button){
+botao.forEach(function (button) {
 
-    button.addEventListener("click", function(){
+    button.addEventListener("click", function () {
 
         alert("Obrigado pelo contato! Em breve entraremos em contato.");
 
@@ -15,10 +17,14 @@ botao.forEach(function(button){
 });
 
 
-// Buscar serviços
+
+
+// ================= BUSCAR SERVIÇOS =================
 
 fetch(`${API}/servicos`)
+
 .then(resposta => resposta.json())
+
 .then(servicos => {
 
 
@@ -28,7 +34,7 @@ fetch(`${API}/servicos`)
     const select = document.getElementById("servicoAgendamento");
 
 
-    if(select){
+    if (select) {
 
 
         servicos.forEach(servico => {
@@ -50,6 +56,7 @@ fetch(`${API}/servicos`)
 
 
 })
+
 .catch(erro => {
 
     console.log("Erro ao buscar serviços:", erro);
@@ -58,31 +65,50 @@ fetch(`${API}/servicos`)
 
 
 
-// Formulário de agendamento
+
+
+// ================= FORMULÁRIO DE AGENDAMENTO =================
+
 
 const formularioAgendamento =
 document.getElementById("formAgendamento");
 
 
-if(formularioAgendamento){
+
+if (formularioAgendamento) {
 
 
-    formularioAgendamento.addEventListener("submit", function(event){
+    formularioAgendamento.addEventListener("submit", function (event) {
 
 
         event.preventDefault();
 
 
 
+        const usuario = JSON.parse(
+            localStorage.getItem("usuario")
+        );
+
+
+
+        if (!usuario) {
+
+
+            alert("Faça login para agendar um horário.");
+
+            window.location.href = "login.html";
+
+            return;
+
+
+        }
+
+
+
         const agendamento = {
 
 
-            nome:
-            document.getElementById("nomeAgendamento").value,
-
-
-            telefone:
-            document.getElementById("telefoneAgendamento").value,
+            usuario_id: usuario.id,
 
 
             servico_id:
@@ -101,16 +127,17 @@ if(formularioAgendamento){
 
 
 
-        fetch(`${API}/agendamentos/publico`, {
+
+        fetch(`${API}/agendamentos`, {
 
 
-            method:"POST",
+            method: "POST",
 
 
-            headers:{
+            headers: {
 
 
-                "Content-Type":"application/json"
+                "Content-Type": "application/json"
 
 
             },
@@ -128,10 +155,23 @@ if(formularioAgendamento){
         .then(resultado => {
 
 
+            if(resultado.erro){
+
+
+                alert(resultado.erro);
+
+                return;
+
+
+            }
+
+
+
             alert(resultado.mensagem);
 
 
             console.log(resultado);
+
 
 
         })
@@ -149,24 +189,36 @@ if(formularioAgendamento){
         });
 
 
+
     });
 
 
 }
 
-// Verificar usuário logado no menu
 
-const usuario = JSON.parse(localStorage.getItem("usuario"));
+
+
+
+// ================= USUÁRIO LOGADO NO MENU =================
+
+
+const usuario = JSON.parse(
+    localStorage.getItem("usuario")
+);
+
 
 
 const loginLink = document.getElementById("loginLink");
 
 
-if(loginLink && usuario){
+
+if (loginLink && usuario) {
 
 
     loginLink.innerHTML = `
+
         Olá, ${usuario.nome} 👋
+
     `;
 
 
@@ -175,16 +227,26 @@ if(loginLink && usuario){
 
 }
 
-document.addEventListener("mousemove",(e)=>{
+
+
+
+
+// ================= EFEITO MOUSE =================
+
+
+document.addEventListener("mousemove", (e) => {
+
 
     document.body.style.setProperty(
         "--mouse-x",
-        e.clientX+"px"
+        e.clientX + "px"
     );
+
 
     document.body.style.setProperty(
         "--mouse-y",
-        e.clientY+"px"
+        e.clientY + "px"
     );
+
 
 });
