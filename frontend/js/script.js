@@ -23,24 +23,24 @@ botao.forEach(function (button) {
 
 fetch(`${API}/servicos`)
 
-.then(resposta => resposta.json())
+    .then(resposta => resposta.json())
 
-.then(servicos => {
-
-
-    console.log("Serviços:", servicos);
+    .then(servicos => {
 
 
-    const select = document.getElementById("servicoAgendamento");
+        console.log("Serviços:", servicos);
 
 
-    if (select) {
+        const select = document.getElementById("servicoAgendamento");
 
 
-        servicos.forEach(servico => {
+        if (select) {
 
 
-            select.innerHTML += `
+            servicos.forEach(servico => {
+
+
+                select.innerHTML += `
 
                 <option value="${servico.id}">
                     ${servico.nome} - R$ ${servico.preco}
@@ -49,19 +49,19 @@ fetch(`${API}/servicos`)
             `;
 
 
-        });
+            });
 
 
-    }
+        }
 
 
-})
+    })
 
-.catch(erro => {
+    .catch(erro => {
 
-    console.log("Erro ao buscar serviços:", erro);
+        console.log("Erro ao buscar serviços:", erro);
 
-});
+    });
 
 
 
@@ -71,7 +71,7 @@ fetch(`${API}/servicos`)
 
 
 const formularioAgendamento =
-document.getElementById("formAgendamento");
+    document.getElementById("formAgendamento");
 
 
 
@@ -112,15 +112,15 @@ if (formularioAgendamento) {
 
 
             servico_id:
-            document.getElementById("servicoAgendamento").value,
+                document.getElementById("servicoAgendamento").value,
 
 
             data:
-            document.getElementById("dataAgendamento").value,
+                document.getElementById("dataAgendamento").value,
 
 
             horario:
-            document.getElementById("horarioAgendamento").value
+                document.getElementById("horarioAgendamento").value
 
 
         };
@@ -149,44 +149,44 @@ if (formularioAgendamento) {
         })
 
 
-        .then(resposta => resposta.json())
+            .then(resposta => resposta.json())
 
 
-        .then(resultado => {
+            .then(resultado => {
 
 
-            if(resultado.erro){
+                if (resultado.erro) {
 
 
-                alert(resultado.erro);
+                    alert(resultado.erro);
 
-                return;
-
-
-            }
+                    return;
 
 
-
-            alert(resultado.mensagem);
-
-
-            console.log(resultado);
+                }
 
 
 
-        })
+                alert(resultado.mensagem);
 
 
-        .catch(erro => {
+                console.log(resultado);
 
 
-            console.log(
-                "Erro ao realizar agendamento:",
-                erro
-            );
+
+            })
 
 
-        });
+            .catch(erro => {
+
+
+                console.log(
+                    "Erro ao realizar agendamento:",
+                    erro
+                );
+
+
+            });
 
 
 
@@ -201,32 +201,49 @@ if (formularioAgendamento) {
 
 // ================= USUÁRIO LOGADO NO MENU =================
 
-
-const usuario = JSON.parse(
-    localStorage.getItem("usuario")
-);
-
-
+const usuario = JSON.parse(localStorage.getItem("usuario"));
 
 const loginLink = document.getElementById("loginLink");
 
+const adminLink = document.getElementById("adminLink");
+
+const logoutLink = document.getElementById("logoutLink");
 
 
-if (loginLink && usuario) {
+if (usuario) {
 
-
-    loginLink.innerHTML = `
-
-        Olá, ${usuario.nome} 👋
-
-    `;
-
+    loginLink.innerHTML = `Olá, ${usuario.nome} 👋`;
 
     loginLink.href = "#";
 
+    if (logoutLink) {
+
+        logoutLink.style.display = "inline-block";
+
+    }
+
+    if (usuario.tipo === "admin" && adminLink) {
+
+        adminLink.style.display = "inline-block";
+
+    }
 
 }
 
+
+if (logoutLink) {
+
+    logoutLink.addEventListener("click", function (e) {
+
+        e.preventDefault();
+
+        localStorage.removeItem("usuario");
+
+        window.location.href = "login.html";
+
+    });
+
+}
 
 
 
