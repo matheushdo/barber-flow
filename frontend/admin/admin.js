@@ -103,7 +103,8 @@ fetch(`${API}/clientes`)
                 </p>
 
 
-                <button onclick="editarCliente(
+                <div class="acoes">
+                    <button class="btn-editar" onclick="editarCliente(
                     ${cliente.id},
                     '${cliente.nome}',
                     '${cliente.telefone}'
@@ -114,11 +115,13 @@ fetch(`${API}/clientes`)
                 </button>
 
 
-                <button onclick="excluirCliente(${cliente.id})">
+                    <button class="btn-excluir" onclick="excluirCliente(${cliente.id})">
 
                     Excluir
 
-                </button>
+                    </button>
+
+                </div>
 
 
             </div>
@@ -358,7 +361,7 @@ fetch(`${API}/servicos`)
                 lista.innerHTML += `
 
 
-            <div class="cliente-card">
+            <div class="servico-card">
 
 
                 <h3>

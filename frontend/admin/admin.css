@@ -1,14 +1,14 @@
 :root {
 
-    --cyan:#22d3ee;
-    --blue:#00aaff;
+    --cyan: #22d3ee;
+    --blue: #00aaff;
 
-    --card:rgba(255,255,255,0.08);
+    --card: rgba(255, 255, 255, 0.08);
 
-    --border:rgba(255,255,255,0.18);
+    --border: rgba(255, 255, 255, 0.18);
 
-    --mouse-x:50%;
-    --mouse-y:50%;
+    --mouse-x: 50%;
+    --mouse-y: 50%;
 
 }
 
@@ -16,14 +16,14 @@
 
 * {
 
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 
     font-family:
-    Arial,
-    Helvetica,
-    sans-serif;
+        Arial,
+        Helvetica,
+        sans-serif;
 
 }
 
@@ -31,35 +31,29 @@
 
 body {
 
-    min-height:100vh;
+    min-height: 100vh;
 
     background:
 
-    radial-gradient(
-        circle at 50% -20%,
-        rgba(0,170,255,.35),
-        transparent 40%
-    ),
+        radial-gradient(circle at 50% -20%,
+            rgba(0, 170, 255, .35),
+            transparent 40%),
 
-    radial-gradient(
-        circle at 100% 100%,
-        rgba(34,211,238,.15),
-        transparent 35%
-    ),
+        radial-gradient(circle at 100% 100%,
+            rgba(34, 211, 238, .15),
+            transparent 35%),
 
-    linear-gradient(
-        135deg,
-        #010409,
-        #020617,
-        #001b2e
-    );
+        linear-gradient(135deg,
+            #010409,
+            #020617,
+            #001b2e);
 
 
-    color:white;
+    color: white;
 
-    overflow-x:hidden;
+    overflow-x: hidden;
 
-    position:relative;
+    position: relative;
 
 }
 
@@ -71,53 +65,49 @@ body {
 body::before {
 
 
-    content:"";
+    content: "";
 
 
-    position:fixed;
+    position: fixed;
 
 
-    width:500px;
+    width: 500px;
 
 
-    height:500px;
+    height: 500px;
 
 
 
-    left:var(--mouse-x);
+    left: var(--mouse-x);
 
 
-    top:var(--mouse-y);
+    top: var(--mouse-y);
 
 
 
     transform:
-    translate(-50%,-50%);
+        translate(-50%, -50%);
 
 
 
     background:
 
-    radial-gradient(
+        radial-gradient(circle,
 
-        circle,
+            rgba(0, 200, 255, .18),
 
-        rgba(0,200,255,.18),
-
-        transparent 60%
-
-    );
+            transparent 60%);
 
 
 
-    filter:blur(40px);
+    filter: blur(40px);
 
 
 
-    pointer-events:none;
+    pointer-events: none;
 
 
-    z-index:0;
+    z-index: 0;
 
 
 }
@@ -125,36 +115,34 @@ body::before {
 body::after {
 
 
-    content:"";
+    content: "";
 
 
-    position:fixed;
+    position: fixed;
 
 
-    inset:0;
+    inset: 0;
 
 
-    pointer-events:none;
+    pointer-events: none;
 
 
 
     background-image:
 
-    radial-gradient(
-        rgba(255,255,255,.05) 1px,
-        transparent 1px
-    );
+        radial-gradient(rgba(255, 255, 255, .05) 1px,
+            transparent 1px);
 
 
     background-size:
 
-    4px 4px;
+        4px 4px;
 
 
-    opacity:.15;
+    opacity: .15;
 
 
-    z-index:0;
+    z-index: 0;
 
 
 }
@@ -169,37 +157,33 @@ body::after {
 .header {
 
 
-    position:relative;
+    position: relative;
 
-    z-index:1;
-
-
-
-    text-align:center;
+    z-index: 1;
 
 
 
-    padding:50px 20px;
+    text-align: center;
+
+
+
+    padding: 50px 20px;
 
 
 
     background:
 
-    linear-gradient(
+        linear-gradient(90deg,
 
-        90deg,
+            #020617,
 
-        #020617,
-
-        #0a3d62
-
-    );
+            #0a3d62);
 
 
 
     box-shadow:
 
-    0 10px 40px rgba(0,0,0,.5);
+        0 10px 40px rgba(0, 0, 0, .5);
 
 
 
@@ -211,9 +195,9 @@ body::after {
 .header h1 {
 
 
-    font-size:42px;
+    font-size: 42px;
 
-    letter-spacing:1px;
+    letter-spacing: 1px;
 
 
 }
@@ -224,13 +208,13 @@ body::after {
 .header p {
 
 
-    margin-top:10px;
+    margin-top: 10px;
 
 
-    color:#8bd3ff;
+    color: #8bd3ff;
 
 
-    font-size:18px;
+    font-size: 18px;
 
 
 }
@@ -240,25 +224,17 @@ body::after {
 
 
 /* CONTAINER */
-
-
 .container {
 
+    position: relative;
 
-    position:relative;
-
-    z-index:1;
-
+    z-index: 1;
 
 
-    width:90%;
+    width: min(1200px, calc(100% - 60px));
 
 
-    max-width:1200px;
-
-
-
-    margin:40px auto;
+    margin: 40px auto;
 
 
 }
@@ -274,34 +250,34 @@ body::after {
 .grafico-card,
 .proximos-box {
 
-    position:relative;
+    position: relative;
 
-    overflow:hidden;
+    overflow: hidden;
 
 
     background:
-    rgba(255,255,255,0.08);
+        rgba(255, 255, 255, 0.08);
 
 
-    backdrop-filter:blur(20px);
+    backdrop-filter: blur(20px);
 
-    -webkit-backdrop-filter:blur(20px);
+    -webkit-backdrop-filter: blur(20px);
 
 
     border:
 
-    1px solid rgba(255,255,255,.15);
+        1px solid rgba(255, 255, 255, .15);
 
 
-    border-radius:24px;
+    border-radius: 24px;
 
 
     box-shadow:
 
-    0 20px 50px rgba(0,0,0,.35);
+        0 20px 50px rgba(0, 0, 0, .35);
 
 
-    transition:.35s;
+    transition: .35s;
 
 }
 
@@ -311,10 +287,10 @@ body::after {
 .proximos-box:hover::before {
 
 
-    opacity:1;
+    opacity: 1;
 
 
-    transform:translateX(100%);
+    transform: translateX(100%);
 
 
 
@@ -332,13 +308,13 @@ body::after {
 
     transform:
 
-    translateY(-5px);
+        translateY(-5px);
 
 
 
     border-color:
 
-    var(--cyan);
+        var(--cyan);
 
 
 
@@ -354,21 +330,21 @@ body::after {
 .dashboard {
 
 
-    display:grid;
+    display: grid;
 
 
 
     grid-template-columns:
 
-    repeat(auto-fit,minmax(220px,1fr));
+        repeat(auto-fit, minmax(220px, 1fr));
 
 
 
-    gap:25px;
+    gap: 25px;
 
 
 
-    margin-bottom:40px;
+    margin-bottom: 40px;
 
 
 
@@ -381,11 +357,11 @@ body::after {
 .dashboard-card {
 
 
-    padding:30px;
+    padding: 30px;
 
 
 
-    text-align:center;
+    text-align: center;
 
 
 
@@ -397,10 +373,10 @@ body::after {
 .dashboard-card h3 {
 
 
-    color:#94a8c2;
+    color: #94a8c2;
 
 
-    font-size:16px;
+    font-size: 16px;
 
 
 }
@@ -413,21 +389,21 @@ body::after {
 
 
 
-    margin-top:15px;
+    margin-top: 15px;
 
 
 
-    font-size:38px;
+    font-size: 38px;
 
 
 
-    font-weight:bold;
+    font-weight: bold;
 
 
 
     color:
 
-    var(--cyan);
+        var(--cyan);
 
 
 
@@ -444,14 +420,14 @@ body::after {
 
 .dashboard-principal {
 
-    display:grid;
+    display: grid;
 
     grid-template-columns:
-    450px 1fr;
+        450px 1fr;
 
-    gap:30px;
+    gap: 30px;
 
-    margin-bottom:40px;
+    margin-bottom: 40px;
 
 }
 
@@ -460,10 +436,10 @@ body::after {
 .grafico-card {
 
 
-    padding:25px;
+    padding: 25px;
 
 
-    height:380px;
+    height: 380px;
 
 
 }
@@ -473,16 +449,16 @@ body::after {
 
 .grafico-container {
 
-    height:300px;
+    height: 300px;
 
-    width:100%;
+    width: 100%;
 
 }
 
 
 #graficoServicos {
 
-    max-height:300px;
+    max-height: 300px;
 
 }
 
@@ -490,10 +466,10 @@ body::after {
 .proximos-box {
 
 
-    padding:30px;
+    padding: 30px;
 
 
-    min-height:380px;
+    min-height: 380px;
 
 
 }
@@ -507,10 +483,10 @@ body::after {
 .card h2 {
 
 
-    color:var(--cyan);
+    color: var(--cyan);
 
 
-    margin-bottom:25px;
+    margin-bottom: 25px;
 
 
 }
@@ -529,25 +505,25 @@ body::after {
 
     background:
 
-    rgba(0,0,0,.35);
+        rgba(0, 0, 0, .35);
 
 
 
-    border-radius:16px;
+    border-radius: 16px;
 
 
 
-    padding:18px;
+    padding: 18px;
 
 
 
-    margin-bottom:15px;
+    margin-bottom: 15px;
 
 
 
     border:
 
-    1px solid rgba(255,255,255,.1);
+        1px solid rgba(255, 255, 255, .1);
 
 
 
@@ -560,7 +536,7 @@ body::after {
 .atendimento-card h3 {
 
 
-    color:#4db8ff;
+    color: #4db8ff;
 
 
 }
@@ -570,10 +546,10 @@ body::after {
 .atendimento-card p {
 
 
-    color:#ddd;
+    color: #ddd;
 
 
-    margin-top:8px;
+    margin-top: 8px;
 
 
 }
@@ -590,13 +566,13 @@ body::after {
 form {
 
 
-    display:flex;
+    display: flex;
 
 
-    gap:15px;
+    gap: 15px;
 
 
-    flex-wrap:wrap;
+    flex-wrap: wrap;
 
 
 }
@@ -607,31 +583,31 @@ form {
 input {
 
 
-    flex:1;
+    flex: 1;
 
 
-    min-width:220px;
+    min-width: 220px;
 
 
-    padding:15px;
+    padding: 15px;
 
 
 
-    border-radius:12px;
+    border-radius: 12px;
 
 
 
     border:
 
-    1px solid #29465e;
+        1px solid #29465e;
 
 
 
-    background:#07131f;
+    background: #07131f;
 
 
 
-    color:white;
+    color: white;
 
 
 }
@@ -643,10 +619,10 @@ input {
 input:focus {
 
 
-    outline:none;
+    outline: none;
 
 
-    border-color:var(--cyan);
+    border-color: var(--cyan);
 
 
 }
@@ -655,45 +631,41 @@ input:focus {
 
 
 
-button {
+form button {
 
 
-    padding:14px 25px;
-
-
-
-    border:none;
+    padding: 14px 25px;
 
 
 
-    border-radius:12px;
+    border: none;
 
 
 
-    cursor:pointer;
+    border-radius: 12px;
 
 
 
-    color:white;
+    cursor: pointer;
 
 
 
-    font-weight:bold;
+    color: white;
+
+
+
+    font-weight: bold;
 
 
 
     background:
 
 
-    linear-gradient(
+        linear-gradient(135deg,
 
-        135deg,
+            #006eff,
 
-        #006eff,
-
-        #00c6ff
-
-    );
+            #00c6ff);
 
 
 
@@ -703,40 +675,10 @@ button {
 
 
 
-button:hover {
+form button:hover {
 
 
-    transform:translateY(-3px);
-
-
-
-}
-
-
-
-
-
-/* CLIENTES */
-
-
-#listaClientes {
-
-
-    margin-top:30px;
-
-
-
-    display:grid;
-
-
-
-    grid-template-columns:
-
-    repeat(auto-fit,minmax(250px,1fr));
-
-
-
-    gap:20px;
+    transform: translateY(-3px);
 
 
 
@@ -746,42 +688,55 @@ button:hover {
 
 
 
-.cliente-card {
+/* CLIENTES E SERVIÇOS */
+
+
+#listaClientes,
+#listaServicos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: clamp(18px, 2vw, 28px);
+    margin-top: 32px;
+}
 
 
 
-    background:
 
-    rgba(0,0,0,.35);
-
-
-
-    padding:25px;
-
-
-
-    border-radius:18px;
-
-
-
-    border:
-
-    1px solid var(--border);
-
-
-
+.cliente-card,
+.servico-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+    min-height: 190px;
+    padding: clamp(22px, 2.2vw, 30px);
+    gap: 18px;
+    overflow: visible;
+    background: rgba(0, 0, 0, .35);
+    border: 1px solid var(--border);
+    border-radius: 20px;
 }
 
 
 
 
 
-.cliente-card h3 {
+.cliente-card h3,
+.servico-card h3 {
+    color: #4db8ff;
+    margin: 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, .12);
+    font-size: clamp(18px, 1.6vw, 22px);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
 
-
-    color:#4db8ff;
-
-
+.cliente-card p,
+.servico-card p {
+    color: #d7e5ef;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
 }
 
 
@@ -793,56 +748,242 @@ button:hover {
 /* MOBILE */
 
 
-@media(max-width:800px){
+@media(max-width:900px){
+    .container {
+
+        width:calc(100% - 30px);
+
+        margin:25px auto;
+
+    }
 
 
 
-.dashboard-principal {
+    .dashboard-principal {
 
 
-    grid-template-columns:1fr;
+        grid-template-columns:1fr;
+
+
+    }
+
+
+
+    .grafico-card {
+
+
+        height:auto;
+
+
+    }
+
+
+
+    .proximos-box {
+
+
+        min-height:auto;
+
+
+    }
+
+
+}
+
+.acoes {
+
+
+    display:flex;
+
+
+    gap:10px;
+
+
+    margin-top:auto;
+
+
+}
+
+
+.acoes button {
+
+
+    flex:1;
+
+
+    padding:10px;
+
+
+    font-size:14px;
+
+
+    border-radius:10px;
+
+    border: none;
+
+    cursor: pointer;
+
+    color: white;
+
+    font-weight: bold;
 
 
 }
 
 
 
-
-.header h1 {
-
-
-    font-size:30px;
+@media(max-width:600px){
 
 
-}
+    body {
 
+        overflow-x:hidden;
 
-
-
-form {
-
-
-    flex-direction:column;
-
-
-}
+    }
 
 
 
+    .header {
 
-button {
+        padding:35px 15px;
 
-
-    width:100%;
-
-
-}
+    }
 
 
+
+    .header h1 {
+
+        font-size:28px;
+
+    }
+
+
+
+    .header p {
+
+        font-size:14px;
+
+    }
+
+
+
+    .container {
+
+
+        width:calc(100% - 30px);
+
+
+    }
+
+
+
+    .dashboard {
+
+
+        grid-template-columns:1fr;
+
+
+        gap:15px;
+
+
+    }
+
+
+
+    .dashboard-card {
+
+
+        padding:22px;
+
+
+    }
+
+
+
+    .dashboard-card p {
+
+
+        font-size:32px;
+
+
+    }
+
+
+
+    #listaClientes,
+    #listaServicos {
+
+
+        grid-template-columns:1fr;
+
+
+        gap:15px;
+
+
+    }
+
+
+
+    .cliente-card,
+    .servico-card {
+
+
+        padding:25px;
+
+    }
+
+
+
+    form {
+
+
+        flex-direction:column;
+
+
+    }
+
+
+
+    input {
+
+
+        width:100%;
+
+
+        min-width:100%;
+
+
+    }
+
+
+
+    .acoes {
+
+        flex-direction: column;
+
+    }
+
+
+    .acoes button {
+
+        width: 100%;
+
+    }
+
+
+    form button {
+
+
+        width:100%;
+
+
+    }
 
 }
 
 /* BOTÃO REALIZADO */
+
+
 
 .btn-realizado {
 
@@ -877,4 +1018,111 @@ button {
 
     transform: translateY(-2px);
 
+}
+
+
+
+.acoes .btn-editar {
+
+    background: #006eff;
+
+}
+
+.acoes .btn-excluir {
+
+    background: #dc2626;
+
+}
+
+.cliente-card .acoes {
+    width: 100%;
+    margin-top: auto;
+    padding-top: 4px;
+}
+
+.cliente-card .acoes button {
+    min-width: 0;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    #listaClientes,
+    #listaServicos {
+        gap: 18px;
+        margin-top: 24px;
+    }
+
+    .cliente-card,
+    .servico-card {
+        min-height: 0;
+        padding: 22px 20px;
+        gap: 16px;
+    }
+}
+
+/* Organização dos painéis de clientes e serviços */
+.container > .card {
+    padding: 30px;
+    overflow: visible;
+}
+
+.container > .card:not(:first-child) {
+    margin-top: 32px;
+}
+
+.container > .card h2 {
+    margin: 0 0 28px;
+    line-height: 1.3;
+}
+
+#formCliente {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+}
+
+#formCliente input {
+    min-width: 0;
+    width: 100%;
+}
+
+#formCliente button {
+    min-width: 132px;
+    white-space: nowrap;
+}
+
+.container > .card #listaClientes,
+.container > .card #listaServicos {
+    margin-top: 30px;
+    padding-top: 2px;
+}
+
+@media (max-width: 760px) {
+    .container > .card {
+        padding: 24px;
+    }
+
+    #formCliente {
+        grid-template-columns: 1fr;
+    }
+
+    #formCliente button {
+        width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    .container > .card {
+        padding: 22px 18px;
+    }
+
+    .container > .card:not(:first-child) {
+        margin-top: 24px;
+    }
+
+    .container > .card h2 {
+        margin-bottom: 22px;
+    }
 }
