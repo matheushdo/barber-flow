@@ -2,7 +2,7 @@
 
 Sistema de gerenciamento para barbearias, desenvolvido para facilitar o controle de clientes, serviços, usuários e agendamentos.
 
-O sistema permite o gerenciamento da agenda da barbearia, controle de horários disponíveis, bloqueios de horários, serviços realizados e acompanhamento através de um painel administrativo.
+O projeto oferece controle de agenda, horários disponíveis, bloqueios, serviços realizados e acompanhamento por meio de um painel administrativo.
 
 ---
 
@@ -36,49 +36,41 @@ O sistema permite o gerenciamento da agenda da barbearia, controle de horários 
 
 ```text
 barber-flow
-│
 ├── backend
-│   │
 │   ├── controllers
 │   │   ├── agendaController.js
 │   │   ├── agendamentosController.js
 │   │   ├── clientesController.js
 │   │   ├── servicosController.js
 │   │   └── usuariosController.js
-│   │
 │   ├── database
-│   │
+│   │   └── conexao.js
 │   ├── routes
 │   │   ├── agenda.js
 │   │   ├── agendamentos.js
 │   │   ├── clientes.js
-│   │   ├── dashboard.js
+│   │   ├── dashboards.js
+│   │   ├── financeiro.js
 │   │   ├── servicos.js
 │   │   └── usuarios.js
-│   │
 │   ├── package.json
 │   ├── package-lock.json
 │   └── server.js
-│
 └── frontend
-    │
     ├── admin
     │   ├── admin.html
     │   ├── admin.css
     │   └── admin.js
-    │
     ├── css
-    │   ├── style.css
-    │   └── cadastro.css
-    │
-    ├── images
+    │   ├── cadastro.css
+    │   ├── login.css
+    │   └── style.css
+    ├── imagens
     │   ├── barbearia-interior.jpg
     │   └── barbearia.jpg
-    │
     ├── js
     │   ├── script.js
     │   └── usuario.js
-    │
     ├── cadastro.html
     ├── index.html
     └── login.html
@@ -92,18 +84,16 @@ O sistema utiliza MySQL com tabelas responsáveis pelo gerenciamento da aplicaç
 
 ## Usuários
 
-Responsável pelo gerenciamento de usuários do sistema, permitindo diferenciar clientes e administradores através do campo tipo.
+Responsável pelo gerenciamento de usuários e pela diferenciação entre clientes e administradores por meio do campo `tipo`.
 
 Campos principais:
 
-- id
-- nome
-- email
-- senha
-- telefone
-- tipo (cliente/admin)
-
----
+- `id`
+- `nome`
+- `email`
+- `senha`
+- `telefone`
+- `tipo` (`cliente` ou `admin`)
 
 ## Serviços
 
@@ -111,22 +101,20 @@ Armazena os serviços oferecidos pela barbearia.
 
 Campos principais:
 
-- id
-- nome
-- preço
-- duração
+- `id`
+- `nome`
+- `preco`
+- `duracao`
 
 | Serviço | Valor | Duração |
-|---|---|---|
-| Barba | R$40,00 | 15 minutos |
-| Cabelo mensal | R$80,00 | 30 minutos |
-| Cabelo e barba mensal | R$165,00 | 30 minutos |
-| Corte degradê navalhado | R$40,00 | 30 minutos |
-| Cabelo na máquina e barba | R$60,00 | 30 minutos |
-| Platinado/Nevou | R$250,00 | 120 minutos |
-| Só máquina | R$25,00 | 15 minutos |
-
----
+|---|---:|---:|
+| Barba | R$ 40,00 | 15 minutos |
+| Cabelo mensal | R$ 80,00 | 30 minutos |
+| Cabelo e barba mensal | R$ 165,00 | 30 minutos |
+| Corte degradê navalhado | R$ 40,00 | 30 minutos |
+| Cabelo na máquina e barba | R$ 60,00 | 30 minutos |
+| Platinado/Nevou | R$ 250,00 | 120 minutos |
+| Só máquina | R$ 25,00 | 15 minutos |
 
 ## Agendamentos
 
@@ -134,45 +122,30 @@ Responsável pelo controle dos horários marcados.
 
 Campos principais:
 
-- id
-- usuario_id
-- servico_id
-- data
-- horário
-- status
+- `id`
+- `usuario_id`
+- `servico_id`
+- `data`
+- `horario`
+- `status`
 
 Status disponíveis:
 
-- pendente
-- confirmado
-- realizado
-- cancelado
-
----
+- `pendente`
+- `confirmado`
+- `realizado`
+- `cancelado`
 
 ## Controle de agenda
 
-Responsável pelo gerenciamento dos horários disponíveis.
-
-Tabelas:
-
-- horarios_funcionamento
-- bloqueios_agenda
-
-Permite:
+Utiliza as tabelas `horarios_funcionamento` e `bloqueios_agenda` para permitir:
 
 - Controle do horário de funcionamento
 - Pausa para almoço
 - Bloqueio de horários específicos
 - Bloqueio de dias completos
 
-Tipos de bloqueios:
-
-- Férias
-- Feriado
-- Curso
-- Manutenção
-- Outro
+Tipos de bloqueio previstos: férias, feriado, curso, manutenção e outro.
 
 ---
 
@@ -180,7 +153,7 @@ Tipos de bloqueios:
 
 ## Backend
 
-Entre na pasta:
+Entre na pasta do backend:
 
 ```bash
 cd backend
@@ -198,8 +171,6 @@ Execute o servidor:
 npm start
 ```
 
----
-
 ## Banco de dados
 
 Crie o banco:
@@ -208,100 +179,68 @@ Crie o banco:
 CREATE DATABASE barber_flow;
 ```
 
-Configure as credenciais do MySQL no backend.
-
----
+Configure as credenciais do MySQL em `backend/database/conexao.js`.
 
 ## Frontend
 
-Abra o arquivo:
+Abra o arquivo abaixo no navegador ou utilize uma extensão como Live Server no VS Code:
 
 ```text
 frontend/index.html
 ```
 
-Ou utilize uma extensão como Live Server no VS Code.
-
 ---
 
 # ✅ Funcionalidades atuais
 
-## 👤 Clientes
+## Clientes
 
-- [x] Cadastro de clientes
-- [x] Listagem de clientes
-- [x] Buscar cliente por ID
-- [x] Atualização de clientes
-- [x] Exclusão de clientes
-- [x] Validação de campos obrigatórios
-- [x] Validação de telefone
+- [x] Cadastro, listagem, busca por ID, atualização e exclusão
+- [x] Validação de campos obrigatórios e de telefone
 
----
+## Serviços
 
-## 💈 Serviços
+- [x] Cadastro, listagem, busca por ID, atualização e exclusão pela API
+- [x] Controle de preço e duração
 
-- [x] Cadastro de serviços
-- [x] Listagem de serviços
-- [x] Buscar serviço por ID
-- [x] Atualização de serviços
-- [x] Exclusão de serviços
-- [x] Controle de preço
-- [x] Controle de duração
+## Agendamentos
 
----
-
-## 📅 Agendamentos
-
-- [x] Criar agendamento
-- [x] Listar agendamentos
-- [x] Buscar agendamento por ID
-- [x] Atualizar agendamento
-- [x] Excluir agendamento
-
-### Regras de negócio
-
+- [x] Criação, listagem, busca por ID, atualização e exclusão
 - [x] Verificação de horários disponíveis
 - [x] Bloqueio de horários duplicados
-- [x] Controle de duração dos serviços
-- [x] Remoção automática de horários ocupados
-- [x] Validação de conflitos de horários
----
+- [x] Controle da duração dos serviços e validação de conflitos
+- [x] Marcação de agendamentos como realizados no painel administrativo
 
-# 🕒 Controle de agenda
+## Controle de agenda
 
-- [x] Cadastro de horários de funcionamento
-- [x] Alteração dos horários da agenda
-- [x] Geração automática de horários disponíveis
-- [x] Intervalos de 15 minutos
+- [x] Cadastro e alteração de horários de funcionamento
+- [x] Geração automática de horários disponíveis em intervalos de 15 minutos
 - [x] Controle de pausa para almoço
-- [x] Bloqueio de horários específicos
-- [x] Bloqueio de dias completos
+- [x] Bloqueio de horários específicos e de dias completos
 
----
+## Usuários
 
-# 👥 Usuários
-
-- [x] Estrutura de usuários
+- [x] Cadastro de usuários
+- [x] Login básico por e-mail e senha
 - [x] Separação entre cliente e administrador
-- [x] Relacionamento com agendamentos
+- [x] Relacionamento entre usuários e agendamentos
 
-Relacionamentos:
+## Painel administrativo
 
-- Um usuário pode possuir vários agendamentos.
-- Um serviço pode estar presente em vários agendamentos.
-
----
-
-# 📊 Painel Administrativo
-
-- [x] Dashboard administrativo
-- [x] Filtro de faturamento baseado em serviços realizados
-- [x] Total de clientes
-- [x] Total de serviços
-- [x] Total de agendamentos
-- [x] Cálculo de faturamento
+- [x] Dashboard com totais de clientes, serviços, agendamentos e faturamento
 - [x] Gráfico de serviços mais realizados
 - [x] Próximos atendimentos
+- [x] Cadastro, edição e exclusão de clientes
+- [x] Listagem de serviços
+
+## Interface administrativa
+
+O painel administrativo possui layout responsivo para desktop e celular. As listas de Clientes e Serviços são exibidas em grid, com cards que se adaptam à largura disponível.
+
+- Cards de Clientes e Serviços com espaçamento interno e quebra de texto para evitar cortes de conteúdo
+- Botões **Editar** e **Excluir** adaptados para desktop e empilhados em telas menores
+- Formulário de cadastro de clientes com campos e botão espaçados; em telas menores, os controles são organizados em uma coluna
+- Seções do painel separadas visualmente, mantendo o tema escuro da aplicação
 
 ---
 
@@ -317,8 +256,6 @@ PUT    /clientes/:id
 DELETE /clientes/:id
 ```
 
----
-
 ## Serviços
 
 ```http
@@ -329,8 +266,6 @@ PUT    /servicos/:id
 DELETE /servicos/:id
 ```
 
----
-
 ## Agendamentos
 
 ```http
@@ -339,9 +274,8 @@ POST   /agendamentos
 GET    /agendamentos/:id
 PUT    /agendamentos/:id
 DELETE /agendamentos/:id
+PUT    /agendamentos/:id/realizado
 ```
-
----
 
 ## Agenda
 
@@ -349,7 +283,6 @@ DELETE /agendamentos/:id
 
 ```http
 GET /agenda/horarios
-
 PUT /agenda/horarios/:id
 ```
 
@@ -357,11 +290,8 @@ PUT /agenda/horarios/:id
 
 ```http
 GET    /agenda/bloqueios
-
 POST   /agenda/bloqueios
-
 PUT    /agenda/bloqueios/:id
-
 DELETE /agenda/bloqueios/:id
 ```
 
@@ -381,12 +311,8 @@ Retorno:
 
 ```json
 {
- "duracao":120,
- "horarios":[
-   "09:00",
-   "09:15",
-   "14:30"
- ]
+  "duracao": 120,
+  "horarios": ["09:00", "09:15", "14:30"]
 }
 ```
 
@@ -394,15 +320,11 @@ Retorno:
 
 # 🔄 Próximas funcionalidades
 
-- [ ] Sistema de login
-- [ ] Seleção de horários pelo cliente através do calendário
-- [ ] Atualização do Frontend do painel do cliente
 - [ ] Autenticação JWT
-- [ ] Controle de permissões
+- [ ] Controle de permissões no backend
 - [ ] Calendário visual de agendamentos
-- [ ] Seleção de horários pelo cliente
-- [ ] Confirmação automática
-- [ ] Notificações
+- [ ] Seleção de horários pelo cliente por meio de calendário
+- [ ] Confirmação automática e notificações
 - [ ] Cadastro de barbeiros
 - [ ] Deploy
 
@@ -410,34 +332,19 @@ Retorno:
 
 # 📌 Objetivo
 
-Projeto desenvolvido para estudo de desenvolvimento web, aplicando conceitos de frontend, backend, banco de dados e APIs REST.
-
-O projeto busca simular um sistema real de gerenciamento para uma barbearia, com foco em:
-
-- Organização da agenda
-- Automação de horários
-- Controle de serviços
-- Regras de negócio
-- Melhor experiência para clientes
-
----
+Projeto desenvolvido para estudo de desenvolvimento web, aplicando conceitos de frontend, backend, banco de dados e APIs REST. O objetivo é simular um sistema de gerenciamento para uma barbearia, com foco em organização da agenda, automação de horários, controle de serviços e experiência do cliente.
 
 # 👨‍💻 Desenvolvimento
 
-Projeto desenvolvido utilizando arquitetura baseada em API REST, separando responsabilidades entre:
-
-- Frontend
-- Backend
-- Banco de dados
+O projeto utiliza uma arquitetura baseada em API REST, separando responsabilidades entre frontend, backend e banco de dados.
 
 Conceitos aplicados:
 
-- Desenvolvimento Web
+- Desenvolvimento web
 - Banco de dados relacionais
 - CRUD
 - APIs REST
-- Validações
-- Regras de negócio
+- Validações e regras de negócio
 - Relacionamentos SQL
 - Versionamento com Git
 
@@ -445,14 +352,6 @@ Conceitos aplicados:
 
 # 📍 Status do projeto
 
-🚧 Em desenvolvimento ativo
+🚧 Em desenvolvimento ativo.
 
-Funcionalidades principais implementadas:
-
-- CRUD completo
-- Sistema de agendamento
-- Controle de disponibilidade
-- Gestão de serviços
-- Dashboard administrativo
-
-Novas funcionalidades continuam sendo adicionadas conforme a evolução do projeto.
+As funcionalidades principais de cadastro, login básico, agendamentos, controle de disponibilidade, serviços e painel administrativo estão implementadas. O projeto ainda não possui autenticação JWT, controle de permissões no backend ou deploy configurado.
