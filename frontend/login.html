@@ -3,46 +3,111 @@
 
 <head>
 
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Login - Barber Flow</title>
+<title>Login - Barber Flow</title>
 
-    <link rel="stylesheet" href="css/usuario.css">
+<link rel="stylesheet" href="css/login.css">
 
 </head>
 
+
 <body>
 
-    <div class="container">
 
-        <h1>Entrar</h1>
+<div class="container">
 
-        <form id="formLogin">
 
-            <input
-                type="email"
-                id="emailLogin"
-                placeholder="Email"
-                required
-            >
+    <div class="logo">
+        Barber <span>Flow</span>
+    </div>
 
-            <input
-                type="password"
-                id="senhaLogin"
-                placeholder="Senha"
-                required
-            >
 
-            <button type="submit">
-                Entrar
-            </button>
+    <h1>
+        Entrar
+    </h1>
 
-        </form>
+
+    <p class="descricao">
+        Gerencie sua barbearia de forma simples e profissional.
+    </p>
+
+
+
+    <form id="formLogin">
+
+
+        <div class="campo">
+
+            <label>Email</label>
+
+            <input 
+            type="email" 
+            id="emailLogin" 
+            placeholder="Digite seu email"
+            required>
+
+        </div>
+
+
+
+        <div class="campo">
+
+            <label>Senha</label>
+
+            <input 
+            type="password" 
+            id="senhaLogin" 
+            placeholder="Digite sua senha"
+            required>
+
+        </div>
+
+
+
+        <div class="lembrar">
+
+            <label>
+
+                <input type="checkbox" id="lembrarLogin">
+
+                Lembrar de mim
+
+            </label>
+
+        </div>
+
+
+
+        <button type="submit">
+
+            Entrar
+
+        </button>
+
+
+
+        <p class="esqueci-senha">
+
+            <a href="esqueci-senha.html">
+                Esqueci minha senha
+            </a>
+
+        </p>
+
+
+
+    </form>
+
+
+
+    <div class="cadastro">
 
         <p>
             Ainda não possui uma conta?
         </p>
+
 
         <a href="cadastro.html">
             Criar conta
@@ -50,7 +115,13 @@
 
     </div>
 
+
+
+</div>
+
+
 <script src="js/usuario.js"></script>
+
 
 </body>
 
