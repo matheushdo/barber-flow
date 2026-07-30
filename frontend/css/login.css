@@ -621,3 +621,54 @@ a:hover {
 
 
 }
+
+.esqueci-senha {
+    text-align: right;
+    margin-top: -8px;
+    margin-bottom: 18px;
+}
+
+.esqueci-senha a {
+    color: #22d3ee;
+    text-decoration: none;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.esqueci-senha a:hover {
+    color: #00aaff;
+    text-decoration: underline;
+}
+
+.voltar-login {
+    margin-top: 25px;
+    text-align: center;
+}
+
+.voltar-login a {
+    color: #22d3ee;
+    text-decoration: none;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.voltar-login a:hover {
+    color: #00aaff;
+    text-decoration: underline;
+}
+
+
+.mensagem {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 14px;
+}
+
+
+.mensagem.erro {
+    color: #ff6b6b;
+}
+
+.mensagem.sucesso {
+    color: #22d3ee;
+}
