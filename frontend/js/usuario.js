@@ -1,139 +1,563 @@
 const API = "http://localhost:3000";
 
 
-// ==================== CADASTRO ====================
+// ============================================================
+// FEEDBACK
+// ============================================================
 
-const cadastro = document.getElementById("formCadastro");
+function mostrarFeedback(
+    titulo,
+    mensagem,
+    sucesso = true,
+    redirecionar = null
+) {
 
-if (cadastro) {
+    let feedback =
+        document.getElementById("feedback");
 
-    cadastro.addEventListener("submit", e => {
 
-        e.preventDefault();
+    // Cria automaticamente caso não exista
+    if (!feedback) {
 
-        const usuario = {
+        feedback =
+            document.createElement("div");
 
-            nome: document.getElementById("nome").value,
+        feedback.id = "feedback";
 
-            email: document.getElementById("email").value,
+        document.body.appendChild(feedback);
 
-            telefone: document.getElementById("telefone").value,
+    }
 
-            senha: document.getElementById("senha").value
 
-        };
+    feedback.innerHTML = `
+        <strong>${titulo}</strong>
+        <span>${mensagem}</span>
+    `;
 
-        fetch(`${API}/usuarios`, {
 
-            method: "POST",
+    feedback.className =
+        sucesso
+            ? "feedback sucesso"
+            : "feedback erro";
 
-            headers: {
 
-                "Content-Type": "application/json"
+    feedback.style.display = "flex";
 
-            },
 
-            body: JSON.stringify(usuario)
+    // Redirecionamento
+    if (redirecionar) {
 
-        })
+        setTimeout(() => {
 
-            .then(res => res.json())
+            window.location.href =
+                redirecionar;
 
-            .then(resultado => {
+        }, 2500);
 
-                if (resultado.erro) {
-
-                    alert(resultado.erro);
-                    return;
-
-                }
-
-                alert(resultado.mensagem || "Operação realizada com sucesso!");
-
-                window.location.href = "login.html";
-
-            })
-
-            .catch(() => {
-
-                alert("Erro ao conectar com o servidor.");
-
-            });
-
-    });
+    }
 
 }
 
 
+// ============================================================
+// CADASTRO
+// ============================================================
 
-// ==================== LOGIN ====================
+const cadastro =
+    document.getElementById("formCadastro");
 
-const login = document.getElementById("formLogin");
 
-if (login) {
+if (cadastro) {
 
-    login.addEventListener("submit", e => {
+    cadastro.addEventListener(
+        "submit",
+        async function (e) {
 
-        e.preventDefault();
+            e.preventDefault();
 
-        const dados = {
 
-            email: document.getElementById("emailLogin").value,
+            console.log(
+                "BOTÃO CRIAR CONTA CLICADO"
+            );
 
-            senha: document.getElementById("senhaLogin").value
 
-        };
+            const nome =
+                document
+                    .getElementById("nome")
+                    .value
+                    .trim();
 
-        fetch(`${API}/usuarios/login`, {
 
-            method: "POST",
+            const email =
+                document
+                    .getElementById("email")
+                    .value
+                    .trim();
 
-            headers: {
 
-                "Content-Type": "application/json"
+            const telefone =
+                document
+                    .getElementById("telefone")
+                    .value
+                    .trim();
 
-            },
 
-            body: JSON.stringify(dados)
+            const senha =
+                document
+                    .getElementById("senha")
+                    .value;
 
-        })
 
-            .then(res => res.json())
+            console.log(
+                "Dados:",
+                {
+                    nome,
+                    email,
+                    telefone
+                }
+            );
 
-            .then(resultado => {
 
-                if (resultado.erro) {
+            // ====================================================
+            // VALIDAÇÕES
+            // ====================================================
 
-                    alert(resultado.erro);
+            if (!nome || !email || !senha) {
+
+                mostrarFeedback(
+                    "Campos obrigatórios",
+                    "Preencha todos os campos obrigatórios.",
+                    false
+                );
+
+                return;
+
+            }
+
+
+            if (senha.length < 6) {
+
+                mostrarFeedback(
+                    "Senha inválida",
+                    "A senha deve ter pelo menos 6 caracteres.",
+                    false
+                );
+
+                return;
+
+            }
+
+
+            const usuario = {
+
+                nome: nome,
+
+                email: email,
+
+                telefone: telefone,
+
+                senha: senha
+
+            };
+
+
+            console.log(
+                "Enviando cadastro:",
+                usuario
+            );
+
+
+            // ====================================================
+            // BOTÃO
+            // ====================================================
+
+            const botao =
+                cadastro.querySelector(
+                    "button[type='submit']"
+                );
+
+
+            if (botao) {
+
+                botao.disabled = true;
+
+                botao.textContent =
+                    "Criando conta...";
+
+            }
+
+
+            // ====================================================
+            // API
+            // ====================================================
+
+            try {
+
+                const resposta =
+                    await fetch(
+                        `${API}/usuarios`,
+                        {
+
+                            method: "POST",
+
+                            headers: {
+
+                                "Content-Type":
+                                    "application/json"
+
+                            },
+
+                            body:
+                                JSON.stringify(
+                                    usuario
+                                )
+
+                        }
+                    );
+
+
+                console.log(
+                    "Status da API:",
+                    resposta.status
+                );
+
+
+                const resultado =
+                    await resposta.json();
+
+
+                console.log(
+                    "Resposta da API:",
+                    resultado
+                );
+
+
+                // =================================================
+                // EMAIL JÁ CADASTRADO
+                // =================================================
+
+                if (
+                    resposta.status ===
+                    409
+                ) {
+
+                    mostrarFeedback(
+                        "Email já cadastrado",
+                        resultado.erro ||
+                        "Este email já está cadastrado.",
+                        false
+                    );
+
                     return;
 
                 }
 
-                alert(resultado.mensagem);
 
-                localStorage.setItem(
-                    "usuario",
-                    JSON.stringify(resultado.usuario)
-                );
+                // =================================================
+                // OUTRO ERRO
+                // =================================================
 
-                if (resultado.usuario.tipo === "admin") {
+                if (!resposta.ok) {
 
-                    window.location.href = "admin/admin.html";
+                    mostrarFeedback(
+                        "Não foi possível criar a conta",
+                        resultado.erro ||
+                        "Ocorreu um erro ao criar sua conta.",
+                        false
+                    );
 
-                } else {
-
-                    window.location.href = "index.html";
+                    return;
 
                 }
 
-            })
 
-            .catch(() => {
+                // =================================================
+                // SUCESSO
+                // =================================================
 
-                alert("Erro ao conectar com o servidor.");
+                mostrarFeedback(
+                    "Conta criada!",
+                    "Sua conta foi criada com sucesso. Você será direcionado para o login.",
+                    true,
+                    "login.html"
+                );
 
-            });
+            }
 
-    });
+
+            catch (erro) {
+
+                console.error(
+                    "ERRO NO CADASTRO:",
+                    erro
+                );
+
+
+                mostrarFeedback(
+                    "Erro de conexão",
+                    "Não foi possível conectar com o servidor.",
+                    false
+                );
+
+            }
+
+
+            finally {
+
+                if (botao) {
+
+                    botao.disabled = false;
+
+                    botao.textContent =
+                        "Criar conta";
+
+                }
+
+            }
+
+        }
+    );
+
+}
+
+
+// ============================================================
+// LOGIN
+// ============================================================
+
+const login =
+    document.getElementById("formLogin");
+
+
+if (login) {
+
+    login.addEventListener(
+        "submit",
+        async function (e) {
+
+            e.preventDefault();
+
+
+            console.log(
+                "BOTÃO ENTRAR CLICADO"
+            );
+
+
+            const email =
+                document
+                    .getElementById("emailLogin")
+                    .value
+                    .trim();
+
+
+            const senha =
+                document
+                    .getElementById("senhaLogin")
+                    .value;
+
+
+            // =================================================
+            // VALIDAÇÃO
+            // =================================================
+
+            if (!email || !senha) {
+
+                mostrarFeedback(
+                    "Campos obrigatórios",
+                    "Informe seu email e senha.",
+                    false
+                );
+
+                return;
+
+            }
+
+
+            const dados = {
+
+                email: email,
+
+                senha: senha
+
+            };
+
+
+            // =================================================
+            // BOTÃO
+            // =================================================
+
+            const botao =
+                login.querySelector(
+                    "button[type='submit']"
+                );
+
+
+            if (botao) {
+
+                botao.disabled = true;
+
+                botao.textContent =
+                    "Entrando...";
+
+            }
+
+
+            // =================================================
+            // API
+            // =================================================
+
+            try {
+
+                const resposta =
+                    await fetch(
+                        `${API}/usuarios/login`,
+                        {
+
+                            method: "POST",
+
+                            headers: {
+
+                                "Content-Type":
+                                    "application/json"
+
+                            },
+
+                            body:
+                                JSON.stringify(
+                                    dados
+                                )
+
+                        }
+                    );
+
+
+                console.log(
+                    "Status login:",
+                    resposta.status
+                );
+
+
+                const resultado =
+                    await resposta.json();
+
+
+                console.log(
+                    "Resposta login:",
+                    resultado
+                );
+
+
+                // =================================================
+                // LOGIN INVÁLIDO
+                // =================================================
+
+                if (!resposta.ok) {
+
+                    mostrarFeedback(
+                        "Login inválido",
+                        resultado.erro ||
+                        "Email ou senha incorretos.",
+                        false
+                    );
+
+                    return;
+
+                }
+
+
+                // =================================================
+                // SALVAR USUÁRIO
+                // =================================================
+
+                localStorage.setItem(
+                    "usuario",
+                    JSON.stringify(
+                        resultado.usuario
+                    )
+                );
+
+
+                // =================================================
+                // ADMIN
+                // =================================================
+
+                if (
+                    resultado.usuario.tipo ===
+                    "admin"
+                ) {
+
+                    mostrarFeedback(
+                        "Login realizado!",
+                        "Bem-vindo ao painel administrativo.",
+                        true
+                    );
+
+
+                    setTimeout(() => {
+
+                        window.location.href =
+                            "admin/admin.html";
+
+                    }, 1200);
+
+
+                    return;
+
+                }
+
+
+                // =================================================
+                // CLIENTE
+                // =================================================
+
+                mostrarFeedback(
+                    "Login realizado!",
+                    `Bem-vindo, ${resultado.usuario.nome}!`,
+                    true
+                );
+
+
+                setTimeout(() => {
+
+                    window.location.href =
+                        "index.html";
+
+                }, 1200);
+
+            }
+
+
+            catch (erro) {
+
+                console.error(
+                    "ERRO NO LOGIN:",
+                    erro
+                );
+
+
+                mostrarFeedback(
+                    "Erro de conexão",
+                    "Não foi possível conectar com o servidor.",
+                    false
+                );
+
+            }
+
+
+            finally {
+
+                if (botao) {
+
+                    botao.disabled = false;
+
+                    botao.textContent =
+                        "Entrar";
+
+                }
+
+            }
+
+        }
+    );
 
 }

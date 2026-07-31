@@ -1,3 +1,7 @@
+// ============================================================
+// REDEFINIR SENHA
+// ============================================================
+
 const form =
     document.getElementById("formRedefinirSenha");
 
@@ -6,158 +10,228 @@ const mensagem =
     document.getElementById("mensagem");
 
 
-form.addEventListener("submit", async function (event) {
+// ============================================================
+// FORMULÁRIO
+// ============================================================
 
-    event.preventDefault();
+if (form) {
 
+    form.addEventListener(
+        "submit",
+        async function (event) {
 
-    const email =
-        document.getElementById("email").value.trim();
-
-
-    const codigo =
-        document.getElementById("codigo").value.trim();
-
-
-    const novaSenha =
-        document.getElementById("novaSenha").value;
+            event.preventDefault();
 
 
-    const confirmarSenha =
-        document.getElementById("confirmarSenha").value;
+            // ==================================================
+            // PEGAR DADOS
+            // ==================================================
+
+            const email =
+                document
+                    .getElementById("email")
+                    .value
+                    .trim();
 
 
-
-    // Verifica se as senhas são iguais
-
-    if (novaSenha !== confirmarSenha) {
-
-        mensagem.textContent =
-            "As senhas não coincidem.";
-
-        mensagem.className =
-            "mensagem erro";
-
-        return;
-
-    }
+            const codigo =
+                document
+                    .getElementById("codigo")
+                    .value
+                    .trim();
 
 
-
-    // Verifica tamanho da senha
-
-    if (novaSenha.length < 6) {
-
-        mensagem.textContent =
-            "A senha deve ter pelo menos 6 caracteres.";
-
-        mensagem.className =
-            "mensagem erro";
-
-        return;
-
-    }
+            const novaSenha =
+                document
+                    .getElementById("novaSenha")
+                    .value;
 
 
-
-    // Verifica código
-
-    if (!/^\d{6}$/.test(codigo)) {
-
-        mensagem.textContent =
-            "Digite um código válido de 6 dígitos.";
-
-        mensagem.className =
-            "mensagem erro";
-
-        return;
-
-    }
+            const confirmarSenha =
+                document
+                    .getElementById("confirmarSenha")
+                    .value;
 
 
+            // ==================================================
+            // VALIDAR EMAIL
+            // ==================================================
 
-    mensagem.textContent =
-        "Alterando senha...";
+            if (!email) {
 
-    mensagem.className =
-        "mensagem";
+                mostrarFeedback(
+                    "Email obrigatório",
+                    "Digite seu email para continuar.",
+                    false
+                );
 
-
-
-    try {
-
-        const resposta = await fetch(
-            "http://localhost:3000/usuarios/redefinir-senha",
-            {
-
-                method: "POST",
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify({
-
-                    email: email,
-
-                    codigo: codigo,
-
-                    novaSenha: novaSenha
-
-                })
+                return;
 
             }
-        );
 
 
-        const dados =
-            await resposta.json();
+            // ==================================================
+            // VALIDAR CÓDIGO
+            // ==================================================
+
+            if (!/^\d{6}$/.test(codigo)) {
+
+                mostrarFeedback(
+                    "Código inválido",
+                    "Digite um código válido de 6 dígitos.",
+                    false
+                );
+
+                return;
+
+            }
 
 
+            // ==================================================
+            // VALIDAR SENHA
+            // ==================================================
 
-        if (!resposta.ok) {
+            if (novaSenha.length < 6) {
 
-            mensagem.textContent =
-                dados.erro ||
-                "Não foi possível alterar a senha.";
+                mostrarFeedback(
+                    "Senha inválida",
+                    "A senha deve ter pelo menos 6 caracteres.",
+                    false
+                );
 
-            mensagem.className =
-                "mensagem erro";
+                return;
 
-            return;
+            }
+
+
+            // ==================================================
+            // CONFIRMAR SENHA
+            // ==================================================
+
+            if (novaSenha !== confirmarSenha) {
+
+                mostrarFeedback(
+                    "Senhas diferentes",
+                    "As senhas informadas não coincidem.",
+                    false
+                );
+
+                return;
+
+            }
+
+
+            // ==================================================
+            // MENSAGEM DE PROCESSAMENTO
+            // ==================================================
+
+            if (mensagem) {
+
+                mensagem.textContent =
+                    "Alterando senha...";
+
+                mensagem.className =
+                    "mensagem";
+
+            }
+
+
+            // ==================================================
+            // ENVIAR PARA API
+            // ==================================================
+
+            try {
+
+                const resposta =
+                    await fetch(
+                        "http://localhost:3000/usuarios/redefinir-senha",
+                        {
+
+                            method: "POST",
+
+                            headers: {
+
+                                "Content-Type":
+                                    "application/json"
+
+                            },
+
+                            body: JSON.stringify({
+
+                                email:
+                                    email,
+
+                                codigo:
+                                    codigo,
+
+                                novaSenha:
+                                    novaSenha
+
+                            })
+
+                        }
+                    );
+
+
+                // ==================================================
+                // LER RESPOSTA
+                // ==================================================
+
+                const dados =
+                    await resposta.json();
+
+
+                // ==================================================
+                // ERRO DA API
+                // ==================================================
+
+                if (!resposta.ok) {
+
+                    mostrarFeedback(
+                        "Senha não alterada",
+                        dados.erro ||
+                        "Não foi possível alterar a senha.",
+                        false
+                    );
+
+                    return;
+
+                }
+
+
+                // ==================================================
+                // SUCESSO
+                // ==================================================
+
+                mostrarFeedback(
+                    "Senha alterada!",
+                    "Sua senha foi alterada com sucesso.",
+                    true,
+                    "login.html"
+                );
+
+
+            } catch (erro) {
+
+                console.error(
+                    "Erro ao redefinir senha:",
+                    erro
+                );
+
+
+                // ==================================================
+                // ERRO DE CONEXÃO
+                // ==================================================
+
+                mostrarFeedback(
+                    "Erro de conexão",
+                    "Não foi possível conectar ao servidor.",
+                    false
+                );
+
+            }
 
         }
+    );
 
-
-
-        mensagem.textContent =
-            "Senha alterada com sucesso!";
-
-        mensagem.className =
-            "mensagem sucesso";
-
-
-
-        setTimeout(() => {
-
-            window.location.href =
-                "login.html";
-
-        }, 2000);
-
-
-
-    } catch (erro) {
-
-        console.error(erro);
-
-
-        mensagem.textContent =
-            "Erro ao conectar com o servidor.";
-
-        mensagem.className =
-            "mensagem erro";
-
-    }
-
-});
+}

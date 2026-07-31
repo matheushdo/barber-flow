@@ -38,7 +38,7 @@ const mesAnterior =
     document.getElementById("mesAnterior");
 
 const mesProximo =
-    document.getElementById("mesProximo");
+    document.getElementById("proximoMes");
 
 const horariosElemento =
     document.getElementById("horarios");
@@ -842,8 +842,10 @@ if (formularioAgendamento) {
 
                     if (resultado.erro) {
 
-                        alert(
-                            resultado.erro
+                        mostrarFeedback(
+                            "Agendamento não realizado",
+                            resultado.erro,
+                            false
                         );
 
                         return;
@@ -851,34 +853,13 @@ if (formularioAgendamento) {
                     }
 
 
-                    alert(
-                        resultado.mensagem
+                    mostrarFeedback(
+                        "Agendamento realizado!",
+                        resultado.mensagem || "Seu horário foi reservado com sucesso.",
+                        true,
+                        "index.html"
                     );
 
-
-                    // Limpar seleção
-
-                    horarioSelecionado = null;
-
-                    dataSelecionada = null;
-
-
-                    dataSelecionadaElemento.innerHTML = `
-    <strong>${formatarDataBrasil(dataSelecionada)}</strong>
-    <span>Escolha seu horário</span>
-`;
-
-
-                    horariosElemento.innerHTML = `
-
-                        <p class="horarios-mensagem">
-                            Escolha uma data para ver os horários.
-                        </p>
-
-                    `;
-
-
-                    renderizarCalendario();
 
                 })
 
@@ -890,8 +871,10 @@ if (formularioAgendamento) {
                     );
 
 
-                    alert(
-                        "Não foi possível realizar o agendamento."
+                    mostrarFeedback(
+                        "Agendamento não realizado",
+                        "Não foi possível conectar ao servidor. Tente novamente.",
+                        false
                     );
 
                 });

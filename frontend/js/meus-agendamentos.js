@@ -38,10 +38,7 @@ function obterUsuarioLogado() {
 
     } catch (erro) {
 
-        console.error(
-            "Erro ao ler usuário:",
-            erro
-        );
+        console.error("Erro ao ler usuário:", erro);
 
         localStorage.removeItem("usuario");
 
@@ -55,16 +52,80 @@ function obterUsuarioLogado() {
 
 
 // ============================================================
+// FEEDBACK
+// ============================================================
+
+function mostrarFeedback(
+    titulo,
+    mensagem,
+    sucesso = true
+) {
+
+    let feedback =
+        document.getElementById("feedback");
+
+
+    if (!feedback) {
+
+        feedback =
+            document.createElement("div");
+
+        feedback.id = "feedback";
+
+        document.body.appendChild(feedback);
+
+    }
+
+
+    feedback.innerHTML = `
+
+        <div class="feedback-caixa ${sucesso ? "sucesso" : "erro"}">
+
+            <strong>
+                ${titulo}
+            </strong>
+
+            <span>
+                ${mensagem}
+            </span>
+
+        </div>
+
+    `;
+
+
+    setTimeout(() => {
+
+        feedback.innerHTML = "";
+
+    }, 4000);
+
+}
+
+
+// ============================================================
 // FORMATAR DATA
 // ============================================================
 
 function formatarData(data) {
 
+    if (!data) {
+        return "-";
+    }
+
+
     const partes = data.split("-");
+
+
+    if (partes.length !== 3) {
+        return data;
+    }
+
 
     const ano = partes[0];
     const mes = partes[1];
     const dia = partes[2];
+
 
     return `${dia}/${mes}/${ano}`;
 
@@ -97,16 +158,22 @@ function formatarStatus(status) {
     if (status === "realizado") {
 
         return {
+
             texto: "Realizado",
+
             classe: "realizado"
+
         };
 
     }
 
 
     return {
+
         texto: "Agendado",
+
         classe: "agendado"
+
     };
 
 }
@@ -116,16 +183,23 @@ function formatarStatus(status) {
 // CRIAR CARD
 // ============================================================
 
-function criarCard(agendamento, permitirCancelar) {
+function criarCard(
+    agendamento,
+    permitirCancelar
+) {
 
     const card =
         document.createElement("article");
 
-    card.className = "agendamento-card";
+
+    card.className =
+        "agendamento-card";
 
 
     const status =
-        formatarStatus(agendamento.status);
+        formatarStatus(
+            agendamento.status
+        );
 
 
     card.innerHTML = `
@@ -145,6 +219,7 @@ function criarCard(agendamento, permitirCancelar) {
 
         <div class="card-info">
 
+
             <div class="info-item">
 
                 <span class="info-label">
@@ -152,7 +227,9 @@ function criarCard(agendamento, permitirCancelar) {
                 </span>
 
                 <span class="info-valor">
-                    ${formatarData(agendamento.data)}
+                    ${formatarData(
+        agendamento.data
+    )}
                 </span>
 
             </div>
@@ -165,7 +242,7 @@ function criarCard(agendamento, permitirCancelar) {
                 </span>
 
                 <span class="info-valor">
-                    ${agendamento.horario}
+                    ${agendamento.horario || "-"}
                 </span>
 
             </div>
@@ -178,10 +255,13 @@ function criarCard(agendamento, permitirCancelar) {
                 </span>
 
                 <span class="info-valor preco">
-                    ${formatarPreco(agendamento.preco)}
+                    ${formatarPreco(
+        agendamento.preco
+    )}
                 </span>
 
             </div>
+
 
         </div>
 
@@ -200,8 +280,14 @@ function criarCard(agendamento, permitirCancelar) {
         const botao =
             document.createElement("button");
 
+
+        botao.type =
+            "button";
+
+
         botao.className =
             "btn-cancelar";
+
 
         botao.textContent =
             "Cancelar agendamento";
@@ -209,9 +295,14 @@ function criarCard(agendamento, permitirCancelar) {
 
         botao.addEventListener(
             "click",
-            () => cancelarAgendamento(
-                agendamento.id
-            )
+            () => {
+
+                cancelarAgendamento(
+                    agendamento.id,
+                    botao
+                );
+
+            }
         );
 
 
@@ -226,7 +317,7 @@ function criarCard(agendamento, permitirCancelar) {
 
 
 // ============================================================
-// MOSTRAR ESTADO VAZIO
+// ESTADO VAZIO
 // ============================================================
 
 function mostrarVazio(
@@ -295,7 +386,7 @@ function mostrarVazio(
 
 
 // ============================================================
-// BUSCAR AGENDAMENTOS
+// CARREGAR AGENDAMENTOS
 // ============================================================
 
 async function carregarAgendamentos() {
@@ -309,16 +400,12 @@ async function carregarAgendamentos() {
     }
 
 
-    // Verificação defensiva
     if (!usuario.id) {
-
-        console.error(
-            "Usuário logado não possui ID."
-        );
 
         localStorage.removeItem("usuario");
 
-        window.location.href = "login.html";
+        window.location.href =
+            "login.html";
 
         return;
 
@@ -336,7 +423,7 @@ async function carregarAgendamentos() {
         if (!resposta.ok) {
 
             throw new Error(
-                "Erro ao buscar agendamentos."
+                "Não foi possível buscar seus agendamentos."
             );
 
         }
@@ -347,8 +434,13 @@ async function carregarAgendamentos() {
 
 
         proximosContainer.innerHTML = "";
+
         historicoContainer.innerHTML = "";
 
+
+        // ====================================================
+        // SEPARAR AGENDAMENTOS
+        // ====================================================
 
         const proximos =
             agendamentos.filter(
@@ -423,7 +515,10 @@ async function carregarAgendamentos() {
 
     } catch (erro) {
 
-        console.error(erro);
+        console.error(
+            "Erro ao carregar agendamentos:",
+            erro
+        );
 
 
         proximosContainer.innerHTML = `
@@ -440,8 +535,16 @@ async function carregarAgendamentos() {
 
                 <p>
                     Ocorreu um erro ao buscar seus
-                    agendamentos. Tente novamente.
+                    agendamentos.
                 </p>
+
+                <button
+                    type="button"
+                    class="btn-agendar"
+                    onclick="carregarAgendamentos()"
+                >
+                    Tentar novamente
+                </button>
 
             </div>
 
@@ -456,67 +559,208 @@ async function carregarAgendamentos() {
 
 
 // ============================================================
-// CANCELAR AGENDAMENTO
+// MODAL DE CONFIRMAÇÃO
 // ============================================================
 
-async function cancelarAgendamento(id) {
+function mostrarModalConfirmacao(callback) {
 
-    const confirmar =
-        confirm(
-            "Tem certeza que deseja cancelar este agendamento?"
-        );
+    let modal =
+        document.getElementById("modalConfirmacao");
 
 
-    if (!confirmar) {
-        return;
+    if (!modal) {
+
+        modal =
+            document.createElement("div");
+
+        modal.id =
+            "modalConfirmacao";
+
+        modal.innerHTML = `
+
+            <div class="modal-overlay">
+
+                <div class="modal-caixa">
+
+                    <div class="modal-icone">
+                        ?
+                    </div>
+
+                    <h3>
+                        Cancelar agendamento?
+                    </h3>
+
+                    <p>
+                        Tem certeza que deseja cancelar
+                        este agendamento?
+                    </p>
+
+                    <div class="modal-acoes">
+
+                        <button
+                            type="button"
+                            class="modal-voltar"
+                            id="modalVoltar"
+                        >
+                            Voltar
+                        </button>
+
+                        <button
+                            type="button"
+                            class="modal-confirmar"
+                            id="modalConfirmar"
+                        >
+                            Cancelar agendamento
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        `;
+
+        document.body.appendChild(modal);
+
     }
 
 
-    try {
-
-        const resposta =
-            await fetch(
-                `${API}/agendamentos/${id}`,
-                {
-                    method: "DELETE"
-                }
-            );
+    modal.classList.add("aberto");
 
 
-        const dados =
-            await resposta.json();
+    const voltar =
+        document.getElementById("modalVoltar");
+
+    const confirmar =
+        document.getElementById("modalConfirmar");
 
 
-        if (!resposta.ok) {
+    voltar.onclick = function () {
 
-            throw new Error(
-                dados.erro ||
-                "Erro ao cancelar agendamento."
-            );
+        modal.classList.remove("aberto");
+
+    };
+
+
+    confirmar.onclick = function () {
+
+        modal.classList.remove("aberto");
+
+        callback();
+
+    };
+
+
+    const overlay =
+        modal.querySelector(".modal-overlay");
+
+
+    overlay.onclick = function (evento) {
+
+        if (
+            evento.target === overlay
+        ) {
+
+            modal.classList.remove("aberto");
 
         }
 
+    };
 
-        alert(
-            dados.mensagem ||
-            "Agendamento cancelado com sucesso!"
-        );
+}
 
 
-        carregarAgendamentos();
+// ============================================================
+// CANCELAR AGENDAMENTO
+// ============================================================
+
+async function cancelarAgendamento(
+    id,
+    botao
+) {
+
+    mostrarModalConfirmacao(
+        async function () {
+
+            try {
+
+                botao.disabled = true;
+
+                botao.textContent =
+                    "Cancelando...";
 
 
-    } catch (erro) {
+                const resposta =
+                    await fetch(
+                        `${API}/agendamentos/${id}`,
+                        {
+                            method: "DELETE"
+                        }
+                    );
 
-        console.error(erro);
+
+                let dados = {};
+
+                try {
+
+                    dados =
+                        await resposta.json();
+
+                } catch {
+
+                    dados = {};
+
+                }
 
 
-        alert(
-            erro.message ||
-            "Não foi possível cancelar o agendamento."
-        );
+                if (!resposta.ok) {
 
-    }
+                    throw new Error(
+                        dados.erro ||
+                        dados.mensagem ||
+                        "Não foi possível cancelar o agendamento."
+                    );
+
+                }
+
+
+                mostrarFeedback(
+                    "Agendamento cancelado",
+                    dados.mensagem ||
+                    "Seu agendamento foi cancelado com sucesso.",
+                    true
+                );
+
+
+                await carregarAgendamentos();
+
+
+            } catch (erro) {
+
+                console.error(
+                    "Erro ao cancelar:",
+                    erro
+                );
+
+
+                mostrarFeedback(
+                    "Erro",
+                    erro.message ||
+                    "Não foi possível cancelar o agendamento.",
+                    false
+                );
+
+
+                botao.disabled = false;
+
+                botao.textContent =
+                    "Cancelar agendamento";
+
+            }
+
+        }
+    );
 
 }
 
@@ -525,21 +769,27 @@ async function cancelarAgendamento(id) {
 // LOGOUT
 // ============================================================
 
-logoutLink.addEventListener(
-    "click",
-    function (evento) {
+if (logoutLink) {
 
-        evento.preventDefault();
+    logoutLink.addEventListener(
+        "click",
+        function (evento) {
+
+            evento.preventDefault();
 
 
-        localStorage.removeItem("usuario");
+            localStorage.removeItem(
+                "usuario"
+            );
 
 
-        window.location.href =
-            "index.html";
+            window.location.href =
+                "index.html";
 
-    }
-);
+        }
+    );
+
+}
 
 
 // ============================================================

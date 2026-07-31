@@ -106,15 +106,6 @@ Campos principais:
 - `preco`
 - `duracao`
 
-| Serviço | Valor | Duração |
-|---|---:|---:|
-| Barba | R$ 40,00 | 15 minutos |
-| Cabelo mensal | R$ 80,00 | 30 minutos |
-| Cabelo e barba mensal | R$ 165,00 | 30 minutos |
-| Corte degradê navalhado | R$ 40,00 | 30 minutos |
-| Cabelo na máquina e barba | R$ 60,00 | 30 minutos |
-| Platinado/Nevou | R$ 250,00 | 120 minutos |
-| Só máquina | R$ 25,00 | 15 minutos |
 
 ## Agendamentos
 
@@ -147,50 +138,6 @@ Utiliza as tabelas `horarios_funcionamento` e `bloqueios_agenda` para permitir:
 
 Tipos de bloqueio previstos: férias, feriado, curso, manutenção e outro.
 
----
-
-# ⚙️ Como executar o projeto
-
-## Backend
-
-Entre na pasta do backend:
-
-```bash
-cd backend
-```
-
-Instale as dependências:
-
-```bash
-npm install
-```
-
-Execute o servidor:
-
-```bash
-npm start
-```
-
-## Banco de dados
-
-Crie o banco:
-
-```sql
-CREATE DATABASE barber_flow;
-```
-
-Configure as credenciais do MySQL em `backend/database/conexao.js`.
-
-## Frontend
-
-Abra o arquivo abaixo no navegador ou utilize uma extensão como Live Server no VS Code:
-
-```text
-frontend/index.html
-```
-
----
-
 # ✅ Funcionalidades atuais
 
 ## Clientes
@@ -210,6 +157,7 @@ frontend/index.html
 - [x] Bloqueio de horários duplicados
 - [x] Controle da duração dos serviços e validação de conflitos
 - [x] Marcação de agendamentos como realizados no painel administrativo
+- [x] Marcação de serviços por meio do painel do cliente
 
 ## Controle de agenda
 

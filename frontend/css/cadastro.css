@@ -630,3 +630,85 @@ button:active {
 
 
 }
+
+/* ============================================================
+   FEEDBACK
+============================================================ */
+
+.feedback {
+    position: fixed;
+    top: 25px;
+    right: 25px;
+
+    min-width: 320px;
+    max-width: 420px;
+
+    padding: 18px 20px;
+
+    border-radius: 14px;
+
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+
+    z-index: 9999;
+
+    backdrop-filter: blur(15px);
+
+    box-shadow:
+        0 15px 40px rgba(0, 0, 0, 0.35);
+
+    animation: feedbackEntrar 0.35s ease;
+}
+
+.feedback strong {
+    font-size: 16px;
+}
+
+.feedback span {
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+
+/* SUCESSO */
+
+.feedback.sucesso {
+    background: rgba(20, 35, 45, 0.95);
+    border: 1px solid rgba(34, 211, 238, 0.5);
+    color: #fff;
+}
+
+.feedback.sucesso strong {
+    color: #22d3ee;
+}
+
+
+/* ERRO */
+
+.feedback.erro {
+    background: rgba(35, 20, 25, 0.95);
+    border: 1px solid rgba(248, 113, 113, 0.5);
+    color: #fff;
+}
+
+.feedback.erro strong {
+    color: #f87171;
+}
+
+
+/* ANIMAÇÃO */
+
+@keyframes feedbackEntrar {
+
+    from {
+        opacity: 0;
+        transform: translateX(40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+}

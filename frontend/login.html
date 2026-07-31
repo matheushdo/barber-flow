@@ -3,12 +3,13 @@
 
 <head>
 
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Login - Barber Flow</title>
+    <title>Login - Barber Flow</title>
 
-<link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/feedback.css">
 
 </head>
 
@@ -16,110 +17,122 @@
 <body>
 
 
-<div class="container">
+    <!-- =====================================================
+         FEEDBACK
+    ====================================================== -->
+
+    <div id="feedback" class="feedback"></div>
 
 
-    <div class="logo">
-        Barber <span>Flow</span>
-    </div>
+    <!-- =====================================================
+         LOGIN
+    ====================================================== -->
+
+    <div class="container">
 
 
-    <h1>
-        Entrar
-    </h1>
-
-
-    <p class="descricao">
-        Gerencie sua barbearia de forma simples e profissional.
-    </p>
-
-
-
-    <form id="formLogin">
-
-
-        <div class="campo">
-
-            <label>Email</label>
-
-            <input 
-            type="email" 
-            id="emailLogin" 
-            placeholder="Digite seu email"
-            required>
-
+        <div class="logo">
+            Barber <span>Flow</span>
         </div>
 
 
-
-        <div class="campo">
-
-            <label>Senha</label>
-
-            <input 
-            type="password" 
-            id="senhaLogin" 
-            placeholder="Digite sua senha"
-            required>
-
-        </div>
-
-        <div class="esqueci-senha">
-
-    <a href="esqueci-senha.html">
-        Esqueceu sua senha?
-    </a>
-
-</div>
-
-
-
-        <div class="lembrar">
-
-            <label>
-
-                <input type="checkbox" id="lembrarLogin">
-
-                Lembrar de mim
-
-            </label>
-
-        </div>
-
-
-
-        <button type="submit">
-
+        <h1>
             Entrar
-
-        </button>
-
-    </form>
+        </h1>
 
 
-
-    <div class="cadastro">
-
-        <p>
-            Ainda não possui uma conta?
+        <p class="descricao">
+            Gerencie sua barbearia de forma simples e profissional.
         </p>
 
 
-        <a href="cadastro.html">
-            Criar conta
-        </a>
+        <form id="formLogin">
+
+
+            <div class="campo">
+
+                <label for="emailLogin">
+                    Email
+                </label>
+
+                <input
+                    type="email"
+                    id="emailLogin"
+                    placeholder="Digite seu email"
+                    autocomplete="email"
+                    required
+                >
+
+            </div>
+
+
+            <div class="campo">
+
+                <label for="senhaLogin">
+                    Senha
+                </label>
+
+                <input
+                    type="password"
+                    id="senhaLogin"
+                    placeholder="Digite sua senha"
+                    autocomplete="current-password"
+                    required
+                >
+
+            </div>
+
+
+            <div class="esqueci-senha">
+
+                <a href="esqueci-senha.html">
+                    Esqueceu sua senha?
+                </a>
+
+            </div>
+
+
+            <div class="lembrar">
+
+                <label>
+
+                    <input
+                        type="checkbox"
+                        id="lembrarLogin"
+                    >
+
+                    Lembrar de mim
+
+                </label>
+
+            </div>
+
+
+            <button type="submit">
+                Entrar
+            </button>
+
+
+        </form>
+
+
+        <div class="cadastro">
+
+            <p>
+                Ainda não possui uma conta?
+            </p>
+
+            <a href="cadastro.html">
+                Criar conta
+            </a>
+
+        </div>
+
 
     </div>
 
-    
 
-
-
-</div>
-
-
-<script src="js/usuario.js"></script>
-
+    <script src="js/usuario.js"></script>
 
 </body>
 

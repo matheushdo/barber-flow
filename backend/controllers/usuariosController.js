@@ -1,12 +1,12 @@
 const conexao = require("../database/conexao");
-const crypto = require("crypto");
 const transporter = require("../config/email");
 
 
-// Criar usuário
+// ============================================================
+// CRIAR USUÁRIO
+// ============================================================
 
 exports.criarUsuario = (req, res) => {
-
 
     const {
         nome,
@@ -16,6 +16,7 @@ exports.criarUsuario = (req, res) => {
     } = req.body;
 
 
+    // Validação
 
     if (!nome || !email || !senha) {
 
@@ -26,6 +27,7 @@ exports.criarUsuario = (req, res) => {
     }
 
 
+    // Inserir usuário
 
     const sql = `
 
@@ -37,51 +39,65 @@ exports.criarUsuario = (req, res) => {
     `;
 
 
-
     conexao.query(
         sql,
         [nome, email, senha, telefone],
         (erro, resultado) => {
 
 
-            if (erro) {
+            // Email já cadastrado
 
-                console.log(erro);
+            if (erro && erro.code === "ER_DUP_ENTRY") {
 
+                return res.status(409).json({
 
-                return res.status(500).json({
-                    erro: "Erro ao criar usuário"
+                    erro: "Este email já está cadastrado."
+
                 });
 
             }
 
 
+            // Outro erro
 
-            res.json({
+            if (erro) {
 
-                mensagem:
-                    "Usuário criado com sucesso!",
+                console.error(
+                    "Erro ao criar usuário:",
+                    erro
+                );
 
-                id:
-                    resultado.insertId
+                return res.status(500).json({
+
+                    erro: "Erro ao criar usuário"
+
+                });
+
+            }
+
+
+            // Sucesso
+
+            return res.status(201).json({
+
+                mensagem: "Usuário criado com sucesso!",
+
+                id: resultado.insertId
 
             });
 
-
         }
     );
-
 
 };
 
 
 
-
-
-// Login
+// ============================================================
+// LOGIN
+// ============================================================
 
 exports.login = (req, res) => {
-
 
     const {
         email,
@@ -89,18 +105,15 @@ exports.login = (req, res) => {
     } = req.body;
 
 
-
     if (!email || !senha) {
 
         return res.status(400).json({
 
-            erro:
-                "Email e senha são obrigatórios"
+            erro: "Email e senha são obrigatórios"
 
         });
 
     }
-
 
 
     const sql = `
@@ -114,7 +127,6 @@ exports.login = (req, res) => {
     `;
 
 
-
     conexao.query(
         sql,
         [email, senha],
@@ -123,40 +135,37 @@ exports.login = (req, res) => {
 
             if (erro) {
 
-                console.log(erro);
+                console.error(
+                    "Erro ao realizar login:",
+                    erro
+                );
 
                 return res.status(500).json({
 
-                    erro:
-                        "Erro ao realizar login"
+                    erro: "Erro ao realizar login"
 
                 });
 
             }
-
 
 
             if (resultado.length === 0) {
 
                 return res.status(401).json({
 
-                    erro:
-                        "Email ou senha incorretos"
+                    erro: "Email ou senha incorretos"
 
                 });
 
             }
 
 
-
             const usuario = resultado[0];
 
 
-            res.json({
+            return res.json({
 
-                mensagem:
-                    "Login realizado com sucesso!",
-
+                mensagem: "Login realizado com sucesso!",
 
                 usuario: {
 
@@ -168,17 +177,18 @@ exports.login = (req, res) => {
 
                 }
 
-
             });
-
 
         }
     );
 
-
 };
 
-// ================= RECUPERAÇÃO DE SENHA =================
+
+
+// ============================================================
+// ESQUECI SENHA
+// ============================================================
 
 exports.esqueciSenha = (req, res) => {
 
@@ -188,16 +198,22 @@ exports.esqueciSenha = (req, res) => {
     if (!email) {
 
         return res.status(400).json({
+
             erro: "Email é obrigatório"
+
         });
 
     }
 
 
     const sqlUsuario = `
+
         SELECT id, email
+
         FROM usuarios
+
         WHERE email = ?
+
     `;
 
 
@@ -206,12 +222,15 @@ exports.esqueciSenha = (req, res) => {
         [email],
         (erro, resultado) => {
 
+
             if (erro) {
 
-                console.log(erro);
+                console.error(erro);
 
                 return res.status(500).json({
+
                     erro: "Erro ao solicitar recuperação"
+
                 });
 
             }
@@ -220,7 +239,9 @@ exports.esqueciSenha = (req, res) => {
             if (resultado.length === 0) {
 
                 return res.status(404).json({
+
                     erro: "Email não encontrado"
+
                 });
 
             }
@@ -229,25 +250,28 @@ exports.esqueciSenha = (req, res) => {
             const usuario = resultado[0];
 
 
-            // Gera código aleatório de 6 dígitos
+            // Gerar código de 6 dígitos
 
             const codigo = Math.floor(
                 100000 + Math.random() * 900000
             ).toString();
 
 
-            // Código válido por 15 minutos
+            // Expiração: 15 minutos
 
             const expiracao = new Date(
                 Date.now() + 15 * 60 * 1000
             );
 
 
-            // Remove códigos anteriores desse usuário
+            // Excluir códigos antigos
 
             const sqlExcluir = `
+
                 DELETE FROM recuperacao_senha
+
                 WHERE usuario_id = ?
+
             `;
 
 
@@ -256,24 +280,29 @@ exports.esqueciSenha = (req, res) => {
                 [usuario.id],
                 (erro) => {
 
+
                     if (erro) {
 
-                        console.log(erro);
+                        console.error(erro);
 
                         return res.status(500).json({
+
                             erro: "Erro ao preparar recuperação"
+
                         });
 
                     }
 
 
-                    // Cria novo código
+                    // Criar novo código
 
                     const sqlToken = `
+
                         INSERT INTO recuperacao_senha
                         (usuario_id, token, expiracao, tentativas)
 
                         VALUES (?, ?, ?, 0)
+
                     `;
 
 
@@ -286,28 +315,31 @@ exports.esqueciSenha = (req, res) => {
                         ],
                         (erro) => {
 
+
                             if (erro) {
 
-                                console.log(erro);
+                                console.error(erro);
 
                                 return res.status(500).json({
+
                                     erro: "Erro ao gerar código"
+
                                 });
 
                             }
 
 
-                            // Configuração do email
+                            // Email
 
                             const mailOptions = {
 
                                 from:
-                                `"Barber Flow" <${process.env.EMAIL_USER}>`,
+                                    `"Barber Flow" <${process.env.EMAIL_USER}>`,
 
                                 to: usuario.email,
 
                                 subject:
-                                "Código para recuperação de senha - Barber Flow",
+                                    "Código para recuperação de senha - Barber Flow",
 
                                 html: `
 
@@ -328,17 +360,14 @@ exports.esqueciSenha = (req, res) => {
                                             </span>
                                         </h1>
 
-
                                         <p>
                                             Você solicitou a recuperação
                                             da sua senha.
                                         </p>
 
-
                                         <p>
                                             Seu código de recuperação é:
                                         </p>
-
 
                                         <div style="
                                             text-align: center;
@@ -353,7 +382,6 @@ exports.esqueciSenha = (req, res) => {
 
                                         </div>
 
-
                                         <p>
                                             Este código é válido por
                                             <strong>
@@ -361,15 +389,12 @@ exports.esqueciSenha = (req, res) => {
                                             </strong>.
                                         </p>
 
-
                                         <p>
                                             Se você não solicitou essa
                                             recuperação, ignore este email.
                                         </p>
 
-
                                         <hr>
-
 
                                         <p style="
                                             text-align: center;
@@ -387,28 +412,31 @@ exports.esqueciSenha = (req, res) => {
                             };
 
 
-                            // Envia o email
+                            // Enviar email
 
                             transporter.sendMail(
                                 mailOptions,
                                 (erro) => {
 
+
                                     if (erro) {
 
-                                        console.log(erro);
+                                        console.error(erro);
 
                                         return res.status(500).json({
+
                                             erro:
-                                            "Não foi possível enviar o email"
+                                                "Não foi possível enviar o email"
+
                                         });
 
                                     }
 
 
-                                    res.json({
+                                    return res.json({
 
                                         mensagem:
-                                        "Código de recuperação enviado para seu email."
+                                            "Código de recuperação enviado para seu email."
 
                                     });
 
@@ -428,7 +456,9 @@ exports.esqueciSenha = (req, res) => {
 
 
 
-// ================= REDEFINIR SENHA =================
+// ============================================================
+// REDEFINIR SENHA
+// ============================================================
 
 exports.redefinirSenha = (req, res) => {
 
@@ -442,8 +472,10 @@ exports.redefinirSenha = (req, res) => {
     if (!email || !codigo || !novaSenha) {
 
         return res.status(400).json({
+
             erro:
-            "Email, código e nova senha são obrigatórios"
+                "Email, código e nova senha são obrigatórios"
+
         });
 
     }
@@ -452,14 +484,17 @@ exports.redefinirSenha = (req, res) => {
     if (novaSenha.length < 6) {
 
         return res.status(400).json({
+
             erro:
-            "A senha deve ter pelo menos 6 caracteres"
+                "A senha deve ter pelo menos 6 caracteres"
+
         });
 
     }
 
 
     const sqlRecuperacao = `
+
         SELECT
             recuperacao_senha.*,
             usuarios.email
@@ -467,6 +502,7 @@ exports.redefinirSenha = (req, res) => {
         FROM recuperacao_senha
 
         INNER JOIN usuarios
+
         ON usuarios.id = recuperacao_senha.usuario_id
 
         WHERE usuarios.email = ?
@@ -474,6 +510,7 @@ exports.redefinirSenha = (req, res) => {
         AND recuperacao_senha.expiracao > NOW()
 
         LIMIT 1
+
     `;
 
 
@@ -482,13 +519,16 @@ exports.redefinirSenha = (req, res) => {
         [email],
         (erro, resultado) => {
 
+
             if (erro) {
 
-                console.log(erro);
+                console.error(erro);
 
                 return res.status(500).json({
+
                     erro:
-                    "Erro ao validar recuperação"
+                        "Erro ao validar recuperação"
+
                 });
 
             }
@@ -497,8 +537,10 @@ exports.redefinirSenha = (req, res) => {
             if (resultado.length === 0) {
 
                 return res.status(400).json({
+
                     erro:
-                    "Código inválido ou expirado"
+                        "Código inválido ou expirado"
+
                 });
 
             }
@@ -507,21 +549,21 @@ exports.redefinirSenha = (req, res) => {
             const recuperacao = resultado[0];
 
 
-            // Verifica limite de tentativas
+            // Limite de tentativas
 
             if (recuperacao.tentativas >= 5) {
 
                 return res.status(429).json({
 
                     erro:
-                    "Número máximo de tentativas atingido. Solicite um novo código."
+                        "Número máximo de tentativas atingido. Solicite um novo código."
 
                 });
 
             }
 
 
-            // Verifica o código
+            // Código incorreto
 
             if (recuperacao.token !== codigo) {
 
@@ -530,11 +572,13 @@ exports.redefinirSenha = (req, res) => {
 
 
                 const sqlTentativa = `
+
                     UPDATE recuperacao_senha
 
                     SET tentativas = ?
 
                     WHERE id = ?
+
                 `;
 
 
@@ -546,13 +590,16 @@ exports.redefinirSenha = (req, res) => {
                     ],
                     (erro) => {
 
+
                         if (erro) {
 
-                            console.log(erro);
+                            console.error(erro);
 
                             return res.status(500).json({
+
                                 erro:
-                                "Erro ao registrar tentativa"
+                                    "Erro ao registrar tentativa"
+
                             });
 
                         }
@@ -563,20 +610,20 @@ exports.redefinirSenha = (req, res) => {
                             return res.status(429).json({
 
                                 erro:
-                                "Número máximo de tentativas atingido. Solicite um novo código."
+                                    "Número máximo de tentativas atingido. Solicite um novo código."
 
                             });
 
                         }
 
 
-                        res.status(400).json({
+                        return res.status(400).json({
 
                             erro:
-                            "Código incorreto",
+                                "Código incorreto",
 
                             tentativasRestantes:
-                            5 - novasTentativas
+                                5 - novasTentativas
 
                         });
 
@@ -588,15 +635,18 @@ exports.redefinirSenha = (req, res) => {
             }
 
 
-            // Código correto
-            // Atualiza a senha
+            // ==================================================
+            // CÓDIGO CORRETO
+            // ==================================================
 
             const sqlSenha = `
+
                 UPDATE usuarios
 
                 SET senha = ?
 
                 WHERE id = ?
+
             `;
 
 
@@ -608,26 +658,29 @@ exports.redefinirSenha = (req, res) => {
                 ],
                 (erro) => {
 
+
                     if (erro) {
 
-                        console.log(erro);
+                        console.error(erro);
 
                         return res.status(500).json({
 
                             erro:
-                            "Erro ao atualizar senha"
+                                "Erro ao atualizar senha"
 
                         });
 
                     }
 
 
-                    // Código utilizado → apagar
+                    // Apagar código utilizado
 
                     const sqlExcluir = `
+
                         DELETE FROM recuperacao_senha
 
                         WHERE id = ?
+
                     `;
 
 
@@ -636,17 +689,18 @@ exports.redefinirSenha = (req, res) => {
                         [recuperacao.id],
                         (erro) => {
 
+
                             if (erro) {
 
-                                console.log(erro);
+                                console.error(erro);
 
                             }
 
 
-                            res.json({
+                            return res.json({
 
                                 mensagem:
-                                "Senha alterada com sucesso!"
+                                    "Senha alterada com sucesso!"
 
                             });
 

@@ -4,11 +4,12 @@
 <head>
 
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Recuperar senha - Barber Flow</title>
+    <title>Recuperar senha | Barber Flow</title>
 
-    <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/esqueci-senha.css">
 
 </head>
 
@@ -16,71 +17,238 @@
 <body>
 
 
-<div class="container">
+    <main class="recuperacao-container">
 
 
-    <div class="logo">
-        Barber <span>Flow</span>
-    </div>
+        <section class="recuperacao-card">
 
 
-    <h1>
-        Recuperar senha
-    </h1>
+            <!-- LOGO -->
+
+            <div class="logo">
+
+                <span>BARBER</span>
+                <strong>FLOW</strong>
+
+            </div>
 
 
-    <p class="descricao">
-        Informe seu email para receber as instruções de recuperação da sua senha.
-    </p>
+            <!-- ETAPA 1 -->
+
+            <div id="etapaEmail" class="etapa ativa">
+
+                <div class="icone">
+
+                    🔐
+
+                </div>
+
+
+                <h1>Esqueceu sua senha?</h1>
+
+                <p class="descricao">
+
+                    Informe seu e-mail e enviaremos um código
+                    para recuperar o acesso à sua conta.
+
+                </p>
+
+
+                <form id="formEmail">
+
+
+                    <div class="campo">
+
+                        <label for="email">E-mail</label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="seuemail@email.com"
+                            autocomplete="email"
+                            required
+                        >
+
+                    </div>
+
+
+                    <button type="submit" class="btn-principal">
+
+                        Enviar código
+
+                    </button>
+
+
+                </form>
+
+
+                <a href="login.html" class="voltar">
+
+                    ← Voltar para o login
+
+                </a>
+
+
+            </div>
 
 
 
-    <form id="formRecuperarSenha">
+            <!-- ETAPA 2 -->
+
+            <div id="etapaCodigo" class="etapa">
 
 
-        <div class="campo">
+                <div class="icone">
 
-            <label>Email</label>
+                    ✉️
 
-            <input
-                type="email"
-                id="emailRecuperacao"
-                placeholder="Digite seu email"
-                required>
-
-        </div>
+                </div>
 
 
-
-        <button type="submit">
-
-            Enviar recuperação
-
-        </button>
+                <h1>Digite o código</h1>
 
 
-    </form>
+                <p class="descricao">
+
+                    Enviamos um código de 6 dígitos para o
+                    seu e-mail.
+
+                </p>
+
+
+                <form id="formCodigo">
+
+
+                    <div class="campo">
+
+                        <label for="codigo">Código de recuperação</label>
+
+                        <input
+                            type="text"
+                            id="codigo"
+                            name="codigo"
+                            placeholder="000000"
+                            maxlength="6"
+                            inputmode="numeric"
+                            autocomplete="one-time-code"
+                            required
+                        >
+
+                    </div>
+
+
+                    <button type="submit" class="btn-principal">
+
+                        Verificar código
+
+                    </button>
+
+
+                </form>
+
+
+                <button type="button" id="reenviarCodigo" class="btn-secundario">
+
+                    Reenviar código
+
+                </button>
+
+
+                <button type="button" id="voltarEmail" class="link-button">
+
+                    ← Alterar e-mail
+
+                </button>
+
+
+            </div>
 
 
 
-    <div id="mensagem" class="mensagem"></div>
+            <!-- ETAPA 3 -->
+
+            <div id="etapaSenha" class="etapa">
+
+
+                <div class="icone">
+
+                    🔑
+
+                </div>
+
+
+                <h1>Nova senha</h1>
+
+
+                <p class="descricao">
+
+                    Crie uma nova senha para acessar sua conta.
+
+                </p>
+
+
+                <form id="formSenha">
+
+
+                    <div class="campo">
+
+                        <label for="novaSenha">Nova senha</label>
+
+                        <input
+                            type="password"
+                            id="novaSenha"
+                            name="novaSenha"
+                            placeholder="Digite sua nova senha"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="campo">
+
+                        <label for="confirmarSenha">Confirmar senha</label>
+
+                        <input
+                            type="password"
+                            id="confirmarSenha"
+                            name="confirmarSenha"
+                            placeholder="Digite novamente sua senha"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                    </div>
+
+
+                    <button type="submit" class="btn-principal">
+
+                        Alterar senha
+
+                    </button>
+
+
+                </form>
+
+
+            </div>
 
 
 
-    <div class="voltar-login">
+            <!-- FEEDBACK -->
 
-        <a href="login.html">
-            ← Voltar para o login
-        </a>
-
-    </div>
+            <div id="feedback"></div>
 
 
+        </section>
 
-</div>
+
+    </main>
 
 
-<script src="js/esqueci-senha.js"></script>
+    <script src="js/esqueci-senha.js"></script>
 
 
 </body>

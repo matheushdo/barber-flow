@@ -3,76 +3,89 @@
 
 <head>
 
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Criar conta - Barber Flow</title>
+    <title>Criar conta - Barber Flow</title>
 
-<link rel="stylesheet" href="css/cadastro.css">
+    <link rel="stylesheet" href="css/cadastro.css">
+
 </head>
 
 
 <body>
 
 
-<div class="container">
+    <!-- =====================================================
+         FEEDBACK
+    ====================================================== -->
+
+    <div id="feedback" class="feedback"></div>
 
 
-<h1>
-Criar conta
-</h1>
+    <!-- =====================================================
+         CADASTRO
+    ====================================================== -->
+
+    <div class="container">
+
+        <h1>
+            Criar conta
+        </h1>
 
 
-<form id="formCadastro">
+        <form id="formCadastro">
+
+            <input
+                id="nome"
+                type="text"
+                placeholder="Nome"
+                autocomplete="name"
+                required
+            >
 
 
-<input 
-id="nome"
-placeholder="Nome"
-required
->
+            <input
+                id="email"
+                type="email"
+                placeholder="Email"
+                autocomplete="email"
+                required
+            >
 
 
-<input 
-id="email"
-type="email"
-placeholder="Email"
-required
->
+            <input
+                id="telefone"
+                type="tel"
+                placeholder="Telefone"
+                autocomplete="tel"
+            >
 
 
-<input 
-id="telefone"
-placeholder="Telefone"
->
+            <input
+                id="senha"
+                type="password"
+                placeholder="Senha"
+                autocomplete="new-password"
+                required
+            >
 
 
-<input 
-id="senha"
-type="password"
-placeholder="Senha"
-required
->
+            <button type="submit">
+                Criar conta
+            </button>
+
+        </form>
 
 
-<button>
-Criar conta
-</button>
+        <a href="login.html">
+            Já tenho conta
+        </a>
+
+    </div>
 
 
-</form>
-
-
-<a href="login.html">
-Já tenho conta
-</a>
-
-
-</div>
-
-
-
-<script src="js/usuario.js"></script>
+    <script src="js/usuario.js"></script>
 
 </body>
 
