@@ -380,7 +380,14 @@ exports.listarHorariosDisponiveis = (req, res) => {
         const duracao = servicoResult[0].duracao;
 
 
-        const dataObj = new Date(data);
+        const [ano, mes, dia] = data.split("-");
+
+        const dataObj = new Date(
+            Number(ano),
+            Number(mes) - 1,
+            Number(dia)
+        );
+
         const diaSemana = dataObj.getDay();
 
 

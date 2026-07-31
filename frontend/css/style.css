@@ -28,59 +28,60 @@ html {
 :root {
 
     /* ---- Cores base ---- */
-    --bg-void:        #03050d;
-    --bg-deep:         #060a1a;
-    --bg-elevated:    #0b1228;
+    --bg-void: #03050d;
+    --bg-deep: #060a1a;
+    --bg-elevated: #0b1228;
 
-    /* ---- Acento principal (azul neon) ---- */
-    --accent:          #2f8fff;
-    --accent-soft:     #6fd8ff;
-    --accent-dim:      rgba(47, 143, 255, 0.16);
+    /* ---- Azul neon ---- */
+    --accent: #2f8fff;
+    --accent-soft: #6fd8ff;
+    --accent-dim: rgba(47, 143, 255, 0.16);
 
-    /* ---- Acento premium (latão/dourado — usado com moderação) ---- */
-    --gold:            #d8b46a;
-    --gold-soft:       #f0d9a3;
-    --gold-dim:        rgba(216, 180, 106, 0.14);
+    /* ---- Dourado ---- */
+    --gold: #d8b46a;
+    --gold-soft: #f0d9a3;
+    --gold-dim: rgba(216, 180, 106, 0.14);
 
     /* ---- Texto ---- */
-    --text-primary:    #f4f7fc;
-    --text-secondary:  #aab4c9;
-    --text-muted:      #6c7793;
+    --text-primary: #f4f7fc;
+    --text-secondary: #aab4c9;
+    --text-muted: #6c7793;
 
-    /* ---- Superfícies de vidro ---- */
-    --glass:           rgba(11, 18, 40, 0.62);
-    --glass-strong:    rgba(11, 18, 40, 0.86);
-    --border-subtle:   rgba(111, 216, 255, 0.14);
-    --border-strong:   rgba(111, 216, 255, 0.32);
+    /* ---- Vidro ---- */
+    --glass: rgba(11, 18, 40, 0.62);
+    --glass-strong: rgba(11, 18, 40, 0.86);
+
+    --border-subtle: rgba(111, 216, 255, 0.14);
+    --border-strong: rgba(111, 216, 255, 0.32);
 
     /* ---- Sombras ---- */
-    --shadow-ambient:  0 20px 50px rgba(2, 4, 14, 0.55);
-    --shadow-glow:     0 0 30px rgba(47, 143, 255, 0.35);
-    --shadow-glow-gold:0 0 30px rgba(216, 180, 106, 0.35);
+    --shadow-ambient: 0 20px 50px rgba(2, 4, 14, 0.55);
+    --shadow-glow: 0 0 30px rgba(47, 143, 255, 0.35);
+    --shadow-glow-gold: 0 0 30px rgba(216, 180, 106, 0.35);
 
     /* ---- Raios ---- */
-    --radius-sm:  10px;
-    --radius-md:  16px;
-    --radius-lg:  24px;
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
     --radius-pill: 999px;
 
     /* ---- Espaçamento ---- */
     --space-2xs: 8px;
-    --space-xs:  12px;
-    --space-sm:  20px;
-    --space-md:  32px;
-    --space-lg:  56px;
-    --space-xl:  96px;
+    --space-xs: 12px;
+    --space-sm: 20px;
+    --space-md: 32px;
+    --space-lg: 56px;
+    --space-xl: 96px;
 
     /* ---- Tipografia ---- */
     --font-display: 'Oswald', sans-serif;
-    --font-body:    'Inter', sans-serif;
-    --font-mono:    'JetBrains Mono', monospace;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
 
     /* ---- Movimento ---- */
-    --ease:      cubic-bezier(.4, 0, .2, 1);
-    --fast:      .2s;
-    --medium:    .4s;
+    --ease: cubic-bezier(.4, 0, .2, 1);
+    --fast: .2s;
+    --medium: .4s;
 
     /* ---- Layout ---- */
     --header-height: 88px;
@@ -93,18 +94,37 @@ html {
 
 body {
     background: var(--bg-void);
+
     background-image:
-        radial-gradient(circle at 15% 0%, rgba(47, 143, 255, 0.08), transparent 45%),
-        radial-gradient(circle at 85% 20%, rgba(216, 180, 106, 0.05), transparent 40%),
-        linear-gradient(180deg, var(--bg-void), var(--bg-deep) 40%, #050813 100%);
+        radial-gradient(
+            circle at 15% 0%,
+            rgba(47, 143, 255, 0.08),
+            transparent 45%
+        ),
+        radial-gradient(
+            circle at 85% 20%,
+            rgba(216, 180, 106, 0.05),
+            transparent 40%
+        ),
+        linear-gradient(
+            180deg,
+            var(--bg-void),
+            var(--bg-deep) 40%,
+            #050813 100%
+        );
+
     background-attachment: fixed;
+
     color: var(--text-primary);
     font-family: var(--font-body);
     line-height: 1.5;
+
     -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3 {
+h1,
+h2,
+h3 {
     font-family: var(--font-display);
     letter-spacing: .3px;
 }
@@ -123,32 +143,44 @@ img {
    ============================================================ */
 
 @keyframes aparecer {
-    from { opacity: 0; transform: translateY(28px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
 
-@keyframes flutuar {
-    0%, 100% { transform: translateY(0); }
-    50%      { transform: translateY(-8px); }
-}
+    from {
+        opacity: 0;
+        transform: translateY(28px);
+    }
 
-@keyframes pulsarGlow {
-    0%, 100% { opacity: .55; }
-    50%      { opacity: 1; }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
 }
 
 @keyframes brilhoPassar {
-    0%   { transform: translateX(-120%) skewX(-15deg); }
-    100% { transform: translateX(220%) skewX(-15deg); }
+
+    0% {
+        transform: translateX(-120%) skewX(-15deg);
+    }
+
+    100% {
+        transform: translateX(220%) skewX(-15deg);
+    }
+
 }
 
 @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
+
+    *,
+    *::before,
+    *::after {
+
         animation-duration: .01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: .01ms !important;
         scroll-behavior: auto !important;
+
     }
+
 }
 
 
@@ -157,6 +189,7 @@ img {
    ============================================================ */
 
 header {
+
     position: sticky;
     top: 0;
     z-index: 100;
@@ -166,122 +199,194 @@ header {
     align-items: center;
 
     height: var(--header-height);
+
     padding: 0 8%;
 
     background: rgba(6, 9, 22, 0.72);
+
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
 
     border-bottom: 1px solid var(--border-subtle);
-    box-shadow: 0 1px 24px rgba(0, 0, 0, .35);
+
+    box-shadow:
+        0 1px 24px rgba(0, 0, 0, .35);
+
 }
 
-/* Nome da barbearia funcionando como marca/logo */
+
+/* Logo */
+
 header h1 {
+
     font-size: 24px;
     font-weight: 600;
+
     letter-spacing: 1px;
     text-transform: uppercase;
 
-    background: linear-gradient(100deg, var(--text-primary) 0%, var(--accent-soft) 55%, var(--accent) 100%);
+    background:
+        linear-gradient(
+            100deg,
+            var(--text-primary) 0%,
+            var(--accent-soft) 55%,
+            var(--accent) 100%
+        );
+
     background-clip: text;
     -webkit-background-clip: text;
+
     color: transparent;
+
 }
 
+
+/* Navegação */
+
 nav {
+
     display: flex;
     align-items: center;
     gap: 4px;
+
 }
 
-/* Links de navegação padrão (Início, Serviços, Sobre) */
 nav a {
+
     position: relative;
 
     display: inline-block;
+
     padding: 8px 14px;
     margin-left: 6px;
 
     color: var(--text-secondary);
+
     font-size: 13px;
     font-weight: 600;
+
     letter-spacing: .6px;
     text-transform: uppercase;
+
     text-decoration: none;
 
     border-radius: var(--radius-sm);
-    transition: color var(--fast) var(--ease), background var(--fast) var(--ease);
+
+    transition:
+        color var(--fast) var(--ease),
+        background var(--fast) var(--ease);
+
 }
 
 nav a::after {
+
     content: "";
+
     position: absolute;
+
     bottom: 3px;
     left: 14px;
+
     width: 0;
     height: 2px;
 
     background: var(--accent);
+
     border-radius: var(--radius-pill);
-    transition: width var(--medium) var(--ease);
+
+    transition:
+        width var(--medium) var(--ease);
+
 }
 
 nav a:hover {
+
     color: var(--text-primary);
     background: var(--accent-dim);
+
 }
 
 nav a:hover::after {
+
     width: calc(100% - 28px);
+
 }
 
-/* Links de conta (Entrar / Painel Admin / Sair) ganham tratamento de botão-pílula */
+
+/* Botões da conta */
+
 nav a#loginLink,
 nav a#adminLink,
 nav a#logoutLink {
+
     margin-left: 18px;
+
     padding: 9px 20px;
 
     color: var(--bg-void);
-    background: linear-gradient(120deg, var(--accent-soft), var(--accent));
+
+    background:
+        linear-gradient(
+            120deg,
+            var(--accent-soft),
+            var(--accent)
+        );
+
     border-radius: var(--radius-pill);
 
-    box-shadow: 0 0 0 1px rgba(255,255,255,.06) inset, 0 6px 16px rgba(47, 143, 255, .28);
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, .06) inset,
+        0 6px 16px rgba(47, 143, 255, .28);
+
 }
 
 nav a#loginLink::after,
 nav a#adminLink::after,
 nav a#logoutLink::after {
+
     display: none;
+
 }
 
 nav a#loginLink:hover,
 nav a#adminLink:hover,
 nav a#logoutLink:hover {
+
     color: var(--bg-void);
+
     transform: translateY(-2px);
-    box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset, 0 8px 22px rgba(47, 143, 255, .42);
+
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, .08) inset,
+        0 8px 22px rgba(47, 143, 255, .42);
+
 }
+
+
+/* Foco */
 
 nav a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
+
     outline: 2px solid var(--accent-soft);
     outline-offset: 3px;
+
 }
 
 
 /* ============================================================
-   6. HERO — INÍCIO
+   6. HERO
    ============================================================ */
 
 .inicio {
+
     position: relative;
     overflow: hidden;
 
     min-height: 86vh;
+
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -289,140 +394,246 @@ select:focus-visible {
     padding: 0 8%;
 
     background:
-        linear-gradient(rgba(4, 6, 16, .78), rgba(4, 6, 16, .92)),
+
+        linear-gradient(
+            rgba(4, 6, 16, .78),
+            rgba(4, 6, 16, .92)
+        ),
+
         url("../imagens/barbearia.jpg");
+
     background-size: cover;
     background-position: center;
+
 }
 
-/* Brilho ambiente atrás do texto do hero */
 .inicio::before {
+
     content: "";
+
     position: absolute;
+
     top: 50%;
     left: -10%;
+
     width: 620px;
     height: 620px;
+
     transform: translateY(-50%);
 
-    background: radial-gradient(circle, rgba(47, 143, 255, .22), transparent 70%);
+    background:
+        radial-gradient(
+            circle,
+            rgba(47, 143, 255, .22),
+            transparent 70%
+        );
+
     filter: blur(10px);
+
     pointer-events: none;
+
 }
 
 .inicio span {
+
     position: relative;
+
     display: inline-flex;
     align-items: center;
+
     gap: 10px;
 
     color: var(--accent-soft);
+
     font-family: var(--font-mono);
+
     font-size: 13px;
     font-weight: 600;
+
     letter-spacing: 4px;
     text-transform: uppercase;
 
     margin-bottom: 18px;
-    animation: aparecer var(--medium) var(--ease) both;
+
+    animation:
+        aparecer var(--medium) var(--ease) both;
+
 }
 
 .inicio span::before {
+
     content: "";
+
     width: 24px;
     height: 1px;
+
     background: var(--accent);
+
 }
 
 .inicio h2 {
+
     position: relative;
+
     max-width: 720px;
 
-    font-size: clamp(38px, 5.5vw, 58px);
+    font-size:
+        clamp(
+            38px,
+            5.5vw,
+            58px
+        );
+
     font-weight: 600;
+
     line-height: 1.12;
     letter-spacing: .5px;
 
-    animation: aparecer .8s var(--ease) both;
+    animation:
+        aparecer .8s var(--ease) both;
+
     animation-delay: .1s;
+
 }
 
 .inicio p {
+
     position: relative;
 
     margin-top: 22px;
+
     max-width: 480px;
 
     color: var(--text-secondary);
+
     font-size: 18px;
+
     line-height: 1.7;
 
-    animation: aparecer .8s var(--ease) both;
+    animation:
+        aparecer .8s var(--ease) both;
+
     animation-delay: .22s;
+
 }
 
 .inicio > a {
+
     position: relative;
+
     width: fit-content;
 
     text-decoration: none;
-    animation: aparecer .8s var(--ease) both;
+
+    animation:
+        aparecer .8s var(--ease) both;
+
     animation-delay: .34s;
+
 }
 
 
 /* ============================================================
-   7. BOTÕES
+   7. BOTÕES GERAIS
    ============================================================ */
 
 button {
+
     position: relative;
     overflow: hidden;
 
     margin-top: 30px;
+
     min-width: 200px;
+
     padding: 16px 32px;
 
-    background: linear-gradient(120deg, var(--accent-soft), var(--accent) 65%);
+    background:
+        linear-gradient(
+            120deg,
+            var(--accent-soft),
+            var(--accent) 65%
+        );
+
     border: none;
+
     border-radius: var(--radius-pill);
 
     color: var(--bg-void);
+
     font-family: var(--font-body);
+
     font-size: 15px;
     font-weight: 700;
+
     letter-spacing: .3px;
+
     cursor: pointer;
 
-    box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset, 0 12px 28px rgba(47, 143, 255, .3);
-    transition: transform var(--fast) var(--ease), box-shadow var(--fast) var(--ease), filter var(--fast) var(--ease);
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, .08) inset,
+        0 12px 28px rgba(47, 143, 255, .3);
+
+    transition:
+        transform var(--fast) var(--ease),
+        box-shadow var(--fast) var(--ease),
+        filter var(--fast) var(--ease);
+
 }
 
-/* Brilho que atravessa o botão no hover */
 button::before {
+
     content: "";
+
     position: absolute;
+
     top: 0;
     left: 0;
+
     width: 40%;
     height: 100%;
 
-    background: linear-gradient(115deg, transparent, rgba(255,255,255,.55), transparent);
-    transform: translateX(-120%) skewX(-15deg);
+    background:
+        linear-gradient(
+            115deg,
+            transparent,
+            rgba(255, 255, 255, .55),
+            transparent
+        );
+
+    transform:
+        translateX(-120%)
+        skewX(-15deg);
+
 }
 
 button:hover {
-    transform: translateY(-3px) scale(1.02);
+
+    transform:
+        translateY(-3px)
+        scale(1.02);
+
     filter: brightness(1.05);
-    box-shadow: 0 0 0 1px rgba(255,255,255,.12) inset, 0 16px 36px rgba(47, 143, 255, .48);
+
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, .12) inset,
+        0 16px 36px rgba(47, 143, 255, .48);
+
 }
 
 button:hover::before {
-    animation: brilhoPassar .9s var(--ease);
+
+    animation:
+        brilhoPassar .9s var(--ease);
+
 }
 
 button:active {
-    transform: translateY(-1px) scale(.99);
+
+    transform:
+        translateY(-1px)
+        scale(.99);
+
 }
 
 
@@ -431,144 +642,253 @@ button:active {
    ============================================================ */
 
 .servicos {
+
     padding: var(--space-xl) 8%;
+
     text-align: center;
+
 }
 
 .servicos h2 {
+
     position: relative;
 
     display: inline-block;
+
     color: var(--text-primary);
-    font-size: clamp(32px, 4vw, 42px);
+
+    font-size:
+        clamp(
+            32px,
+            4vw,
+            42px
+        );
+
     margin-bottom: var(--space-lg);
+
 }
 
 .servicos h2::after {
+
     content: "";
+
     position: absolute;
+
     bottom: -16px;
     left: 50%;
+
     width: 64px;
     height: 3px;
+
     transform: translateX(-50%);
 
-    background: linear-gradient(90deg, var(--accent), var(--gold));
+    background:
+        linear-gradient(
+            90deg,
+            var(--accent),
+            var(--gold)
+        );
+
     border-radius: var(--radius-pill);
+
 }
 
 .cards {
+
     display: flex;
+
     justify-content: center;
+
     gap: 28px;
+
     flex-wrap: wrap;
+
 }
 
 .card {
+
     position: relative;
     overflow: hidden;
 
     width: 300px;
+
     padding: 34px 28px;
+
     text-align: left;
 
     background: var(--glass);
+
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
 
     border: 1px solid var(--border-subtle);
+
     border-radius: var(--radius-lg);
+
     box-shadow: var(--shadow-ambient);
 
-    transition: transform var(--medium) var(--ease), box-shadow var(--medium) var(--ease), border-color var(--medium) var(--ease);
+    transition:
+        transform var(--medium) var(--ease),
+        box-shadow var(--medium) var(--ease),
+        border-color var(--medium) var(--ease);
+
 }
 
-/* Linha de destaque no topo de cada card */
 .card::before {
+
     content: "";
+
     position: absolute;
+
     top: 0;
     left: 0;
+
     width: 100%;
     height: 3px;
 
-    background: linear-gradient(90deg, var(--accent), var(--accent-soft));
+    background:
+        linear-gradient(
+            90deg,
+            var(--accent),
+            var(--accent-soft)
+        );
+
     opacity: 0;
-    transition: opacity var(--medium) var(--ease);
+
+    transition:
+        opacity var(--medium) var(--ease);
+
 }
 
 .card:hover {
+
     transform: translateY(-10px);
+
     border-color: var(--border-strong);
-    box-shadow: var(--shadow-ambient), var(--shadow-glow);
+
+    box-shadow:
+        var(--shadow-ambient),
+        var(--shadow-glow);
+
 }
 
 .card:hover::before {
+
     opacity: 1;
+
 }
 
 .card h3 {
+
     margin-bottom: 14px;
+
     font-size: 22px;
     font-weight: 600;
+
     color: var(--text-primary);
+
 }
 
 .card p {
+
     color: var(--text-secondary);
+
     font-size: 15px;
+
     line-height: 1.6;
+
 }
 
 .card span {
+
     display: block;
+
     margin-top: 22px;
 
     color: var(--accent-soft);
+
     font-family: var(--font-mono);
+
     font-size: 24px;
     font-weight: 700;
+
 }
 
-/* ---- Card em destaque (Plano Completo) ---- */
+
+/* Card destaque */
 
 .card.destaque {
-    border-color: rgba(216, 180, 106, .4);
-    box-shadow: var(--shadow-ambient), 0 0 0 1px rgba(216, 180, 106, .15) inset;
+
+    border-color:
+        rgba(216, 180, 106, .4);
+
+    box-shadow:
+        var(--shadow-ambient),
+        0 0 0 1px rgba(216, 180, 106, .15) inset;
+
 }
 
 .card.destaque::before {
+
     opacity: 1;
-    background: linear-gradient(90deg, var(--gold), var(--gold-soft));
+
+    background:
+        linear-gradient(
+            90deg,
+            var(--gold),
+            var(--gold-soft)
+        );
+
 }
 
 .card.destaque::after {
+
     content: "MAIS ESCOLHIDO";
 
     position: absolute;
+
     top: 18px;
     right: -34px;
 
     padding: 5px 40px;
+
     transform: rotate(40deg);
 
-    background: linear-gradient(120deg, var(--gold), var(--gold-soft));
+    background:
+        linear-gradient(
+            120deg,
+            var(--gold),
+            var(--gold-soft)
+        );
+
     color: var(--bg-void);
+
     font-family: var(--font-mono);
+
     font-size: 10px;
     font-weight: 700;
+
     letter-spacing: 1.5px;
 
-    box-shadow: 0 6px 14px rgba(0,0,0,.35);
+    box-shadow:
+        0 6px 14px rgba(0, 0, 0, .35);
+
 }
 
 .card.destaque:hover {
+
     transform: translateY(-14px);
-    box-shadow: var(--shadow-ambient), var(--shadow-glow-gold);
+
+    box-shadow:
+        var(--shadow-ambient),
+        var(--shadow-glow-gold);
+
 }
 
 .card.destaque span {
+
     color: var(--gold-soft);
+
 }
 
 
@@ -577,104 +897,178 @@ button:active {
    ============================================================ */
 
 .sobre {
+
     padding: var(--space-xl) 8%;
+
     display: grid;
+
     grid-template-columns: 1fr 1fr;
+
     align-items: center;
+
     gap: 64px;
+
 }
 
 .sobre-imagem {
+
     display: flex;
+
     justify-content: center;
+
 }
 
 .sobre-imagem img {
+
     width: 420px;
     height: 450px;
+
     max-width: 100%;
+
     object-fit: cover;
 
     border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-ambient), 0 0 40px rgba(47, 143, 255, .22);
 
-    transition: transform var(--medium) var(--ease), box-shadow var(--medium) var(--ease);
+    border-radius: var(--radius-lg);
+
+    box-shadow:
+        var(--shadow-ambient),
+        0 0 40px rgba(47, 143, 255, .22);
+
+    transition:
+        transform var(--medium) var(--ease),
+        box-shadow var(--medium) var(--ease);
+
 }
 
 .sobre-imagem img:hover {
+
     transform: translateY(-6px);
-    box-shadow: var(--shadow-ambient), 0 0 50px rgba(47, 143, 255, .34);
+
+    box-shadow:
+        var(--shadow-ambient),
+        0 0 50px rgba(47, 143, 255, .34);
+
 }
 
 .sobre-texto {
+
     max-width: 560px;
+
 }
 
 .sobre-texto span {
+
     color: var(--accent-soft);
+
     font-family: var(--font-mono);
+
     font-size: 13px;
     font-weight: 600;
+
     letter-spacing: 3px;
+
     text-transform: uppercase;
+
 }
 
 .sobre-texto h2 {
-    font-size: clamp(30px, 4vw, 42px);
+
+    font-size:
+        clamp(
+            30px,
+            4vw,
+            42px
+        );
+
     line-height: 1.2;
+
     margin: 18px 0 20px;
+
 }
 
 .sobre-texto p {
+
     color: var(--text-secondary);
+
     font-size: 17px;
+
     line-height: 1.85;
+
 }
 
 .sobre-info {
+
     grid-column: 1 / -1;
 
     display: flex;
+
     justify-content: center;
+
     gap: 24px;
+
     flex-wrap: wrap;
+
     margin-top: 24px;
+
 }
 
 .info-card {
+
     width: 160px;
+
     padding: 28px 20px;
+
     text-align: center;
 
     background: var(--glass);
+
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
 
     border: 1px solid var(--border-subtle);
+
     border-radius: var(--radius-lg);
 
-    transition: transform var(--medium) var(--ease), box-shadow var(--medium) var(--ease), border-color var(--medium) var(--ease);
+    transition:
+        transform var(--medium) var(--ease),
+        box-shadow var(--medium) var(--ease),
+        border-color var(--medium) var(--ease);
+
 }
 
 .info-card:hover {
+
     transform: translateY(-8px);
+
     border-color: var(--border-strong);
+
     box-shadow: var(--shadow-glow);
+
 }
 
 .info-card h3 {
+
     color: var(--gold-soft);
+
     font-family: var(--font-mono);
+
     font-size: 32px;
+
     font-weight: 700;
+
     margin-bottom: 8px;
+
 }
 
 .info-card p {
+
     color: var(--text-muted);
+
     font-size: 13px;
+
     letter-spacing: .3px;
+
 }
 
 
@@ -683,85 +1077,730 @@ button:active {
    ============================================================ */
 
 .agendamento {
+
     padding: var(--space-xl) 8%;
+
     text-align: center;
+
 }
 
-.agendamento span {
+.agendamento > span {
+
     color: var(--accent-soft);
+
     font-family: var(--font-mono);
+
     font-size: 13px;
     font-weight: 600;
+
     letter-spacing: 3px;
+
     text-transform: uppercase;
+
 }
 
 .agendamento h2 {
-    font-size: clamp(30px, 4vw, 42px);
+
+    font-size:
+        clamp(
+            30px,
+            4vw,
+            42px
+        );
+
     margin: 18px 0 44px;
+
 }
 
+
+/* ============================================================
+   SELEÇÃO DE DATA
+   ============================================================ */
+
+.selecao-data {
+
+    width: 100%;
+
+}
+
+
+/* ============================================================
+   ÁREA DE HORÁRIOS
+   ============================================================ */
+
+.horarios-area {
+
+    display: none;
+
+    width: 100%;
+
+}
+
+.horarios-area.ativa {
+
+    display: block;
+
+}
+
+
+/* ============================================================
+   CALENDÁRIO OCULTO
+   ============================================================ */
+
+.calendario.oculto {
+
+    display: none;
+
+}
+
+
+/* ============================================================
+   DATA ESCOLHIDA
+   ============================================================ */
+
+.data-selecionada {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 3px;
+
+    min-height: 18px;
+
+    margin: 4px 0 20px;
+
+    text-align: center;
+
+}
+
+.data-selecionada strong {
+
+    color: var(--text-primary);
+
+    font-family: var(--font-display);
+
+    font-size: 22px;
+
+    font-weight: 600;
+
+}
+
+.data-selecionada span {
+
+    color: var(--accent-soft);
+
+    font-family: var(--font-mono);
+
+    font-size: 11px;
+
+    font-weight: 500;
+
+    letter-spacing: 1px;
+
+    text-transform: uppercase;
+
+}
+
+
+/* ============================================================
+   HORÁRIOS
+   ============================================================ */
+
+.horarios-container {
+
+    margin-bottom: 22px;
+
+}
+
+
+/*
+   4 HORÁRIOS POR LINHA
+*/
+
+.horarios {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            4,
+            minmax(0, 1fr)
+        );
+
+    gap: 6px;
+
+    width: 100%;
+
+    max-width: 360px;
+
+    margin: 0 auto;
+
+}
+
+
+/* ============================================================
+   BOTÕES DE HORÁRIO
+   ============================================================ */
+
+.horario {
+
+    width: 100%;
+
+    min-width: 0;
+
+    min-height: 34px;
+
+    padding: 7px 3px;
+
+    margin: 0;
+
+    background:
+        rgba(255, 255, 255, .03);
+
+    border:
+        1px solid rgba(255, 255, 255, .08);
+
+    border-radius: 7px;
+
+    color: var(--text-primary);
+
+    font-family: var(--font-body);
+
+    font-size: 11px;
+
+    font-weight: 600;
+
+    text-align: center;
+
+    cursor: pointer;
+
+    box-shadow: none;
+
+    transition:
+        background var(--fast) var(--ease),
+        border-color var(--fast) var(--ease),
+        color var(--fast) var(--ease),
+        transform var(--fast) var(--ease);
+
+}
+
+
+/* Hover */
+
+.horario:hover {
+
+    background: var(--accent-dim);
+
+    border-color: var(--accent);
+
+    color: var(--accent-soft);
+
+    transform: translateY(-1px);
+
+}
+
+
+/* Selecionado */
+
+.horario.selecionado {
+
+    background: var(--accent);
+
+    border-color: var(--accent);
+
+    color: #061018;
+
+    box-shadow:
+        0 0 14px var(--accent-dim);
+
+}
+
+
+/* ============================================================
+   MENSAGENS DE HORÁRIOS
+   ============================================================ */
+
+.horarios-mensagem {
+
+    grid-column: 1 / -1;
+
+    margin: 4px 0;
+
+    color: var(--text-muted);
+
+    font-size: 12px;
+
+    line-height: 1.4;
+
+    text-align: center;
+
+}
+
+.horarios-mensagem.erro {
+
+    color: #ff8a8a;
+
+}
+
+
+/* ============================================================
+   ALTERAR DATA
+   ============================================================ */
+
+.alterar-data {
+
+    display: block;
+
+    width: fit-content;
+
+    min-width: auto;
+
+    margin: 18px auto 0;
+
+    padding: 8px 14px;
+
+    background: transparent;
+
+    border:
+        1px solid rgba(111, 216, 255, .14);
+
+    color: var(--text-secondary);
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    box-shadow: none;
+
+}
+
+.alterar-data:hover {
+
+    background: var(--accent-dim);
+
+    border-color: var(--accent);
+
+    color: var(--accent-soft);
+
+    transform: none;
+
+    filter: none;
+
+}
+
+
+/* ============================================================
+   FORMULÁRIO
+   ============================================================ */
+
 #formAgendamento {
-    max-width: 460px;
+
+    max-width: 560px;
+
     margin: auto;
-    padding: 44px;
+
+    padding: 40px;
+
     text-align: left;
 
     background: var(--glass-strong);
+
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
 
-    border: 1px solid var(--border-subtle);
+    border:
+        1px solid var(--border-subtle);
+
     border-radius: var(--radius-lg);
+
     box-shadow: var(--shadow-ambient);
+
 }
 
-#formAgendamento select,
-#formAgendamento input {
+
+/* ============================================================
+   CAMPOS
+   ============================================================ */
+
+.campo-agendamento {
+
+    margin-bottom: 26px;
+
+}
+
+.campo-agendamento label {
+
+    display: block;
+
+    margin-bottom: 10px;
+
+    color: var(--text-primary);
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+}
+
+
+/* ============================================================
+   SELECT
+   ============================================================ */
+
+#formAgendamento select {
+
     width: 100%;
+
     padding: 15px 16px;
-    margin-bottom: 18px;
 
     background: var(--bg-deep);
-    border: 1px solid rgba(255, 255, 255, .06);
+
+    border:
+        1px solid rgba(255, 255, 255, .06);
+
     border-radius: var(--radius-sm);
 
     color: var(--text-primary);
+
     font-family: var(--font-body);
+
     font-size: 15px;
 
     outline: none;
-    transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
-}
 
-#formAgendamento select {
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath fill='%236fd8ff' d='M7 9 0 0h14z'/%3E%3C/svg%3E");
+
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath fill='%236fd8ff' d='M7 9 0 0h14z'/%3E%3C/svg%3E");
+
     background-repeat: no-repeat;
-    background-position: right 16px center;
+
+    background-position:
+        right 16px center;
+
+    transition:
+        border-color var(--fast) var(--ease),
+        box-shadow var(--fast) var(--ease);
+
 }
 
-/* Ícones dos seletores de data/hora invertidos para ficarem visíveis no dark mode */
-#formAgendamento input[type="date"]::-webkit-calendar-picker-indicator,
-#formAgendamento input[type="time"]::-webkit-calendar-picker-indicator {
-    filter: invert(1) brightness(1.4);
-    cursor: pointer;
+#formAgendamento select:hover {
+
+    border-color:
+        rgba(255, 255, 255, .14);
+
 }
 
-#formAgendamento select:hover,
-#formAgendamento input:hover {
-    border-color: rgba(255, 255, 255, .14);
-}
+#formAgendamento select:focus {
 
-#formAgendamento select:focus,
-#formAgendamento input:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-dim);
+
+    box-shadow:
+        0 0 0 3px var(--accent-dim);
+
 }
 
-#formAgendamento button {
+
+/* ============================================================
+   CALENDÁRIO
+   ============================================================ */
+
+.calendario {
+
     width: 100%;
-    margin-top: 6px;
+
+    max-width: 360px;
+
+    margin: 0 auto;
+
+    padding: 14px;
+
+    background: var(--bg-deep);
+
+    border:
+        1px solid rgba(255, 255, 255, .06);
+
+    border-radius: var(--radius-md);
+
+    overflow: visible;
+
+}
+
+
+/* ============================================================
+   CABEÇALHO DO CALENDÁRIO
+   ============================================================ */
+
+.calendario-header {
+
+    display: grid;
+
+    grid-template-columns:
+        32px 1fr 32px;
+
+    align-items: center;
+
+    gap: 8px;
+
+    margin-bottom: 16px;
+
+}
+
+.calendario-header h3 {
+
+    margin: 0;
+
+    color: var(--text-primary);
+
+    font-family: var(--font-display);
+
+    font-size: 18px;
+
+    font-weight: 600;
+
+    text-align: center;
+
+}
+
+
+/* ============================================================
+   NAVEGAÇÃO DOS MESES
+   ============================================================ */
+
+.btn-mes {
+
+    width: 32px;
+    height: 32px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    margin: 0;
+
+    min-width: 0;
+
+    background:
+        rgba(255, 255, 255, .035);
+
+    border:
+        1px solid rgba(255, 255, 255, .08);
+
+    border-radius: 8px;
+
+    color: var(--text-primary);
+
+    font-family: var(--font-body);
+
+    font-size: 18px;
+
+    line-height: 1;
+
+    cursor: pointer;
+
+    box-shadow: none;
+
+    transition:
+        background var(--fast) var(--ease),
+        border-color var(--fast) var(--ease),
+        color var(--fast) var(--ease),
+        transform var(--fast) var(--ease);
+
+}
+
+.btn-mes:hover:not(:disabled) {
+
+    background: var(--accent-dim);
+
+    border-color: var(--accent);
+
+    color: var(--accent-soft);
+
+    transform: translateY(-1px);
+
+}
+
+.btn-mes:disabled {
+
+    opacity: .25;
+
+    cursor: not-allowed;
+
+}
+
+
+/* ============================================================
+   GRADE DO CALENDÁRIO
+   ============================================================ */
+
+.dias-semana,
+.dias-calendario {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            7,
+            minmax(0, 1fr)
+        );
+
+    gap: 4px;
+
+    width: 100%;
+
+}
+
+
+/* ============================================================
+   DIAS DA SEMANA
+   ============================================================ */
+
+.dias-semana {
+
+    margin-bottom: 5px;
+
+}
+
+.dias-semana span {
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    height: 24px;
+
+    color: var(--text-muted);
+
+    font-family: var(--font-body);
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    text-align: center;
+
+}
+
+
+/* ============================================================
+   DIAS VAZIOS
+   ============================================================ */
+
+.dia-vazio {
+
+    width: 100%;
+
+    height: 32px;
+
+}
+
+
+/* ============================================================
+   DIAS DO CALENDÁRIO
+   ============================================================ */
+
+.dia-calendario {
+
+    width: 100%;
+
+    height: 32px;
+
+    min-width: 0;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    margin: 0;
+
+    background: transparent;
+
+    border:
+        1px solid transparent;
+
+    border-radius: 8px;
+
+    color: var(--text-primary);
+
+    font-family: var(--font-body);
+
+    font-size: 12px;
+
+    font-weight: 500;
+
+    cursor: pointer;
+
+    box-shadow: none;
+
+    transition:
+        background var(--fast) var(--ease),
+        border-color var(--fast) var(--ease),
+        color var(--fast) var(--ease),
+        transform var(--fast) var(--ease);
+
+}
+
+.dia-calendario:hover:not(:disabled) {
+
+    background: var(--accent-dim);
+
+    border-color: var(--accent);
+
+    color: var(--accent-soft);
+
+    transform: translateY(-1px);
+
+}
+
+.dia-calendario.selecionado {
+
+    background: var(--accent);
+
+    border-color: var(--accent);
+
+    color: #061018;
+
+    font-weight: 700;
+
+    box-shadow:
+        0 0 14px rgba(47, 143, 255, .25);
+
+}
+
+.dia-calendario.indisponivel,
+.dia-calendario:disabled {
+
+    color: var(--text-muted);
+
+    opacity: .25;
+
+    cursor: not-allowed;
+
+    transform: none;
+
+}
+
+
+/* ============================================================
+   BOTÃO AGENDAR
+   ============================================================ */
+
+#formAgendamento button[type="submit"] {
+
+    width: 100%;
+
+    margin-top: 4px;
+
 }
 
 
@@ -770,58 +1809,101 @@ button:active {
    ============================================================ */
 
 .contato {
+
     padding: var(--space-xl) 8%;
+
     text-align: center;
 
-    background: rgba(11, 18, 40, .5);
+    background:
+        rgba(11, 18, 40, .5);
+
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
 
-    border-top: 1px solid var(--border-subtle);
-    border-bottom: 1px solid var(--border-subtle);
+    border-top:
+        1px solid var(--border-subtle);
+
+    border-bottom:
+        1px solid var(--border-subtle);
+
 }
 
 .contato span {
+
     color: var(--accent-soft);
+
     font-family: var(--font-mono);
+
     font-size: 13px;
+
     font-weight: 600;
+
     letter-spacing: 3px;
+
     text-transform: uppercase;
+
 }
 
 .contato h2 {
+
     color: var(--text-primary);
-    font-size: clamp(30px, 4vw, 42px);
+
+    font-size:
+        clamp(
+            30px,
+            4vw,
+            42px
+        );
+
     margin: 18px 0;
+
 }
 
 .contato p {
+
     color: var(--text-secondary);
+
     max-width: 520px;
+
     margin: 0 auto;
+
     font-size: 17px;
+
     line-height: 1.7;
+
 }
 
 .contato-info {
+
     display: flex;
+
     flex-direction: column;
+
     align-items: center;
+
     gap: 4px;
+
     margin: 40px 0;
+
 }
 
 .contato-info p {
+
     max-width: none;
+
     padding: 12px 24px;
 
     background: var(--glass);
-    border: 1px solid var(--border-subtle);
+
+    border:
+        1px solid var(--border-subtle);
+
     border-radius: var(--radius-pill);
 
     color: var(--text-primary);
+
     font-size: 15px;
+
 }
 
 
@@ -830,69 +1912,113 @@ button:active {
    ============================================================ */
 
 footer {
+
     position: relative;
 
     padding: 56px 8% 36px;
+
     text-align: center;
 
     background: var(--bg-void);
+
     border-top: 1px solid transparent;
-    border-image: linear-gradient(90deg, transparent, var(--accent), var(--gold), transparent) 1;
+
+    border-image:
+        linear-gradient(
+            90deg,
+            transparent,
+            var(--accent),
+            var(--gold),
+            transparent
+        ) 1;
+
 }
 
 footer h3 {
+
     color: var(--accent-soft);
+
     font-size: 24px;
+
     margin-bottom: 12px;
+
 }
 
 footer p {
+
     color: var(--text-muted);
+
     font-size: 14px;
+
 }
 
 .footer-links {
+
     display: flex;
+
     justify-content: center;
+
     flex-wrap: wrap;
+
     gap: 4px;
+
     margin: 28px 0;
+
 }
 
 .footer-links a {
+
     padding: 8px 16px;
 
     color: var(--text-secondary);
+
     font-size: 13px;
+
     font-weight: 600;
+
     letter-spacing: .4px;
+
     text-decoration: none;
 
     border-radius: var(--radius-sm);
-    transition: color var(--fast) var(--ease), background var(--fast) var(--ease);
+
+    transition:
+        color var(--fast) var(--ease),
+        background var(--fast) var(--ease);
+
 }
 
 .footer-links a:hover {
+
     color: var(--accent-soft);
+
     background: var(--accent-dim);
+
 }
 
 .copyright {
+
     margin-top: 20px;
+
     font-size: 12px;
+
     color: var(--text-muted);
+
     letter-spacing: .3px;
+
 }
 
 
 /* ============================================================
-   13. RESPONSIVO — TABLET (≤ 1024px)
+   13. TABLET — ≤ 1024px
    ============================================================ */
 
 @media (max-width: 1024px) {
 
     header {
+
         padding: 0 5%;
+
     }
 
     .inicio,
@@ -900,117 +2026,303 @@ footer p {
     .sobre,
     .agendamento,
     .contato {
+
         padding-left: 6%;
         padding-right: 6%;
+
     }
 
     .sobre {
+
         grid-template-columns: 1fr;
+
         gap: 48px;
+
         text-align: center;
+
     }
 
     .sobre-texto {
+
         max-width: 100%;
+
     }
 
     .sobre-imagem img {
+
         width: 100%;
+
         max-width: 420px;
+
     }
+
 }
 
 
 /* ============================================================
-   14. RESPONSIVO — CELULAR (≤ 640px)
+   14. CELULAR — ≤ 640px
    ============================================================ */
 
 @media (max-width: 640px) {
 
     :root {
+
         --header-height: 128px;
+
     }
 
+
+    /* Header */
+
     header {
+
         flex-direction: column;
+
         height: auto;
+
         padding: 16px 6%;
+
         gap: 12px;
+
     }
 
     nav {
+
         flex-wrap: wrap;
+
         justify-content: center;
+
         gap: 4px;
+
     }
 
     nav a {
+
         margin-left: 0;
+
     }
 
     nav a#loginLink,
     nav a#adminLink,
     nav a#logoutLink {
+
         margin-left: 6px;
+
     }
 
+
+    /* Hero */
+
     .inicio {
+
         min-height: 92vh;
+
         text-align: center;
+
         align-items: center;
+
     }
 
     .inicio::before {
+
         left: 50%;
-        transform: translate(-50%, -50%);
+
+        transform:
+            translate(
+                -50%,
+                -50%
+            );
+
     }
 
     .inicio span,
     .inicio p {
+
         margin-left: auto;
         margin-right: auto;
+
     }
 
     .inicio > a {
+
         margin: 0 auto;
+
     }
+
+
+    /* Seções */
 
     .servicos,
     .sobre,
     .agendamento,
     .contato {
+
         padding-top: 64px;
+
         padding-bottom: 64px;
+
     }
 
+
+    /* Cards */
+
     .cards {
+
         gap: 20px;
+
     }
 
     .card {
+
         width: 100%;
+
         max-width: 340px;
+
     }
 
+
+    /* Sobre */
+
     .sobre-info {
+
         gap: 16px;
+
     }
 
     .info-card {
+
         width: 130px;
+
         padding: 22px 14px;
+
     }
+
+
+    /* Formulário */
 
     #formAgendamento {
+
         padding: 30px 22px;
+
     }
+
+
+    /* Contato */
 
     .contato-info p {
+
         width: 100%;
+
         text-align: center;
+
     }
 
+
+    /* Footer */
+
     .footer-links {
+
         gap: 2px;
+
     }
+
+
+    /* ========================================================
+       AGENDAMENTO MOBILE
+       ======================================================== */
+
+    .calendario {
+
+        max-width: 100%;
+
+        padding: 14px;
+
+    }
+
+    .calendario-header {
+
+        grid-template-columns:
+            30px 1fr 30px;
+
+        gap: 6px;
+
+        margin-bottom: 14px;
+
+    }
+
+    .calendario-header h3 {
+
+        font-size: 16px;
+
+    }
+
+    .btn-mes {
+
+        width: 30px;
+        height: 30px;
+
+        font-size: 17px;
+
+    }
+
+    .dias-semana,
+    .dias-calendario {
+
+        gap: 4px;
+
+    }
+
+    .dias-semana span {
+
+        height: 22px;
+
+        font-size: 9px;
+
+    }
+
+    .dia-calendario,
+    .dia-vazio {
+
+        height: 32px;
+
+    }
+
+    .dia-calendario {
+
+        font-size: 11px;
+
+        border-radius: 7px;
+
+    }
+
+
+    /* ========================================================
+       HORÁRIOS MOBILE
+       4 POR LINHA
+       ======================================================== */
+
+    .horarios {
+
+        grid-template-columns:
+            repeat(
+                4,
+                minmax(0, 1fr)
+            );
+
+        gap: 5px;
+
+        max-width: 100%;
+
+    }
+
+    .horario {
+
+        min-height: 32px;
+
+        padding: 7px 2px;
+
+        font-size: 10px;
+
+    }
+
 }

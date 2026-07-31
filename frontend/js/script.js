@@ -1,10 +1,11 @@
 const API = "http://localhost:3000";
 
 
-// ================= BOTÕES =================
+// ============================================================
+// BOTÕES
+// ============================================================
 
 const botao = document.querySelectorAll(".btn");
-
 
 botao.forEach(function (button) {
 
@@ -17,43 +18,124 @@ botao.forEach(function (button) {
 });
 
 
+// ============================================================
+// ELEMENTOS DO AGENDAMENTO
+// ============================================================
+
+const formularioAgendamento =
+    document.getElementById("formAgendamento");
+
+const selectServico =
+    document.getElementById("servicoAgendamento");
+
+const diasCalendario =
+    document.getElementById("diasCalendario");
+
+const mesAtualElemento =
+    document.getElementById("mesAtual");
+
+const mesAnterior =
+    document.getElementById("mesAnterior");
+
+const mesProximo =
+    document.getElementById("mesProximo");
+
+const horariosElemento =
+    document.getElementById("horarios");
+
+const dataSelecionadaElemento =
+    document.getElementById("dataSelecionada");
+
+const calendarioElemento =
+    document.getElementById("calendario");
+
+const horariosArea =
+    document.getElementById("horariosArea");
+
+const alterarData =
+    document.getElementById("alterarData");
 
 
-// ================= BUSCAR SERVIÇOS =================
+// ============================================================
+// VARIÁVEIS DO CALENDÁRIO
+// ============================================================
+
+let dataAtualCalendario = new Date();
+
+let dataSelecionada = null;
+
+let horarioSelecionado = null;
+
+
+// ============================================================
+// DATA MÍNIMA
+// ============================================================
+
+const hoje = new Date();
+
+hoje.setHours(0, 0, 0, 0);
+
+
+// ============================================================
+// NOMES DOS MESES
+// ============================================================
+
+const nomesMeses = [
+
+    "Janeiro",
+    "Fevereiro",
+    "Março",
+    "Abril",
+    "Maio",
+    "Junho",
+    "Julho",
+    "Agosto",
+    "Setembro",
+    "Outubro",
+    "Novembro",
+    "Dezembro"
+
+];
+
+
+// ============================================================
+// BUSCAR SERVIÇOS
+// ============================================================
 
 fetch(`${API}/servicos`)
 
-    .then(resposta => resposta.json())
+    .then(resposta => {
 
-    .then(servicos => {
+        if (!resposta.ok) {
 
-
-        console.log("Serviços:", servicos);
-
-
-        const select = document.getElementById("servicoAgendamento");
-
-
-        if (select) {
-
-
-            servicos.forEach(servico => {
-
-
-                select.innerHTML += `
-
-                <option value="${servico.id}">
-                    ${servico.nome} - R$ ${servico.preco}
-                </option>
-
-            `;
-
-
-            });
-
+            throw new Error("Erro ao buscar serviços.");
 
         }
 
+        return resposta.json();
+
+    })
+
+    .then(servicos => {
+
+        console.log("Serviços:", servicos);
+
+        if (!selectServico) {
+            return;
+        }
+
+        servicos.forEach(servico => {
+
+            const option = document.createElement("option");
+
+            option.value = servico.id;
+
+            option.textContent =
+                `${servico.nome} - R$ ${servico.preco}`;
+
+            selectServico.appendChild(option);
+
+        });
 
     })
 
@@ -64,167 +146,816 @@ fetch(`${API}/servicos`)
     });
 
 
+// ============================================================
+// RENDERIZAR CALENDÁRIO
+// ============================================================
+
+function renderizarCalendario() {
+
+    if (!diasCalendario || !mesAtualElemento) {
+        return;
+    }
 
 
+    const ano =
+        dataAtualCalendario.getFullYear();
 
-// ================= FORMULÁRIO DE AGENDAMENTO =================
-
-
-const formularioAgendamento =
-    document.getElementById("formAgendamento");
-
+    const mes =
+        dataAtualCalendario.getMonth();
 
 
-if (formularioAgendamento) {
+    mesAtualElemento.textContent =
+        `${nomesMeses[mes]} ${ano}`;
 
 
-    formularioAgendamento.addEventListener("submit", function (event) {
+    diasCalendario.innerHTML = "";
 
 
-        event.preventDefault();
+    const primeiroDia =
+        new Date(ano, mes, 1).getDay();
 
 
-
-        const usuario = JSON.parse(
-            localStorage.getItem("usuario")
-        );
+    const quantidadeDias =
+        new Date(ano, mes + 1, 0).getDate();
 
 
+    // ========================================================
+    // ESPAÇOS ANTES DO PRIMEIRO DIA
+    // ========================================================
 
-        if (!usuario) {
+    for (let i = 0; i < primeiroDia; i++) {
+
+        const vazio =
+            document.createElement("div");
+
+        vazio.classList.add("dia-vazio");
+
+        diasCalendario.appendChild(vazio);
+
+    }
 
 
-            alert("Faça login para agendar um horário.");
+    // ========================================================
+    // DIAS
+    // ========================================================
 
-            window.location.href = "login.html";
+    for (let dia = 1; dia <= quantidadeDias; dia++) {
 
-            return;
+        const elemento =
+            document.createElement("button");
 
+
+        elemento.type = "button";
+
+        elemento.classList.add("dia-calendario");
+
+
+        const dataDia =
+            new Date(ano, mes, dia);
+
+        dataDia.setHours(0, 0, 0, 0);
+
+
+        elemento.textContent = dia;
+
+
+        // ====================================================
+        // DATA PASSADA
+        // ====================================================
+
+        if (dataDia < hoje) {
+
+            elemento.disabled = true;
+
+            elemento.classList.add("indisponivel");
 
         }
 
 
+        // ====================================================
+        // DOMINGO
+        // ====================================================
 
-        const agendamento = {
+        if (dataDia.getDay() === 0) {
 
+            elemento.disabled = true;
 
-            usuario_id: usuario.id,
+            elemento.classList.add("indisponivel");
 
-
-            servico_id:
-                document.getElementById("servicoAgendamento").value,
-
-
-            data:
-                document.getElementById("dataAgendamento").value,
+        }
 
 
-            horario:
-                document.getElementById("horarioAgendamento").value
+        // ====================================================
+        // DATA SELECIONADA
+        // ====================================================
+
+        if (
+            dataSelecionada &&
+            dataDia.getTime() === dataSelecionada.getTime()
+        ) {
+
+            elemento.classList.add("selecionado");
+
+        }
 
 
-        };
+        // ====================================================
+        // CLIQUE
+        // ====================================================
 
+        if (!elemento.disabled) {
 
+            elemento.addEventListener(
+                "click",
+                function () {
 
-
-        fetch(`${API}/agendamentos`, {
-
-
-            method: "POST",
-
-
-            headers: {
-
-
-                "Content-Type": "application/json"
-
-
-            },
-
-
-            body: JSON.stringify(agendamento)
-
-
-        })
-
-
-            .then(resposta => resposta.json())
-
-
-            .then(resultado => {
-
-
-                if (resultado.erro) {
-
-
-                    alert(resultado.erro);
-
-                    return;
-
+                    selecionarData(dataDia);
 
                 }
+            );
+
+        }
 
 
+        diasCalendario.appendChild(elemento);
 
-                alert(resultado.mensagem);
-
-
-                console.log(resultado);
+    }
 
 
+    // ========================================================
+    // CONTROLE DO MÊS ANTERIOR
+    // ========================================================
 
-            })
+    const primeiroDiaMes =
+        new Date(
+            ano,
+            mes,
+            1
+        );
 
-
-            .catch(erro => {
-
-
-                console.log(
-                    "Erro ao realizar agendamento:",
-                    erro
-                );
-
-
-            });
+    primeiroDiaMes.setHours(0, 0, 0, 0);
 
 
+    if (
+        primeiroDiaMes.getFullYear() <
+        hoje.getFullYear()
+    ) {
 
-    });
+        mesAnterior.disabled = true;
 
+    } else if (
+        primeiroDiaMes.getFullYear() ===
+        hoje.getFullYear() &&
+        primeiroDiaMes.getMonth() <=
+        hoje.getMonth()
+    ) {
+
+        mesAnterior.disabled = true;
+
+    } else {
+
+        mesAnterior.disabled = false;
+
+    }
 
 }
 
 
+// ============================================================
+// SELECIONAR DATA
+// ============================================================
+
+function selecionarData(data) {
+
+    dataSelecionada = new Date(data);
+
+    dataSelecionada.setHours(0, 0, 0, 0);
+
+    horarioSelecionado = null;
 
 
+    const dataFormatada =
+        formatarDataAPI(dataSelecionada);
 
-// ================= USUÁRIO LOGADO NO MENU =================
 
-const usuario = JSON.parse(localStorage.getItem("usuario"));
+    // ========================================================
+    // MOSTRAR A DATA ESCOLHIDA
+    // ========================================================
 
-const loginLink = document.getElementById("loginLink");
+    dataSelecionadaElemento.textContent =
+        `Data selecionada: ${formatarDataBrasil(dataSelecionada)}`;
 
-const adminLink = document.getElementById("adminLink");
 
-const logoutLink = document.getElementById("logoutLink");
+    // ========================================================
+    // ESCONDER CALENDÁRIO
+    // ========================================================
+
+    if (calendarioElemento) {
+
+        calendarioElemento.classList.add("oculto");
+
+    }
+
+
+    // ========================================================
+    // MOSTRAR HORÁRIOS
+    // ========================================================
+
+    if (horariosArea) {
+
+        horariosArea.classList.add("ativa");
+
+    }
+
+
+    // ========================================================
+    // BUSCAR HORÁRIOS
+    // ========================================================
+
+    buscarHorarios(dataFormatada);
+
+}
+
+
+// ============================================================
+// FORMATAR DATA PARA API
+// ============================================================
+
+function formatarDataAPI(data) {
+
+    const ano =
+        data.getFullYear();
+
+    const mes =
+        String(data.getMonth() + 1).padStart(2, "0");
+
+    const dia =
+        String(data.getDate()).padStart(2, "0");
+
+
+    return `${ano}-${mes}-${dia}`;
+
+}
+
+
+// ============================================================
+// FORMATAR DATA BRASILEIRA
+// ============================================================
+
+function formatarDataBrasil(data) {
+
+    return data.toLocaleDateString(
+        "pt-BR",
+        {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric"
+        }
+    );
+
+}
+
+
+// ============================================================
+// BUSCAR HORÁRIOS
+// ============================================================
+
+function buscarHorarios(data) {
+
+    if (!selectServico.value) {
+
+        horariosElemento.innerHTML = `
+
+            <p class="horarios-mensagem">
+                Escolha um serviço para visualizar os horários.
+            </p>
+
+        `;
+
+        return;
+
+    }
+
+
+    horariosElemento.innerHTML = `
+
+        <p class="horarios-mensagem">
+            Carregando horários...
+        </p>
+
+    `;
+
+
+    const servico =
+        selectServico.value;
+
+
+    fetch(
+        `${API}/agenda/disponiveis?data=${data}&servico=${servico}`
+    )
+
+        .then(resposta => {
+
+            if (!resposta.ok) {
+
+                throw new Error(
+                    "Erro ao buscar horários."
+                );
+
+            }
+
+            return resposta.json();
+
+        })
+
+        .then(resultado => {
+
+            console.log(
+                "Horários disponíveis:",
+                resultado
+            );
+
+
+            horariosElemento.innerHTML = "";
+
+
+            if (
+                !resultado.horarios ||
+                resultado.horarios.length === 0
+            ) {
+
+                horariosElemento.innerHTML = `
+
+                    <p class="horarios-mensagem">
+                        Não há horários disponíveis para esta data.
+                    </p>
+
+                `;
+
+                return;
+
+            }
+
+
+            resultado.horarios.forEach(horario => {
+
+                const botao =
+                    document.createElement("button");
+
+
+                botao.type = "button";
+
+                botao.classList.add("horario");
+
+
+                botao.textContent = horario;
+
+
+                botao.addEventListener(
+                    "click",
+                    function () {
+
+                        selecionarHorario(
+                            horario,
+                            botao
+                        );
+
+                    }
+                );
+
+
+                horariosElemento.appendChild(botao);
+
+            });
+
+        })
+
+        .catch(erro => {
+
+            console.log(
+                "Erro ao buscar horários:",
+                erro
+            );
+
+
+            horariosElemento.innerHTML = `
+
+                <p class="horarios-mensagem erro">
+                    Não foi possível carregar os horários.
+                </p>
+
+            `;
+
+        });
+
+}
+
+
+// ============================================================
+// SELECIONAR HORÁRIO
+// ============================================================
+
+function selecionarHorario(
+    horario,
+    botao
+) {
+
+    horarioSelecionado = horario;
+
+
+    document
+        .querySelectorAll(".horario")
+        .forEach(elemento => {
+
+            elemento.classList.remove(
+                "selecionado"
+            );
+
+        });
+
+
+    botao.classList.add("selecionado");
+
+
+    console.log(
+        "Horário selecionado:",
+        horarioSelecionado
+    );
+
+}
+
+// ============================================================
+// ALTERAR DATA
+// ============================================================
+
+if (alterarData) {
+
+    alterarData.addEventListener(
+        "click",
+        function () {
+
+            // Volta para o calendário
+            if (calendarioElemento) {
+
+                calendarioElemento.classList.remove("oculto");
+
+            }
+
+
+            // Esconde os horários
+            if (horariosArea) {
+
+                horariosArea.classList.remove("ativa");
+
+            }
+
+
+            // Limpa o horário selecionado
+            horarioSelecionado = null;
+
+        }
+    );
+
+}
+
+
+// ============================================================
+// ALTERAR MÊS
+// ============================================================
+
+if (mesAnterior) {
+
+    mesAnterior.addEventListener(
+        "click",
+        function () {
+
+            dataAtualCalendario.setMonth(
+                dataAtualCalendario.getMonth() - 1
+            );
+
+            renderizarCalendario();
+
+        }
+    );
+
+}
+
+
+if (mesProximo) {
+
+    mesProximo.addEventListener(
+        "click",
+        function () {
+
+            dataAtualCalendario.setMonth(
+                dataAtualCalendario.getMonth() + 1
+            );
+
+            renderizarCalendario();
+
+        }
+    );
+
+}
+
+
+// ============================================================
+// ALTERAÇÃO DO SERVIÇO
+// ============================================================
+
+if (selectServico) {
+
+    selectServico.addEventListener(
+        "change",
+        function () {
+
+            horarioSelecionado = null;
+
+
+            if (dataSelecionada) {
+
+                buscarHorarios(
+                    formatarDataAPI(dataSelecionada)
+                );
+
+            } else {
+
+                horariosElemento.innerHTML = `
+
+                    <p class="horarios-mensagem">
+                        Escolha uma data para ver os horários.
+                    </p>
+
+                `;
+
+            }
+
+        }
+    );
+
+}
+
+
+// ============================================================
+// FORMULÁRIO DE AGENDAMENTO
+// ============================================================
+
+if (formularioAgendamento) {
+
+    formularioAgendamento.addEventListener(
+        "submit",
+        function (event) {
+
+            event.preventDefault();
+
+
+            const usuario =
+                JSON.parse(
+                    localStorage.getItem("usuario")
+                );
+
+
+            // ==================================================
+            // LOGIN
+            // ==================================================
+
+            if (!usuario) {
+
+                alert(
+                    "Faça login para agendar um horário."
+                );
+
+                window.location.href =
+                    "login.html";
+
+                return;
+
+            }
+
+
+            // ==================================================
+            // SERVIÇO
+            // ==================================================
+
+            if (!selectServico.value) {
+
+                alert(
+                    "Escolha um serviço."
+                );
+
+                return;
+
+            }
+
+
+            // ==================================================
+            // DATA
+            // ==================================================
+
+            if (!dataSelecionada) {
+
+                alert(
+                    "Escolha uma data."
+                );
+
+                return;
+
+            }
+
+
+            // ==================================================
+            // HORÁRIO
+            // ==================================================
+
+            if (!horarioSelecionado) {
+
+                alert(
+                    "Escolha um horário."
+                );
+
+                return;
+
+            }
+
+
+            // ==================================================
+            // AGENDAMENTO
+            // ==================================================
+
+            const agendamento = {
+
+                usuario_id:
+                    usuario.id,
+
+                servico_id:
+                    selectServico.value,
+
+                data:
+                    formatarDataAPI(
+                        dataSelecionada
+                    ),
+
+                horario:
+                    horarioSelecionado
+
+            };
+
+
+            console.log(
+                "Enviando agendamento:",
+                agendamento
+            );
+
+
+            fetch(
+                `${API}/agendamentos`,
+                {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json"
+
+                    },
+
+                    body:
+                        JSON.stringify(
+                            agendamento
+                        )
+
+                }
+            )
+
+                .then(resposta =>
+                    resposta.json()
+                )
+
+                .then(resultado => {
+
+                    console.log(
+                        "Resultado:",
+                        resultado
+                    );
+
+
+                    if (resultado.erro) {
+
+                        alert(
+                            resultado.erro
+                        );
+
+                        return;
+
+                    }
+
+
+                    alert(
+                        resultado.mensagem
+                    );
+
+
+                    // Limpar seleção
+
+                    horarioSelecionado = null;
+
+                    dataSelecionada = null;
+
+
+                    dataSelecionadaElemento.innerHTML = `
+    <strong>${formatarDataBrasil(dataSelecionada)}</strong>
+    <span>Escolha seu horário</span>
+`;
+
+
+                    horariosElemento.innerHTML = `
+
+                        <p class="horarios-mensagem">
+                            Escolha uma data para ver os horários.
+                        </p>
+
+                    `;
+
+
+                    renderizarCalendario();
+
+                })
+
+                .catch(erro => {
+
+                    console.log(
+                        "Erro ao realizar agendamento:",
+                        erro
+                    );
+
+
+                    alert(
+                        "Não foi possível realizar o agendamento."
+                    );
+
+                });
+
+        }
+    );
+
+}
+
+
+// ============================================================
+// INICIAR CALENDÁRIO
+// ============================================================
+
+renderizarCalendario();
+
+
+// ============================================================
+// USUÁRIO LOGADO NO MENU
+// ============================================================
+
+const usuario =
+    JSON.parse(
+        localStorage.getItem("usuario")
+    );
+
+
+const loginLink =
+    document.getElementById("loginLink");
+
+const adminLink =
+    document.getElementById("adminLink");
+
+const logoutLink =
+    document.getElementById("logoutLink");
 
 
 if (usuario) {
 
-    loginLink.innerHTML = `Olá, ${usuario.nome} 👋`;
+    if (loginLink) {
 
-    loginLink.href = "#";
+        loginLink.innerHTML =
+            `Olá, ${usuario.nome} 👋`;
 
-    if (logoutLink) {
-
-        logoutLink.style.display = "inline-block";
+        loginLink.href = "#";
 
     }
 
-    if (usuario.tipo === "admin" && adminLink) {
 
-        adminLink.style.display = "inline-block";
+    if (
+        usuario.tipo === "admin" &&
+        adminLink
+    ) {
+
+        adminLink.style.display =
+            "inline-block";
+
+    }
+
+
+    if (logoutLink) {
+
+        logoutLink.style.display =
+            "inline-block";
 
     }
 
@@ -233,37 +964,42 @@ if (usuario) {
 
 if (logoutLink) {
 
-    logoutLink.addEventListener("click", function (e) {
+    logoutLink.addEventListener(
+        "click",
+        function (e) {
 
-        e.preventDefault();
+            e.preventDefault();
 
-        localStorage.removeItem("usuario");
+            localStorage.removeItem(
+                "usuario"
+            );
 
-        window.location.href = "login.html";
+            window.location.href =
+                "login.html";
 
-    });
+        }
+    );
 
 }
 
 
+// ============================================================
+// EFEITO MOUSE
+// ============================================================
 
+document.addEventListener(
+    "mousemove",
+    (e) => {
 
-// ================= EFEITO MOUSE =================
+        document.body.style.setProperty(
+            "--mouse-x",
+            e.clientX + "px"
+        );
 
+        document.body.style.setProperty(
+            "--mouse-y",
+            e.clientY + "px"
+        );
 
-document.addEventListener("mousemove", (e) => {
-
-
-    document.body.style.setProperty(
-        "--mouse-x",
-        e.clientX + "px"
-    );
-
-
-    document.body.style.setProperty(
-        "--mouse-y",
-        e.clientY + "px"
-    );
-
-
-});
+    }
+);
