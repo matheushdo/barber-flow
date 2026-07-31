@@ -9,6 +9,13 @@ const agendamentosController = require("../controllers/agendamentosController");
 router.get("/", agendamentosController.listarAgendamentos);
 
 
+// listar agendamentos por usuário
+router.get(
+    "/usuario/:usuario_id",
+    agendamentosController.listarAgendamentosPorUsuario
+);
+
+
 // criar agendamento
 router.post("/", agendamentosController.criarAgendamento);
 
@@ -31,8 +38,12 @@ router.get(
     agendamentosController.verificarHorario
 );
 
-//agendamento realizado
-router.put("/:id/realizado", agendamentosController.realizarAgendamento);
+
+// agendamento realizado
+router.put(
+    "/:id/realizado",
+    agendamentosController.realizarAgendamento
+);
 
 
 module.exports = router;

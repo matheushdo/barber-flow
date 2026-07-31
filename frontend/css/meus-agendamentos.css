@@ -1,0 +1,1780 @@
+/* =====================================================
+   BARBER FLOW
+   MEUS AGENDAMENTOS
+===================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+
+/* =====================================================
+   VARIÁVEIS
+===================================================== */
+
+:root {
+
+    --primary: #2563eb;
+    --primary-light: #3b82f6;
+
+    --cyan: #22d3ee;
+
+    --text: #f8fafc;
+    --secondary: #cbd5e1;
+    --muted: #94a3b8;
+
+    --success: #22c55e;
+    --danger: #ef4444;
+
+    --border: rgba(255, 255, 255, .12);
+
+}
+
+
+/* =====================================================
+   RESET
+===================================================== */
+
+* {
+
+    margin: 0;
+    padding: 0;
+
+    box-sizing: border-box;
+
+}
+
+
+/* =====================================================
+   BODY
+===================================================== */
+
+body {
+
+    min-height: 100vh;
+
+    font-family: "Poppins", sans-serif;
+
+    color: var(--text);
+
+    overflow-x: hidden;
+
+
+    background:
+
+        radial-gradient(circle at 15% 15%,
+            rgba(37, 99, 235, .35),
+            transparent 30%),
+
+        radial-gradient(circle at 85% 80%,
+            rgba(59, 130, 246, .18),
+            transparent 35%),
+
+        linear-gradient(135deg,
+            #020617,
+            #030712,
+            #050816);
+
+}
+
+
+/* =====================================================
+   BRILHO AZUL SUPERIOR
+===================================================== */
+
+body::before {
+
+    content: "";
+
+    position: fixed;
+
+    width: 550px;
+    height: 550px;
+
+    background: #2563eb;
+
+    filter: blur(180px);
+
+    opacity: .25;
+
+    top: -220px;
+    left: -180px;
+
+    pointer-events: none;
+
+    z-index: 0;
+
+}
+
+
+/* =====================================================
+   BRILHO AZUL INFERIOR
+===================================================== */
+
+body::after {
+
+    content: "";
+
+    position: fixed;
+
+    width: 450px;
+    height: 450px;
+
+    background: #3b82f6;
+
+    filter: blur(180px);
+
+    opacity: .12;
+
+    right: -180px;
+    bottom: -180px;
+
+    pointer-events: none;
+
+    z-index: 0;
+
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+header {
+
+    position: sticky;
+
+    top: 0;
+
+    z-index: 100;
+
+    min-height: 80px;
+
+    padding: 0 8%;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 30px;
+
+    background:
+
+        rgba(2, 6, 23, .68);
+
+    backdrop-filter: blur(20px);
+
+    -webkit-backdrop-filter: blur(20px);
+
+    border-bottom:
+
+        1px solid var(--border);
+
+    box-shadow:
+
+        0 10px 40px rgba(0, 0, 0, .25);
+
+}
+
+
+/* =====================================================
+   LOGO
+===================================================== */
+
+.logo {
+
+    color: transparent;
+
+    background:
+
+        linear-gradient(90deg,
+            #f8fafc,
+            #60a5fa,
+            #22d3ee);
+
+    background-clip: text;
+
+    -webkit-background-clip: text;
+
+    font-size: 22px;
+
+    font-weight: 800;
+
+    letter-spacing: 1px;
+
+    text-decoration: none;
+
+    white-space: nowrap;
+
+}
+
+
+/* =====================================================
+   NAVEGAÇÃO
+===================================================== */
+
+nav {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: flex-end;
+
+    gap: 5px;
+
+    flex-wrap: wrap;
+
+}
+
+
+nav a {
+
+    position: relative;
+
+    padding: 9px 14px;
+
+    color: var(--secondary);
+
+    font-size: 13px;
+
+    font-weight: 500;
+
+    text-decoration: none;
+
+    border-radius: 10px;
+
+    transition: .3s;
+
+}
+
+
+nav a:hover {
+
+    color: white;
+
+    background:
+
+        rgba(37, 99, 235, .12);
+
+}
+
+
+/* =====================================================
+   LINK ATIVO
+===================================================== */
+
+nav a.ativo {
+
+    color: #60a5fa;
+
+    background:
+
+        rgba(37, 99, 235, .12);
+
+}
+
+
+nav a.ativo::after {
+
+    content: "";
+
+    position: absolute;
+
+    left: 14px;
+    right: 14px;
+
+    bottom: 4px;
+
+    height: 2px;
+
+    border-radius: 10px;
+
+    background:
+
+        linear-gradient(90deg,
+            #2563eb,
+            #22d3ee);
+
+}
+
+
+/* =====================================================
+   BOTÃO SAIR
+===================================================== */
+
+nav a#logoutLink {
+
+    margin-left: 8px;
+
+    padding: 9px 18px;
+
+    color: white;
+
+    background:
+
+        linear-gradient(90deg,
+            #2563eb,
+            #3b82f6);
+
+    border-radius: 12px;
+
+    box-shadow:
+
+        0 10px 25px rgba(37, 99, 235, .35);
+
+}
+
+
+nav a#logoutLink:hover {
+
+    transform: translateY(-2px);
+
+    color: white;
+
+    box-shadow:
+
+        0 15px 35px rgba(37, 99, 235, .55);
+
+}
+
+
+/* =====================================================
+   MAIN
+===================================================== */
+
+main {
+
+    position: relative;
+
+    z-index: 1;
+
+    min-height: calc(100vh - 80px);
+
+}
+
+
+/* =====================================================
+   CONTAINER PRINCIPAL
+===================================================== */
+
+.pagina {
+
+    width: min(1150px, 88%);
+
+    margin: 0 auto;
+
+    padding: 80px 0 100px;
+
+}
+
+
+/* =====================================================
+   TÍTULO
+===================================================== */
+
+.titulo {
+
+    text-align: center;
+
+    margin-bottom: 65px;
+
+}
+
+
+.titulo span {
+
+    display: inline-block;
+
+    margin-bottom: 14px;
+
+    color: #22d3ee;
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    letter-spacing: 3px;
+
+}
+
+
+.titulo h1 {
+
+    font-size: clamp(38px, 5vw, 54px);
+
+    font-weight: 800;
+
+    letter-spacing: -.5px;
+
+    background:
+
+        linear-gradient(90deg,
+            #ffffff,
+            #bfdbfe,
+            #60a5fa);
+
+    background-clip: text;
+
+    -webkit-background-clip: text;
+
+    color: transparent;
+
+}
+
+
+.titulo p {
+
+    max-width: 600px;
+
+    margin: 15px auto 0;
+
+    color: var(--muted);
+
+    font-size: 14px;
+
+    line-height: 1.8;
+
+}
+
+
+/* =====================================================
+   SEÇÕES
+===================================================== */
+
+.agendamentos-section {
+
+    margin-bottom: 65px;
+
+}
+
+
+.section-titulo {
+
+    margin-bottom: 22px;
+
+}
+
+
+.section-titulo>div {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 15px;
+
+}
+
+
+/* =====================================================
+   ÍCONE DA SEÇÃO
+===================================================== */
+
+.icone {
+
+    width: 48px;
+    height: 48px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    background:
+
+        linear-gradient(145deg,
+            rgba(37, 99, 235, .18),
+            rgba(34, 211, 238, .06));
+
+    border:
+
+        1px solid rgba(59, 130, 246, .25);
+
+    border-radius: 15px;
+
+    box-shadow:
+
+        0 10px 30px rgba(37, 99, 235, .12);
+
+    font-size: 20px;
+
+}
+
+
+.section-titulo h2 {
+
+    font-size: 24px;
+
+    font-weight: 700;
+
+}
+
+
+.section-titulo p {
+
+    margin-top: 3px;
+
+    color: var(--muted);
+
+    font-size: 12px;
+
+}
+
+
+/* =====================================================
+   GRID
+===================================================== */
+
+.agendamentos-grid {
+
+    display: grid;
+
+    grid-template-columns:
+
+        repeat(2, minmax(0, 1fr));
+
+    gap: 20px;
+
+}
+
+
+/* =====================================================
+   CARD
+===================================================== */
+
+.agendamento-card {
+
+    position: relative;
+
+    overflow: hidden;
+
+    padding: 27px;
+
+    background:
+
+        linear-gradient(145deg,
+            rgba(255, 255, 255, .105),
+            rgba(255, 255, 255, .035));
+
+    backdrop-filter: blur(25px);
+
+    -webkit-backdrop-filter: blur(25px);
+
+    border:
+
+        1px solid rgba(255, 255, 255, .13);
+
+    border-radius: 24px;
+
+    box-shadow:
+
+        0 30px 80px rgba(0, 0, 0, .45),
+
+        inset 0 0 40px rgba(255, 255, 255, .025);
+
+    transition:
+
+        transform .35s ease,
+        border-color .35s ease,
+        box-shadow .35s ease;
+
+}
+
+
+/* =====================================================
+   LINHA AZUL DO CARD
+===================================================== */
+
+.agendamento-card::before {
+
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 3px;
+
+    background:
+
+        linear-gradient(90deg,
+            #2563eb,
+            #3b82f6,
+            #22d3ee);
+
+}
+
+
+/* =====================================================
+   BRILHO INTERNO
+===================================================== */
+
+.agendamento-card::after {
+
+    content: "";
+
+    position: absolute;
+
+    width: 180px;
+    height: 180px;
+
+    top: -100px;
+    right: -80px;
+
+    background: #2563eb;
+
+    filter: blur(90px);
+
+    opacity: .12;
+
+    pointer-events: none;
+
+}
+
+
+/* =====================================================
+   HOVER CARD
+===================================================== */
+
+.agendamento-card:hover {
+
+    transform: translateY(-6px);
+
+    border-color:
+
+        rgba(59, 130, 246, .35);
+
+    box-shadow:
+
+        0 30px 80px rgba(0, 0, 0, .55),
+
+        0 0 40px rgba(37, 99, 235, .15),
+
+        inset 0 0 40px rgba(255, 255, 255, .03);
+
+}
+
+
+/* =====================================================
+   TOPO DO CARD
+===================================================== */
+
+.card-topo {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    justify-content: space-between;
+
+    gap: 15px;
+
+    margin-bottom: 25px;
+
+}
+
+
+/* =====================================================
+   NOME DO SERVIÇO
+===================================================== */
+
+.servico {
+
+    color: white;
+
+    font-size: 19px;
+
+    font-weight: 700;
+
+    line-height: 1.35;
+
+}
+
+
+/* =====================================================
+   STATUS
+===================================================== */
+
+.status {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 7px;
+
+    padding: 6px 11px;
+
+    border-radius: 999px;
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    letter-spacing: .5px;
+
+    text-transform: uppercase;
+
+    white-space: nowrap;
+
+}
+
+
+.status::before {
+
+    content: "";
+
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+
+}
+
+
+/* =====================================================
+   STATUS AGENDADO
+===================================================== */
+
+.status.agendado {
+
+    color: #60a5fa;
+
+    background:
+
+        rgba(37, 99, 235, .12);
+
+    border:
+
+        1px solid rgba(59, 130, 246, .25);
+
+}
+
+
+.status.agendado::before {
+
+    background: #3b82f6;
+
+    box-shadow:
+
+        0 0 8px #3b82f6;
+
+}
+
+
+/* =====================================================
+   STATUS REALIZADO
+===================================================== */
+
+.status.realizado {
+
+    color: #86efac;
+
+    background:
+
+        rgba(34, 197, 94, .10);
+
+    border:
+
+        1px solid rgba(34, 197, 94, .20);
+
+}
+
+
+.status.realizado::before {
+
+    background: #22c55e;
+
+    box-shadow:
+
+        0 0 8px #22c55e;
+
+}
+
+
+/* =====================================================
+   INFORMAÇÕES
+===================================================== */
+
+.card-info {
+
+    display: grid;
+
+    grid-template-columns:
+
+        repeat(3, 1fr);
+
+    gap: 10px;
+
+}
+
+
+/* =====================================================
+   ITEM
+===================================================== */
+
+.info-item {
+
+    padding: 14px;
+
+    background:
+
+        rgba(255, 255, 255, .045);
+
+    border:
+
+        1px solid rgba(255, 255, 255, .07);
+
+    border-radius: 14px;
+
+    transition: .3s;
+
+}
+
+
+.info-item:hover {
+
+    background:
+
+        rgba(37, 99, 235, .10);
+
+    border-color:
+
+        rgba(59, 130, 246, .25);
+
+}
+
+
+/* =====================================================
+   LABEL
+===================================================== */
+
+.info-label {
+
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: #64748b;
+
+    font-size: 10px;
+
+    font-weight: 600;
+
+    text-transform: uppercase;
+
+    letter-spacing: .8px;
+
+}
+
+
+/* =====================================================
+   VALOR
+===================================================== */
+
+.info-valor {
+
+    color: #f8fafc;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+}
+
+
+/* =====================================================
+   PREÇO
+===================================================== */
+
+.preco {
+
+    color: #60a5fa;
+
+}
+
+
+/* =====================================================
+   BOTÃO CANCELAR
+===================================================== */
+
+.btn-cancelar {
+
+    width: 100%;
+
+    height: 48px;
+
+    margin-top: 18px;
+
+    border:
+
+        1px solid rgba(239, 68, 68, .20);
+
+    border-radius: 13px;
+
+    background:
+
+        rgba(239, 68, 68, .07);
+
+    color: #fca5a5;
+
+    font-family: "Poppins", sans-serif;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: .3s;
+
+}
+
+
+.btn-cancelar:hover {
+
+    transform: translateY(-2px);
+
+    background:
+
+        rgba(239, 68, 68, .13);
+
+    border-color:
+
+        rgba(239, 68, 68, .40);
+
+    box-shadow:
+
+        0 10px 25px rgba(239, 68, 68, .12);
+
+}
+
+
+/* =====================================================
+   ESTADO VAZIO
+===================================================== */
+
+.estado-vazio {
+
+    grid-column: 1 / -1;
+
+    padding: 55px 30px;
+
+    text-align: center;
+
+    background:
+
+        linear-gradient(145deg,
+            rgba(255, 255, 255, .08),
+            rgba(255, 255, 255, .03));
+
+    backdrop-filter: blur(20px);
+
+    border:
+
+        1px dashed rgba(255, 255, 255, .14);
+
+    border-radius: 24px;
+
+}
+
+
+.vazio-icone {
+
+    display: block;
+
+    margin-bottom: 15px;
+
+    font-size: 34px;
+
+}
+
+
+.estado-vazio h3 {
+
+    margin-bottom: 8px;
+
+    font-size: 21px;
+
+    font-weight: 700;
+
+}
+
+
+.estado-vazio p {
+
+    max-width: 450px;
+
+    margin: 0 auto 22px;
+
+    color: var(--muted);
+
+    font-size: 13px;
+
+    line-height: 1.7;
+
+}
+
+
+/* =====================================================
+   BOTÃO AGENDAR
+===================================================== */
+
+.btn-agendar {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    height: 48px;
+
+    padding: 0 24px;
+
+    color: white;
+
+    background:
+
+        linear-gradient(90deg,
+            #2563eb,
+            #3b82f6);
+
+    border-radius: 13px;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    text-decoration: none;
+
+    box-shadow:
+
+        0 15px 35px rgba(37, 99, 235, .35);
+
+    transition: .3s;
+
+}
+
+
+.btn-agendar:hover {
+
+    transform: translateY(-3px);
+
+    color: white;
+
+    box-shadow:
+
+        0 20px 45px rgba(37, 99, 235, .55);
+
+}
+
+
+/* =====================================================
+   CARREGANDO
+===================================================== */
+
+.carregando {
+
+    grid-column: 1 / -1;
+
+    padding: 50px;
+
+    text-align: center;
+
+    color: #64748b;
+
+    font-size: 13px;
+
+}
+
+
+/* =====================================================
+   FOOTER
+===================================================== */
+
+footer {
+
+    position: relative;
+
+    z-index: 1;
+
+    padding: 45px 8% 30px;
+
+    text-align: center;
+
+    background:
+
+        rgba(2, 6, 23, .65);
+
+    backdrop-filter: blur(15px);
+
+    border-top:
+
+        1px solid var(--border);
+
+}
+
+
+footer h3 {
+
+    margin-bottom: 8px;
+
+    color: #60a5fa;
+
+    font-size: 20px;
+
+    font-weight: 700;
+
+}
+
+
+footer p {
+
+    color: #64748b;
+
+    font-size: 12px;
+
+}
+
+
+footer .copyright {
+
+    margin-top: 18px;
+
+    font-size: 10px;
+
+}
+
+
+/* =====================================================
+   ANIMAÇÃO
+===================================================== */
+
+@keyframes aparecer {
+
+    from {
+
+        opacity: 0;
+
+        transform: translateY(25px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translateY(0);
+
+    }
+
+}
+
+
+.pagina {
+
+    animation:
+
+        aparecer .7s ease forwards;
+
+}
+
+/* =====================================================
+   RESPONSIVIDADE
+===================================================== */
+
+
+/* =========================
+   TABLET
+========================= */
+
+@media (max-width: 900px) {
+
+    header {
+
+        padding: 18px 5%;
+
+        min-height: auto;
+
+        flex-direction: column;
+
+        justify-content: center;
+
+        gap: 16px;
+
+    }
+
+
+    nav {
+
+        width: 100%;
+
+        justify-content: center;
+
+        flex-wrap: wrap;
+
+    }
+
+
+    nav a {
+
+        font-size: 12px;
+
+    }
+
+
+    .pagina {
+
+        width: 90%;
+
+        padding: 60px 0 80px;
+
+    }
+
+
+    .agendamentos-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+}
+
+
+/* =========================
+   CELULAR
+========================= */
+
+@media (max-width: 650px) {
+
+    body {
+
+        overflow-x: hidden;
+
+    }
+
+
+    /* HEADER */
+
+    header {
+
+        width: 100%;
+
+        padding: 16px 18px 18px;
+
+        gap: 14px;
+
+    }
+
+
+    .logo {
+
+        font-size: 20px;
+
+    }
+
+
+    nav {
+
+        width: 100%;
+
+        display: grid;
+
+        grid-template-columns: repeat(2, 1fr);
+
+        gap: 7px;
+
+    }
+
+
+    nav a {
+
+        width: 100%;
+
+        padding: 10px 7px;
+
+        text-align: center;
+
+        font-size: 11px;
+
+    }
+
+
+    nav a#logoutLink {
+
+        margin-left: 0;
+
+        padding: 10px 7px;
+
+    }
+
+
+    nav a.ativo::after {
+
+        left: 20%;
+
+        right: 20%;
+
+    }
+
+
+    /* CONTEÚDO */
+
+    .pagina {
+
+        width: calc(100% - 32px);
+
+        padding: 45px 0 65px;
+
+    }
+
+
+    /* TÍTULO */
+
+    .titulo {
+
+        margin-bottom: 45px;
+
+    }
+
+
+    .titulo span {
+
+        margin-bottom: 10px;
+
+        font-size: 9px;
+
+        letter-spacing: 2.5px;
+
+    }
+
+
+    .titulo h1 {
+
+        font-size: clamp(30px, 9vw, 40px);
+
+        line-height: 1.15;
+
+    }
+
+
+    .titulo p {
+
+        width: 100%;
+
+        margin-top: 13px;
+
+        font-size: 12px;
+
+        line-height: 1.7;
+
+    }
+
+
+    /* SEÇÃO */
+
+    .agendamentos-section {
+
+        margin-bottom: 48px;
+
+    }
+
+
+    .section-titulo {
+
+        margin-bottom: 18px;
+
+    }
+
+
+    .section-titulo>div {
+
+        gap: 11px;
+
+    }
+
+
+    .icone {
+
+        width: 42px;
+
+        height: 42px;
+
+        border-radius: 13px;
+
+        font-size: 17px;
+
+    }
+
+
+    .section-titulo h2 {
+
+        font-size: 19px;
+
+        line-height: 1.2;
+
+    }
+
+
+    .section-titulo p {
+
+        font-size: 10px;
+
+    }
+
+
+    /* GRID */
+
+    .agendamentos-grid {
+
+        width: 100%;
+
+        grid-template-columns: 1fr;
+
+        gap: 15px;
+
+    }
+
+
+    /* CARD */
+
+    .agendamento-card {
+
+        width: 100%;
+
+        padding: 21px;
+
+        border-radius: 20px;
+
+    }
+
+
+    .card-topo {
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        gap: 12px;
+
+        margin-bottom: 20px;
+
+    }
+
+
+    .servico {
+
+        max-width: 100%;
+
+        font-size: 17px;
+
+        line-height: 1.35;
+
+    }
+
+
+    .status {
+
+        font-size: 9px;
+
+        padding: 5px 10px;
+
+    }
+
+
+    /* INFORMAÇÕES */
+
+    .card-info {
+
+        width: 100%;
+
+        grid-template-columns: 1fr 1fr;
+
+        gap: 8px;
+
+    }
+
+
+    .info-item {
+
+        min-width: 0;
+
+        padding: 12px;
+
+        border-radius: 12px;
+
+    }
+
+
+    .info-label {
+
+        font-size: 9px;
+
+        letter-spacing: .5px;
+
+    }
+
+
+    .info-valor {
+
+        font-size: 12px;
+
+        overflow-wrap: anywhere;
+
+    }
+
+
+    /* BOTÃO */
+
+    .btn-cancelar {
+
+        height: 46px;
+
+        margin-top: 15px;
+
+        font-size: 12px;
+
+    }
+
+
+    /* ESTADO VAZIO */
+
+    .estado-vazio {
+
+        padding: 45px 20px;
+
+        border-radius: 20px;
+
+    }
+
+
+    .estado-vazio h3 {
+
+        font-size: 18px;
+
+    }
+
+
+    .estado-vazio p {
+
+        font-size: 12px;
+
+    }
+
+
+    .btn-agendar {
+
+        height: 46px;
+
+        padding: 0 20px;
+
+        font-size: 12px;
+
+    }
+
+
+    /* FOOTER */
+
+    footer {
+
+        padding: 35px 20px 25px;
+
+    }
+
+
+    footer h3 {
+
+        font-size: 18px;
+
+    }
+
+
+    footer p {
+
+        font-size: 11px;
+
+    }
+
+}
+
+
+/* =========================
+   CELULAR PEQUENO
+========================= */
+
+@media (max-width: 400px) {
+
+    header {
+
+        padding-left: 14px;
+
+        padding-right: 14px;
+
+    }
+
+
+    .logo {
+
+        font-size: 18px;
+
+    }
+
+
+    nav {
+
+        gap: 5px;
+
+    }
+
+
+    nav a {
+
+        padding: 9px 5px;
+
+        font-size: 10px;
+
+    }
+
+
+    .pagina {
+
+        width: calc(100% - 24px);
+
+        padding-top: 38px;
+
+    }
+
+
+    .titulo h1 {
+
+        font-size: 30px;
+
+    }
+
+
+    .titulo p {
+
+        font-size: 11px;
+
+    }
+
+
+    .section-titulo h2 {
+
+        font-size: 17px;
+
+    }
+
+
+    .section-titulo p {
+
+        font-size: 9px;
+
+    }
+
+
+    .icone {
+
+        width: 39px;
+
+        height: 39px;
+
+        font-size: 15px;
+
+    }
+
+
+    .agendamento-card {
+
+        padding: 18px;
+
+        border-radius: 18px;
+
+    }
+
+
+    .servico {
+
+        font-size: 16px;
+
+    }
+
+
+    .card-info {
+
+        grid-template-columns: 1fr;
+
+    }
+
+
+    .info-item {
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        gap: 10px;
+
+        padding: 11px 12px;
+
+    }
+
+
+    .info-label {
+
+        margin-bottom: 0;
+
+    }
+
+
+    .info-valor {
+
+        text-align: right;
+
+    }
+
+}
+
+
+/* =========================
+   CELULAR MUITO PEQUENO
+========================= */
+
+@media (max-width: 330px) {
+
+    nav {
+
+        grid-template-columns: 1fr;
+
+    }
+
+
+    nav a {
+
+        padding: 9px;
+
+    }
+
+
+    .titulo h1 {
+
+        font-size: 27px;
+
+    }
+
+
+    .pagina {
+
+        width: calc(100% - 20px);
+
+    }
+
+}

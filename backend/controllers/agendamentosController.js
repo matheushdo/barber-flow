@@ -477,3 +477,46 @@ exports.realizarAgendamento = (req, res) => {
     });
 
 };
+
+// Listar agendamentos de um usuário específico
+exports.listarAgendamentosPorUsuario = (req, res) => {
+
+    const { usuario_id } = req.params;
+
+    const sql = `
+        SELECT 
+            agendamentos.id,
+            servicos.nome AS servico,
+            servicos.preco,
+            DATE_FORMAT(agendamentos.data, '%Y-%m-%d') AS data,
+            TIME_FORMAT(agendamentos.horario, '%H:%i') AS horario,
+            agendamentos.status,
+            agendamentos.criado_em
+
+        FROM agendamentos
+
+        INNER JOIN servicos
+        ON agendamentos.servico_id = servicos.id
+
+        WHERE agendamentos.usuario_id = ?
+
+        ORDER BY agendamentos.data ASC, agendamentos.horario ASC
+    `;
+
+    conexao.query(sql, [usuario_id], (erro, resultado) => {
+
+        if (erro) {
+
+            console.log(erro);
+
+            return res.status(500).json({
+                erro: "Erro ao buscar agendamentos do usuário"
+            });
+
+        }
+
+        res.json(resultado);
+
+    });
+
+};
