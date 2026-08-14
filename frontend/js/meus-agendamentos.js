@@ -14,6 +14,8 @@ const historicoContainer =
 const logoutLink =
     document.getElementById("logoutLink");
 
+const token = localStorage.getItem("token");
+
 
 // ============================================================
 // VERIFICAR USUÁRIO LOGADO
@@ -24,7 +26,7 @@ function obterUsuarioLogado() {
     const usuario =
         localStorage.getItem("usuario");
 
-    if (!usuario) {
+    if (!usuario || !token) {
 
         window.location.href = "login.html";
 
@@ -416,7 +418,12 @@ async function carregarAgendamentos() {
 
         const resposta =
             await fetch(
-                `${API}/agendamentos/usuario/${usuario.id}`
+                `${API}/agendamentos/usuario/${usuario.id}`,
+                {
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                }
             );
 
 
@@ -695,7 +702,10 @@ async function cancelarAgendamento(
                     await fetch(
                         `${API}/agendamentos/${id}`,
                         {
-                            method: "DELETE"
+                            method: "DELETE",
+                            headers: {
+                                "Authorization": `Bearer ${token}`
+                            }
                         }
                     );
 
@@ -780,6 +790,10 @@ if (logoutLink) {
 
             localStorage.removeItem(
                 "usuario"
+            );
+
+            localStorage.removeItem(
+                "token"
             );
 
 

@@ -66,6 +66,21 @@ function mostrarFeedback(
 
         }, 1800);
 
+    } else {
+
+        // Remove o feedback automaticamente
+        setTimeout(() => {
+
+            overlay.classList.remove("ativo");
+
+            setTimeout(() => {
+
+                overlay.remove();
+
+            }, 400);
+
+        }, 3000);
+
     }
 
 }

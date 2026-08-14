@@ -6,7 +6,7 @@ require("./database/conexao");
 
 const app = express();
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 const cors = require("cors");
 
@@ -19,6 +19,7 @@ const servicosRoutes = require("./routes/servicos");
 const usuariosRoutes = require("./routes/usuarios");
 const dashboardRoutes = require("./routes/dashboards");
 const agendaRoutes = require("./routes/agenda");
+const usuariosController = require("./controllers/usuariosController");
 
 app.use("/agenda", agendaRoutes);
 
@@ -35,6 +36,13 @@ app.get("/", (req, res) => {
     res.send("API da Barber Flow funcionando!");
 });
 
-app.listen(PORT, () => {
-    console.log(`Servidor rodando na porta ${PORT}`);
-});
+usuariosController.migrarSenhasLegadas()
+    .then(() => {
+        app.listen(PORT, () => {
+            console.log(`Servidor rodando na porta ${PORT}`);
+        });
+    })
+    .catch((erro) => {
+        console.error("Não foi possível preparar as senhas com segurança:", erro);
+        process.exit(1);
+    });

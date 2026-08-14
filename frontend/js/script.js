@@ -499,14 +499,43 @@ function buscarHorarios(data) {
 
             resultado.horarios.forEach(horario => {
 
+                // Verifica se a data selecionada é hoje
+                const agora = new Date();
+
+                const hojeFormatado = formatarDataAPI(agora);
+
+                let horarioDisponivel = true;
+
+                if (data === hojeFormatado) {
+
+                    const [hora, minuto] =
+                        horario.split(":").map(Number);
+
+                    const minutosHorario =
+                        hora * 60 + minuto;
+
+                    const minutosAgora =
+                        agora.getHours() * 60 + agora.getMinutes();
+
+                    // Remove horários que já passaram
+                    if (minutosHorario <= minutosAgora) {
+                        horarioDisponivel = false;
+                    }
+                }
+
+
+                // Se o horário já passou, não cria o botão
+                if (!horarioDisponivel) {
+                    return;
+                }
+
+
                 const botao =
                     document.createElement("button");
-
 
                 botao.type = "button";
 
                 botao.classList.add("horario");
-
 
                 botao.textContent = horario;
 
@@ -783,10 +812,6 @@ if (formularioAgendamento) {
             // ==================================================
 
             const agendamento = {
-
-                usuario_id:
-                    usuario.id,
-
                 servico_id:
                     selectServico.value,
 
@@ -816,7 +841,10 @@ if (formularioAgendamento) {
                     headers: {
 
                         "Content-Type":
-                            "application/json"
+                            "application/json",
+
+                        "Authorization":
+                            `Bearer ${localStorage.getItem("token")}`
 
                     },
 
@@ -955,6 +983,10 @@ if (logoutLink) {
 
             localStorage.removeItem(
                 "usuario"
+            );
+
+            localStorage.removeItem(
+                "token"
             );
 
             window.location.href =

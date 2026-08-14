@@ -3,33 +3,35 @@ const express = require("express");
 const router = express.Router();
 
 const agendamentosController = require("../controllers/agendamentosController");
+const { autenticar, exigirAdmin } = require("../middleware/autenticacao");
 
 
 // listar
-router.get("/", agendamentosController.listarAgendamentos);
+router.get("/", autenticar, exigirAdmin, agendamentosController.listarAgendamentos);
 
 
 // listar agendamentos por usuário
 router.get(
     "/usuario/:usuario_id",
+    autenticar,
     agendamentosController.listarAgendamentosPorUsuario
 );
 
 
 // criar agendamento
-router.post("/", agendamentosController.criarAgendamento);
+router.post("/", autenticar, agendamentosController.criarAgendamento);
 
 
 // buscar por id
-router.get("/:id", agendamentosController.buscarAgendamentoPorId);
+router.get("/:id", autenticar, agendamentosController.buscarAgendamentoPorId);
 
 
 // editar
-router.put("/:id", agendamentosController.editarAgendamento);
+router.put("/:id", autenticar, exigirAdmin, agendamentosController.editarAgendamento);
 
 
 // excluir
-router.delete("/:id", agendamentosController.excluirAgendamento);
+router.delete("/:id", autenticar, agendamentosController.excluirAgendamento);
 
 
 // verificar horário
@@ -42,6 +44,8 @@ router.get(
 // agendamento realizado
 router.put(
     "/:id/realizado",
+    autenticar,
+    exigirAdmin,
     agendamentosController.realizarAgendamento
 );
 

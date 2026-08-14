@@ -1,5 +1,32 @@
 const conexao = require("../database/conexao");
 
+function horarioJaPassouHoje(data, horario) {
+
+    const agora = new Date();
+
+    const ano = agora.getFullYear();
+    const mes = String(agora.getMonth() + 1).padStart(2, "0");
+    const dia = String(agora.getDate()).padStart(2, "0");
+
+    const dataHoje = `${ano}-${mes}-${dia}`;
+
+    // Se for outro dia, não precisa filtrar pelo horário
+    if (data !== dataHoje) {
+        return false;
+    }
+
+    const [hora, minuto] =
+        horario.split(":").map(Number);
+
+    const minutosHorario =
+        hora * 60 + minuto;
+
+    const minutosAgora =
+        agora.getHours() * 60 + agora.getMinutes();
+
+    return minutosHorario <= minutosAgora;
+}
+
 function gerarHorarios(inicio, fim) {
 
     const horarios = [];
@@ -500,16 +527,24 @@ AND status != 'cancelado'
                             }
 
 
+
+
                             const disponiveis = listaHorarios.filter(item => {
 
+                                // Horário já passou hoje
+                                if (horarioJaPassouHoje(data, item.hora)) {
+                                    return false;
+                                }
 
+
+                                // Horário já está ocupado
                                 if (ocupados.includes(item.hora)) {
                                     return false;
                                 }
 
 
+                                // Verificar bloqueios
                                 for (let bloqueio of bloqueios) {
-
 
                                     if (bloqueio.dia_inteiro == 1) {
                                         return false;

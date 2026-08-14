@@ -7,6 +7,7 @@ exports.listarAgendamentos = (req, res) => {
     const sql = `
         SELECT 
             agendamentos.id,
+            agendamentos.usuario_id,
             usuarios.nome AS cliente,
             servicos.nome AS servico,
             DATE_FORMAT(agendamentos.data, '%Y-%m-%d') AS data,
@@ -84,6 +85,17 @@ exports.buscarAgendamentoPorId = (req, res) => {
         }
 
 
+        if (
+            req.usuario.tipo !== "admin" &&
+            resultado[0].usuario_id !== req.usuario.id
+        ) {
+            return res.status(403).json({
+                erro: "Você não tem permissão para acessar este agendamento"
+            });
+        }
+
+        delete resultado[0].usuario_id;
+
         res.json(resultado[0]);
 
     });
@@ -91,12 +103,46 @@ exports.buscarAgendamentoPorId = (req, res) => {
 };
 
 
+// Verifica se o horário do agendamento já passou
+function horarioJaPassou(data, horario) {
+
+    const agora = new Date();
+
+    // Data atual no formato YYYY-MM-DD
+    const ano = agora.getFullYear();
+    const mes = String(agora.getMonth() + 1).padStart(2, "0");
+    const dia = String(agora.getDate()).padStart(2, "0");
+
+    const dataHoje = `${ano}-${mes}-${dia}`;
+
+    // Se a data escolhida for anterior a hoje
+    if (data < dataHoje) {
+        return true;
+    }
+
+    // Se for outro dia futuro, está liberado
+    if (data > dataHoje) {
+        return false;
+    }
+
+    // Se for hoje, compara o horário
+    const [horaAgendamento, minutoAgendamento] =
+        horario.split(":").map(Number);
+
+    const minutosAgendamento =
+        horaAgendamento * 60 + minutoAgendamento;
+
+    const minutosAgora =
+        agora.getHours() * 60 + agora.getMinutes();
+
+    return minutosAgendamento <= minutosAgora;
+}
+
 
 // Criar agendamento
 exports.criarAgendamento = (req, res) => {
 
     const {
-        usuario_id,
         servico_id,
         data,
         horario
@@ -104,10 +150,20 @@ exports.criarAgendamento = (req, res) => {
 
 
 
-    if (!usuario_id || !servico_id || !data || !horario) {
+    if (!servico_id || !data || !horario) {
 
         return res.status(400).json({
             erro: "Usuário, serviço, data e horário são obrigatórios"
+        });
+
+    }
+
+
+    // Impede agendamento para horário que já passou
+    if (horarioJaPassou(data, horario)) {
+
+        return res.status(400).json({
+            erro: "Não é possível agendar para um horário que já passou"
         });
 
     }
@@ -161,7 +217,7 @@ exports.criarAgendamento = (req, res) => {
             conexao.query(
                 sql,
                 [
-                    usuario_id,
+                    req.usuario.id,
                     servico_id,
                     data,
                     horario
@@ -228,6 +284,13 @@ exports.editarAgendamento = (req, res) => {
             erro:
                 "Usuário, serviço, data e horário são obrigatórios"
 
+        });
+    }
+
+    if (horarioJaPassou(data, horario)) {
+
+        return res.status(400).json({
+            erro: "Não é possível agendar para um horário que já passou"
         });
 
     }
@@ -315,8 +378,13 @@ exports.excluirAgendamento = (req, res) => {
     const { id } = req.params;
 
 
-    const sql =
-        "DELETE FROM agendamentos WHERE id = ?";
+    const sql = req.usuario.tipo === "admin"
+        ? "DELETE FROM agendamentos WHERE id = ?"
+        : "DELETE FROM agendamentos WHERE id = ? AND usuario_id = ?";
+
+    const parametros = req.usuario.tipo === "admin"
+        ? [id]
+        : [id, req.usuario.id];
 
 
 
@@ -324,7 +392,7 @@ exports.excluirAgendamento = (req, res) => {
 
         sql,
 
-        [id],
+        parametros,
 
         (erro, resultado) => {
 
@@ -481,7 +549,9 @@ exports.realizarAgendamento = (req, res) => {
 // Listar agendamentos de um usuário específico
 exports.listarAgendamentosPorUsuario = (req, res) => {
 
-    const { usuario_id } = req.params;
+    const usuarioId = req.usuario.tipo === "admin"
+        ? req.params.usuario_id
+        : req.usuario.id;
 
     const sql = `
         SELECT 
@@ -503,7 +573,7 @@ exports.listarAgendamentosPorUsuario = (req, res) => {
         ORDER BY agendamentos.data ASC, agendamentos.horario ASC
     `;
 
-    conexao.query(sql, [usuario_id], (erro, resultado) => {
+    conexao.query(sql, [usuarioId], (erro, resultado) => {
 
         if (erro) {
 

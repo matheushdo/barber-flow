@@ -1,12 +1,16 @@
 const conexao = require("../database/conexao");
 const transporter = require("../config/email");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+
+const SALT_ROUNDS = 12;
 
 
 // ============================================================
 // CRIAR USUÁRIO
 // ============================================================
 
-exports.criarUsuario = (req, res) => {
+exports.criarUsuario = async (req, res) => {
 
     const {
         nome,
@@ -29,6 +33,16 @@ exports.criarUsuario = (req, res) => {
 
     // Inserir usuário
 
+    let senhaHash;
+
+    try {
+        senhaHash = await bcrypt.hash(senha, SALT_ROUNDS);
+    } catch {
+        return res.status(500).json({
+            erro: "Erro ao proteger a senha"
+        });
+    }
+
     const sql = `
 
         INSERT INTO usuarios
@@ -41,8 +55,8 @@ exports.criarUsuario = (req, res) => {
 
     conexao.query(
         sql,
-        [nome, email, senha, telefone],
-        (erro, resultado) => {
+        [nome, email, senhaHash, telefone],
+        async (erro, resultado) => {
 
 
             // Email já cadastrado
@@ -118,19 +132,18 @@ exports.login = (req, res) => {
 
     const sql = `
 
-        SELECT *
+        SELECT id, nome, tipo, senha
         FROM usuarios
 
         WHERE email = ?
-        AND senha = ?
 
     `;
 
 
     conexao.query(
         sql,
-        [email, senha],
-        (erro, resultado) => {
+        [email],
+        async (erro, resultado) => {
 
 
             if (erro) {
@@ -162,10 +175,40 @@ exports.login = (req, res) => {
 
             const usuario = resultado[0];
 
+            let senhaCorreta;
+
+            try {
+                senhaCorreta = await bcrypt.compare(senha, usuario.senha);
+            } catch {
+                return res.status(401).json({
+                    erro: "Email ou senha incorretos"
+                });
+            }
+
+            if (!senhaCorreta) {
+                return res.status(401).json({
+                    erro: "Email ou senha incorretos"
+                });
+            }
+
+            if (!process.env.JWT_SECRET) {
+                return res.status(500).json({
+                    erro: "Autenticação não configurada"
+                });
+            }
+
+            const token = jwt.sign(
+                { id: usuario.id, tipo: usuario.tipo },
+                process.env.JWT_SECRET,
+                { expiresIn: "8h" }
+            );
+
 
             return res.json({
 
                 mensagem: "Login realizado com sucesso!",
+
+                token,
 
                 usuario: {
 
@@ -517,7 +560,7 @@ exports.redefinirSenha = (req, res) => {
     conexao.query(
         sqlRecuperacao,
         [email],
-        (erro, resultado) => {
+        async (erro, resultado) => {
 
 
             if (erro) {
@@ -639,6 +682,16 @@ exports.redefinirSenha = (req, res) => {
             // CÓDIGO CORRETO
             // ==================================================
 
+            let senhaHash;
+
+            try {
+                senhaHash = await bcrypt.hash(novaSenha, SALT_ROUNDS);
+            } catch {
+                return res.status(500).json({
+                    erro: "Erro ao proteger a senha"
+                });
+            }
+
             const sqlSenha = `
 
                 UPDATE usuarios
@@ -653,7 +706,7 @@ exports.redefinirSenha = (req, res) => {
             conexao.query(
                 sqlSenha,
                 [
-                    novaSenha,
+                    senhaHash,
                     recuperacao.usuario_id
                 ],
                 (erro) => {
@@ -714,3 +767,40 @@ exports.redefinirSenha = (req, res) => {
     );
 
 };
+
+
+// Migra senhas existentes em texto puro sem registrar seus valores em logs.
+exports.migrarSenhasLegadas = () => new Promise((resolve, reject) => {
+    conexao.query("SELECT id, senha FROM usuarios", async (erro, usuarios) => {
+        if (erro) {
+            return reject(erro);
+        }
+
+        try {
+            for (const usuario of usuarios) {
+                if (typeof usuario.senha === "string" && !usuario.senha.startsWith("$2")) {
+                    const senhaHash = await bcrypt.hash(usuario.senha, SALT_ROUNDS);
+
+                    await new Promise((resolveAtualizacao, rejectAtualizacao) => {
+                        conexao.query(
+                            "UPDATE usuarios SET senha = ? WHERE id = ?",
+                            [senhaHash, usuario.id],
+                            (erroAtualizacao) => {
+                                if (erroAtualizacao) {
+                                    rejectAtualizacao(erroAtualizacao);
+                                    return;
+                                }
+
+                                resolveAtualizacao();
+                            }
+                        );
+                    });
+                }
+            }
+
+            resolve();
+        } catch (erroMigracao) {
+            reject(erroMigracao);
+        }
+    });
+});

@@ -476,6 +476,11 @@ if (login) {
                     )
                 );
 
+                localStorage.setItem(
+                    "token",
+                    resultado.token
+                );
+
 
                 // =================================================
                 // ADMIN

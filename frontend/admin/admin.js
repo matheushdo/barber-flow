@@ -1,6 +1,22 @@
 const API = "http://localhost:3000";
 let graficoServicos = null;
 
+const token = localStorage.getItem("token");
+
+if (!token) {
+    window.location.href = "../login.html";
+}
+
+const fetchOriginal = window.fetch.bind(window);
+
+window.fetch = (url, opcoes = {}) => fetchOriginal(url, {
+    ...opcoes,
+    headers: {
+        ...opcoes.headers,
+        Authorization: `Bearer ${token}`
+    }
+});
+
 
 // ===============================
 // RESUMO DASHBOARD
@@ -704,6 +720,10 @@ function marcarRealizado(id, card) {
         });
 
 
+}
+
+function irParaPainelCliente() {
+    window.location.href = "../index.html";
 }
 
 

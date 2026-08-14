@@ -2,6 +2,9 @@ const express = require("express");
 const router = express.Router();
 
 const conexao = require("../database/conexao");
+const { autenticar, exigirAdmin } = require("../middleware/autenticacao");
+
+router.use(autenticar, exigirAdmin);
 
 router.get("/resumo", (req, res) => {
 
