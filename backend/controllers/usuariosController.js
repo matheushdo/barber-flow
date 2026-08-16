@@ -2,6 +2,7 @@ const conexao = require("../database/conexao");
 const transporter = require("../config/email");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
 
 const SALT_ROUNDS = 12;
 
@@ -40,6 +41,13 @@ exports.criarUsuario = async (req, res) => {
     } catch {
         return res.status(500).json({
             erro: "Erro ao proteger a senha"
+        });
+    }
+
+    if (typeof nome !== "string" || typeof email !== "string" ||
+        !/^\S+@\S+\.\S+$/.test(email) || typeof senha !== "string" || senha.length < 6) {
+        return res.status(400).json({
+            erro: "Informe nome, email v\u00e1lido e senha de pelo menos 6 caracteres"
         });
     }
 
@@ -127,6 +135,12 @@ exports.login = (req, res) => {
 
         });
 
+    }
+
+    if (typeof email !== "string" || typeof senha !== "string") {
+        return res.status(400).json({
+            erro: "Email e senha s\u00e3o obrigat\u00f3rios"
+        });
     }
 
 
@@ -248,6 +262,12 @@ exports.esqueciSenha = (req, res) => {
 
     }
 
+    if (typeof email !== "string" || !/^\S+@\S+\.\S+$/.test(email)) {
+        return res.status(400).json({
+            erro: "Email inv\u00e1lido"
+        });
+    }
+
 
     const sqlUsuario = `
 
@@ -281,11 +301,7 @@ exports.esqueciSenha = (req, res) => {
 
             if (resultado.length === 0) {
 
-                return res.status(404).json({
-
-                    erro: "Email não encontrado"
-
-                });
+                return res.json({ mensagem: "Se o email estiver cadastrado, um código será enviado." });
 
             }
 
@@ -295,9 +311,7 @@ exports.esqueciSenha = (req, res) => {
 
             // Gerar código de 6 dígitos
 
-            const codigo = Math.floor(
-                100000 + Math.random() * 900000
-            ).toString();
+            const codigo = crypto.randomInt(100000, 1000000).toString();
 
 
             // Expiração: 15 minutos
@@ -339,6 +353,7 @@ exports.esqueciSenha = (req, res) => {
 
                     // Criar novo código
 
+                    bcrypt.hash(codigo, SALT_ROUNDS).then((codigoHash) => {
                     const sqlToken = `
 
                         INSERT INTO recuperacao_senha
@@ -353,7 +368,7 @@ exports.esqueciSenha = (req, res) => {
                         sqlToken,
                         [
                             usuario.id,
-                            codigo,
+                            codigoHash,
                             expiracao
                         ],
                         (erro) => {
@@ -488,6 +503,7 @@ exports.esqueciSenha = (req, res) => {
 
                         }
                     );
+                    }).catch(() => res.status(500).json({ erro: "Erro ao proteger código de recuperação" }));
 
                 }
             );
@@ -524,7 +540,7 @@ exports.redefinirSenha = (req, res) => {
     }
 
 
-    if (novaSenha.length < 6) {
+    if (typeof codigo !== "string" || typeof novaSenha !== "string" || novaSenha.length < 6) {
 
         return res.status(400).json({
 
@@ -608,7 +624,11 @@ exports.redefinirSenha = (req, res) => {
 
             // Código incorreto
 
-            if (recuperacao.token !== codigo) {
+            const codigoCorreto = recuperacao.token.startsWith("$2")
+                ? await bcrypt.compare(codigo, recuperacao.token)
+                : recuperacao.token === codigo;
+
+            if (!codigoCorreto) {
 
                 const novasTentativas =
                     recuperacao.tentativas + 1;

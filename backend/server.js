@@ -10,7 +10,19 @@ const PORT = process.env.PORT || 3000;
 
 const cors = require("cors");
 
-app.use(cors());
+const origensPermitidas = (process.env.CORS_ORIGIN || "")
+    .split(",")
+    .map((origem) => origem.trim())
+    .filter(Boolean);
+
+app.use(cors({
+    origin(origem, callback) {
+        const origemLocal = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origem || "");
+        const permitida = !origem || origensPermitidas.includes(origem) ||
+            (process.env.NODE_ENV !== "production" && origemLocal);
+        callback(null, permitida);
+    }
+}));
 app.use(express.json());
 
 const clientesRoutes = require("./routes/clientes");
@@ -36,13 +48,18 @@ app.get("/", (req, res) => {
     res.send("API da Barber Flow funcionando!");
 });
 
-usuariosController.migrarSenhasLegadas()
-    .then(() => {
-        app.listen(PORT, () => {
+function iniciarServidor() {
+    return usuariosController.migrarSenhasLegadas()
+        .then(() => app.listen(PORT, () => {
             console.log(`Servidor rodando na porta ${PORT}`);
-        });
-    })
-    .catch((erro) => {
+        }));
+}
+
+if (require.main === module) {
+    iniciarServidor().catch((erro) => {
         console.error("Não foi possível preparar as senhas com segurança:", erro);
         process.exit(1);
     });
+}
+
+module.exports = { app, iniciarServidor };

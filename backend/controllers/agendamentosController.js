@@ -50,6 +50,7 @@ exports.buscarAgendamentoPorId = (req, res) => {
     const sql = `
         SELECT 
             agendamentos.id,
+            agendamentos.usuario_id,
             usuarios.nome AS cliente,
             servicos.nome AS servico,
             DATE_FORMAT(agendamentos.data, '%Y-%m-%d') AS data,
