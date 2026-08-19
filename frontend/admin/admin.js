@@ -22,67 +22,77 @@ window.fetch = (url, opcoes = {}) => fetchOriginal(url, {
 // RESUMO DASHBOARD
 // ===============================
 
+function carregarResumoDashboard() {
 
-fetch(`${API}/dashboard/resumo`)
+    fetch(`${API}/dashboard/resumo`)
 
-    .then(res => res.json())
+        .then(res => res.json())
 
-    .then(dados => {
+        .then(dados => {
 
+            const clientes =
+                document.getElementById("totalClientes");
 
-        const clientes =
-            document.getElementById("totalClientes");
+            const agendamentos =
+                document.getElementById("totalAgendamentos");
 
+            const realizados =
+                document.getElementById("totalRealizados");
 
-        const agendamentos =
-            document.getElementById("totalAgendamentos");
-
-
-        const realizados =
-            document.getElementById("totalRealizados");
-
-
-        const faturamento =
-            document.getElementById("faturamento");
+            const faturamento =
+                document.getElementById("faturamento");
 
 
+            if (clientes) {
 
-        if (clientes) {
+                clientes.innerHTML =
+                    dados.clientes;
 
-            clientes.innerHTML = dados.clientes;
-
-        }
-
-
-        if (agendamentos) {
-
-            agendamentos.innerHTML = dados.agendamentos;
-
-        }
+            }
 
 
-        if (realizados) {
+            if (agendamentos) {
 
-            realizados.innerHTML = dados.realizados;
+                agendamentos.innerHTML =
+                    dados.agendamentos;
 
-        }
-
-
-        if (faturamento) {
-
-            faturamento.innerHTML =
-                Number(dados.faturamento)
-                    .toLocaleString("pt-BR", {
-                        style: "currency",
-                        currency: "BRL"
-                    });
-
-        }
+            }
 
 
-    })
+            if (realizados) {
 
-    .catch(err => console.log(err));
+                realizados.innerHTML =
+                    dados.realizados;
+
+            }
+
+
+            if (faturamento) {
+
+                faturamento.innerHTML =
+                    Number(dados.faturamento)
+                        .toLocaleString("pt-BR", {
+                            style: "currency",
+                            currency: "BRL"
+                        });
+
+            }
+
+        })
+
+        .catch(err => {
+
+            console.log(
+                "Erro ao carregar resumo:",
+                err
+            );
+
+        });
+
+}
+
+
+carregarResumoDashboard();
 
 
 // ===============================
@@ -683,42 +693,91 @@ data-id="${atendimento.id}">
 
 function marcarRealizado(id, card) {
 
-
     fetch(`${API}/agendamentos/${id}/realizado`, {
 
         method: "PUT"
 
     })
 
+        .then(resposta =>
+            resposta.json().then(resultado => ({
+                ok: resposta.ok,
+                dados: resultado
+            }))
+        )
 
-        .then(resposta => resposta.json())
+        .then(({ ok, dados }) => {
+
+            if (!ok) {
+
+                throw new Error(
+                    dados.erro ||
+                    "Erro ao marcar atendimento"
+                );
+
+            }
 
 
-        .then(resultado => {
+            console.log(
+                dados.mensagem
+            );
 
 
-            console.log(resultado.mensagem);
+            // Remove da lista de próximos atendimentos
+            if (card) {
+
+                card.remove();
+
+            }
 
 
-            card.remove();
+            // Atualiza os cards do dashboard
+            carregarResumoDashboard();
 
 
+            // Atualiza gráfico
             carregarGrafico();
 
+
+            // Atualiza agenda
+            if (
+                typeof agendaModo !== "undefined"
+            ) {
+
+                if (agendaModo === "dia") {
+
+                    carregarAgendaDia();
+
+                }
+
+                else if (
+                    agendaModo === "semana"
+                ) {
+
+                    carregarAgendaSemana();
+
+                }
+
+                else if (
+                    agendaModo === "mes"
+                ) {
+
+                    carregarAgendaMes();
+
+                }
+
+            }
 
         })
 
         .catch(erro => {
-
 
             console.log(
                 "Erro ao marcar realizado:",
                 erro
             );
 
-
         });
-
 
 }
 
@@ -758,3 +817,940 @@ document.addEventListener("mousemove", (e) => {
 
 
 });
+
+
+// ============================================================
+// AGENDA ADMINISTRATIVA
+// ============================================================
+
+let agendaModo = "dia";
+
+let agendaDataAtual = new Date();
+
+
+// ------------------------------------------------------------
+// ELEMENTOS
+// ------------------------------------------------------------
+
+const agendaDia = document.getElementById("agendaDia");
+const agendaSemana = document.getElementById("agendaSemana");
+const agendaMes = document.getElementById("agendaMes");
+
+const agendaTitulo = document.getElementById("agendaTitulo");
+const agendaPeriodo = document.getElementById("agendaPeriodo");
+
+const agendaAnterior = document.getElementById("agendaAnterior");
+const agendaHoje = document.getElementById("agendaHoje");
+const agendaProximo = document.getElementById("agendaProximo");
+
+const agendaSemanaGrid =
+    document.getElementById("agendaSemanaGrid");
+
+const calendarioMes =
+    document.getElementById("calendarioMes");
+
+const botoesAgendaModo =
+    document.querySelectorAll(".agenda-modo");
+
+
+// ------------------------------------------------------------
+// FORMATADORES
+// ------------------------------------------------------------
+
+function dataParaString(data) {
+
+    const ano = data.getFullYear();
+
+    const mes = String(data.getMonth() + 1)
+        .padStart(2, "0");
+
+    const dia = String(data.getDate())
+        .padStart(2, "0");
+
+    return `${ano}-${mes}-${dia}`;
+}
+
+
+function formatarDataCompleta(data) {
+
+    return data.toLocaleDateString("pt-BR", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+    });
+}
+
+
+function formatarDataCurta(data) {
+
+    return data.toLocaleDateString("pt-BR", {
+        day: "2-digit",
+        month: "2-digit"
+    });
+}
+
+
+function nomeDiaSemana(data) {
+
+    return data.toLocaleDateString("pt-BR", {
+        weekday: "short"
+    }).replace(".", "");
+}
+
+
+function nomeMes(data) {
+
+    return data.toLocaleDateString("pt-BR", {
+        month: "long",
+        year: "numeric"
+    });
+}
+
+
+function normalizarData(dataString) {
+
+    const partes = dataString.split("-");
+
+    return new Date(
+        Number(partes[0]),
+        Number(partes[1]) - 1,
+        Number(partes[2])
+    );
+}
+
+
+// ------------------------------------------------------------
+// CORES / STATUS
+// ------------------------------------------------------------
+
+function classeStatus(status) {
+
+    switch (status) {
+
+        case "confirmado":
+            return "status-confirmado";
+
+        case "realizado":
+            return "status-realizado";
+
+        case "cancelado":
+            return "status-cancelado";
+
+        default:
+            return "status-pendente";
+    }
+}
+
+
+function textoStatus(status) {
+
+    switch (status) {
+
+        case "confirmado":
+            return "Confirmado";
+
+        case "realizado":
+            return "Realizado";
+
+        case "cancelado":
+            return "Cancelado";
+
+        default:
+            return "Pendente";
+    }
+}
+
+
+// ------------------------------------------------------------
+// BUSCAR AGENDA DE UMA DATA
+// ------------------------------------------------------------
+
+async function buscarAgendaPorData(data) {
+
+    const dataString = dataParaString(data);
+
+    const resposta = await fetch(
+        `${API}/dashboard/agenda?data=${dataString}`
+    );
+
+    if (!resposta.ok) {
+
+        throw new Error(
+            "Erro ao buscar agenda"
+        );
+
+    }
+
+    return await resposta.json();
+}
+
+
+// ------------------------------------------------------------
+// RENDERIZAR AGENDAMENTO
+// ------------------------------------------------------------
+
+function criarAgendamentoHTML(atendimento) {
+
+    const statusClasse =
+        classeStatus(atendimento.status);
+
+    const statusTexto =
+        textoStatus(atendimento.status);
+
+    let botao = "";
+
+    if (
+        atendimento.status !== "realizado" &&
+        atendimento.status !== "cancelado"
+    ) {
+
+        botao = `
+            <button
+                class="agenda-realizado-btn"
+                onclick="marcarRealizadoAgenda(${atendimento.id})">
+                ✓ Marcar como realizado
+            </button>
+        `;
+
+    }
+
+
+    return `
+
+        <div class="agenda-atendimento">
+
+            <div class="agenda-horario">
+
+                ${atendimento.horario}
+
+            </div>
+
+
+            <div class="agenda-detalhes">
+
+                <h3>
+                    ${atendimento.cliente}
+                </h3>
+
+                <p class="agenda-servico">
+                    ✂ ${atendimento.servico}
+                </p>
+
+                <p class="agenda-preco">
+                    R$ ${Number(atendimento.preco)
+                        .toFixed(2)
+                        .replace(".", ",")}
+                </p>
+
+            </div>
+
+
+            <div class="agenda-acoes">
+
+                <span class="agenda-status ${statusClasse}">
+                    ${statusTexto}
+                </span>
+
+                ${botao}
+
+            </div>
+
+        </div>
+
+    `;
+
+}
+
+
+// ------------------------------------------------------------
+// VISUALIZAÇÃO DIÁRIA
+// ------------------------------------------------------------
+
+async function carregarAgendaDia() {
+
+    agendaDia.innerHTML = `
+        <div class="agenda-loading">
+            Carregando...
+        </div>
+    `;
+
+
+    try {
+
+        const atendimentos =
+            await buscarAgendaPorData(
+                agendaDataAtual
+            );
+
+
+        agendaTitulo.textContent =
+            formatarDataCompleta(
+                agendaDataAtual
+            );
+
+        agendaPeriodo.textContent =
+            "Visualização diária";
+
+
+        if (atendimentos.length === 0) {
+
+            agendaDia.innerHTML = `
+
+                <div class="agenda-vazia">
+
+                    <div class="agenda-vazia-icone">
+                        📅
+                    </div>
+
+                    <h3>
+                        Nenhum atendimento
+                    </h3>
+
+                    <p>
+                        Não existem agendamentos para este dia.
+                    </p>
+
+                </div>
+
+            `;
+
+            return;
+
+        }
+
+
+        agendaDia.innerHTML =
+            atendimentos
+                .map(criarAgendamentoHTML)
+                .join("");
+
+    }
+
+    catch (erro) {
+
+        console.error(
+            "Erro ao carregar agenda:",
+            erro
+        );
+
+        agendaDia.innerHTML = `
+
+            <div class="agenda-vazia">
+
+                <h3>
+                    Não foi possível carregar a agenda.
+                </h3>
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+// ------------------------------------------------------------
+// SEMANA
+// ------------------------------------------------------------
+
+function obterInicioSemana(data) {
+
+    const resultado =
+        new Date(data);
+
+    const dia =
+        resultado.getDay();
+
+    resultado.setDate(
+        resultado.getDate() - dia
+    );
+
+    return resultado;
+
+}
+
+
+async function carregarAgendaSemana() {
+
+    agendaSemanaGrid.innerHTML = `
+        <div class="agenda-loading">
+            Carregando semana...
+        </div>
+    `;
+
+
+    const inicio =
+        obterInicioSemana(
+            agendaDataAtual
+        );
+
+
+    const dias = [];
+
+
+    for (let i = 0; i < 7; i++) {
+
+        const data =
+            new Date(inicio);
+
+        data.setDate(
+            inicio.getDate() + i
+        );
+
+        dias.push(data);
+
+    }
+
+
+    agendaTitulo.textContent =
+        `${formatarDataCurta(dias[0])} - ${formatarDataCurta(dias[6])}`;
+
+    agendaPeriodo.textContent =
+        "Visualização semanal";
+
+
+    try {
+
+        const resultados =
+            await Promise.all(
+                dias.map(
+                    data => buscarAgendaPorData(data)
+                )
+            );
+
+
+        agendaSemanaGrid.innerHTML = dias
+            .map((data, indice) => {
+
+                const atendimentos =
+                    resultados[indice];
+
+                const hoje =
+                    dataParaString(data) ===
+                    dataParaString(new Date());
+
+
+                return `
+
+                    <div
+                        class="semana-dia
+                        ${hoje ? "semana-dia-hoje" : ""}">
+
+                        <div class="semana-dia-topo">
+
+                            <span class="semana-nome">
+                                ${nomeDiaSemana(data)}
+                            </span>
+
+                            <strong>
+                                ${data.getDate()}
+                            </strong>
+
+                        </div>
+
+
+                        <div class="semana-atendimentos">
+
+                            ${
+                                atendimentos.length === 0
+
+                                ?
+
+                                `
+                                    <div class="semana-vazio">
+                                        Livre
+                                    </div>
+                                `
+
+                                :
+
+                                atendimentos
+                                    .map(atendimento => `
+
+                                        <div
+                                            class="semana-evento
+                                            ${classeStatus(
+                                                atendimento.status
+                                            )}"
+
+                                            onclick="
+                                                irParaDiaAgenda(
+                                                    '${dataParaString(data)}'
+                                                )
+                                            ">
+
+                                            <strong>
+                                                ${atendimento.horario}
+                                            </strong>
+
+                                            <span>
+                                                ${atendimento.cliente}
+                                            </span>
+
+                                            <small>
+                                                ${atendimento.servico}
+                                            </small>
+
+                                        </div>
+
+                                    `)
+                                    .join("")
+
+                            }
+
+                        </div>
+
+                    </div>
+
+                `;
+
+            })
+            .join("");
+
+    }
+
+    catch (erro) {
+
+        console.error(
+            "Erro ao carregar semana:",
+            erro
+        );
+
+        agendaSemanaGrid.innerHTML = `
+            <div class="agenda-vazia">
+                Erro ao carregar a semana.
+            </div>
+        `;
+
+    }
+
+}
+
+
+// ------------------------------------------------------------
+// MÊS
+// ------------------------------------------------------------
+
+async function carregarAgendaMes() {
+
+    calendarioMes.innerHTML = `
+        <div class="agenda-loading">
+            Carregando calendário...
+        </div>
+    `;
+
+
+    const ano =
+        agendaDataAtual.getFullYear();
+
+    const mes =
+        agendaDataAtual.getMonth();
+
+
+    agendaTitulo.textContent =
+        nomeMes(agendaDataAtual);
+
+    agendaPeriodo.textContent =
+        "Visualização mensal";
+
+
+    const primeiroDia =
+        new Date(
+            ano,
+            mes,
+            1
+        );
+
+
+    const ultimoDia =
+        new Date(
+            ano,
+            mes + 1,
+            0
+        );
+
+
+    const quantidadeDias =
+        ultimoDia.getDate();
+
+
+    const diasAntes =
+        primeiroDia.getDay();
+
+
+    const datas = [];
+
+
+    for (let i = 0; i < quantidadeDias; i++) {
+
+        datas.push(
+            new Date(
+                ano,
+                mes,
+                i + 1
+            )
+        );
+
+    }
+
+
+    try {
+
+        const resultados =
+            await Promise.all(
+                datas.map(
+                    data => buscarAgendaPorData(data)
+                )
+            );
+
+
+        let html = "";
+
+
+        for (
+            let i = 0;
+            i < diasAntes;
+            i++
+        ) {
+
+            html += `
+                <div class="calendario-dia calendario-vazio">
+                </div>
+            `;
+
+        }
+
+
+        datas.forEach((data, indice) => {
+
+            const atendimentos =
+                resultados[indice];
+
+
+            const hoje =
+                dataParaString(data) ===
+                dataParaString(new Date());
+
+
+            html += `
+
+                <button
+                    class="
+                        calendario-dia
+                        ${hoje ? "calendario-hoje" : ""}
+                        ${atendimentos.length > 0
+                            ? "calendario-com-evento"
+                            : ""}
+                    "
+                    onclick="
+                        irParaDiaAgenda(
+                            '${dataParaString(data)}'
+                        )
+                    ">
+
+                    <span class="calendario-numero">
+                        ${data.getDate()}
+                    </span>
+
+                    ${
+                        atendimentos.length > 0
+
+                        ?
+
+                        `
+                            <span class="calendario-eventos">
+                                ${atendimentos.length}
+                                atendimento${atendimentos.length > 1 ? "s" : ""}
+                            </span>
+                        `
+
+                        :
+
+                        `
+                            <span class="calendario-sem-evento">
+                                —
+                            </span>
+                        `
+                    }
+
+                </button>
+
+            `;
+
+        });
+
+
+        calendarioMes.innerHTML = html;
+
+    }
+
+    catch (erro) {
+
+        console.error(
+            "Erro ao carregar mês:",
+            erro
+        );
+
+        calendarioMes.innerHTML = `
+            <div class="agenda-vazia">
+                Erro ao carregar calendário.
+            </div>
+        `;
+
+    }
+
+}
+
+
+// ------------------------------------------------------------
+// IR PARA UM DIA ESPECÍFICO
+// ------------------------------------------------------------
+
+function irParaDiaAgenda(dataString) {
+
+    agendaDataAtual =
+        normalizarData(dataString);
+
+    alterarModoAgenda("dia");
+
+}
+
+
+// ------------------------------------------------------------
+// ALTERAR MODO
+// ------------------------------------------------------------
+
+function alterarModoAgenda(modo) {
+
+    agendaModo = modo;
+
+
+    botoesAgendaModo.forEach(botao => {
+
+        botao.classList.toggle(
+            "ativo",
+            botao.dataset.modo === modo
+        );
+
+    });
+
+
+    agendaDia.classList.toggle(
+        "agenda-oculto",
+        modo !== "dia"
+    );
+
+    agendaSemana.classList.toggle(
+        "agenda-oculto",
+        modo !== "semana"
+    );
+
+    agendaMes.classList.toggle(
+        "agenda-oculto",
+        modo !== "mes"
+    );
+
+
+    if (modo === "dia") {
+
+        carregarAgendaDia();
+
+    }
+
+
+    if (modo === "semana") {
+
+        carregarAgendaSemana();
+
+    }
+
+
+    if (modo === "mes") {
+
+        carregarAgendaMes();
+
+    }
+
+}
+
+
+// ------------------------------------------------------------
+// NAVEGAÇÃO
+// ------------------------------------------------------------
+
+function navegarAgenda(direcao) {
+
+    if (agendaModo === "dia") {
+
+        agendaDataAtual.setDate(
+            agendaDataAtual.getDate() + direcao
+        );
+
+        carregarAgendaDia();
+
+        return;
+    }
+
+
+    if (agendaModo === "semana") {
+
+        agendaDataAtual.setDate(
+            agendaDataAtual.getDate() + (7 * direcao)
+        );
+
+        carregarAgendaSemana();
+
+        return;
+    }
+
+
+    if (agendaModo === "mes") {
+
+        agendaDataAtual.setMonth(
+            agendaDataAtual.getMonth() + direcao
+        );
+
+        carregarAgendaMes();
+
+    }
+
+}
+
+
+// ------------------------------------------------------------
+// EVENTOS DOS BOTÕES
+// ------------------------------------------------------------
+
+botoesAgendaModo.forEach(botao => {
+
+    botao.addEventListener(
+        "click",
+        () => {
+
+            alterarModoAgenda(
+                botao.dataset.modo
+            );
+
+        }
+    );
+
+});
+
+
+if (agendaAnterior) {
+
+    agendaAnterior.addEventListener(
+        "click",
+        () => navegarAgenda(-1)
+    );
+
+}
+
+
+if (agendaProximo) {
+
+    agendaProximo.addEventListener(
+        "click",
+        () => navegarAgenda(1)
+    );
+
+}
+
+
+if (agendaHoje) {
+
+    agendaHoje.addEventListener(
+        "click",
+        () => {
+
+            agendaDataAtual =
+                new Date();
+
+            alterarModoAgenda(
+                agendaModo
+            );
+
+        }
+    );
+
+}
+
+
+// ------------------------------------------------------------
+// MARCAR COMO REALIZADO NA AGENDA
+// ------------------------------------------------------------
+
+async function marcarRealizadoAgenda(id) {
+
+    try {
+
+        const resposta =
+            await fetch(
+                `${API}/agendamentos/${id}/realizado`,
+                {
+                    method: "PUT"
+                }
+            );
+
+
+        const resultado =
+            await resposta.json();
+
+
+        if (!resposta.ok) {
+
+            throw new Error(
+                resultado.erro ||
+                "Erro ao marcar atendimento"
+            );
+
+        }
+
+
+        if (agendaModo === "dia") {
+
+            carregarAgendaDia();
+
+        }
+
+        else if (agendaModo === "semana") {
+
+            carregarAgendaSemana();
+
+        }
+
+        else {
+
+            carregarAgendaMes();
+
+        }
+
+
+        carregarResumoDashboard();
+
+        carregarGrafico();
+
+    }
+
+    catch (erro) {
+
+        console.error(
+            "Erro ao marcar realizado:",
+            erro
+        );
+
+        alert(
+            "Não foi possível marcar o atendimento como realizado."
+        );
+
+    }
+
+}
+
+
+// ------------------------------------------------------------
+// INICIALIZAÇÃO
+// ------------------------------------------------------------
+
+alterarModoAgenda("dia");

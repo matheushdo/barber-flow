@@ -164,6 +164,128 @@
 
         <!-- CLIENTES -->
 
+                <!-- AGENDA ADMINISTRATIVA -->
+
+        <section class="card agenda-admin-card">
+
+            <div class="agenda-topo">
+
+                <div>
+                    <h2>Agendamentos</h2>
+
+                    <p id="agendaPeriodo">
+                        Visualização diária
+                    </p>
+                </div>
+
+                <div class="agenda-modos">
+
+                    <button
+                        class="agenda-modo ativo"
+                        data-modo="dia">
+                        Diário
+                    </button>
+
+                    <button
+                        class="agenda-modo"
+                        data-modo="semana">
+                        Semanal
+                    </button>
+
+                    <button
+                        class="agenda-modo"
+                        data-modo="mes">
+                        Mensal
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="agenda-navegacao">
+
+                <button
+                    id="agendaAnterior"
+                    class="agenda-nav-btn">
+                    ←
+                </button>
+
+                <button
+                    id="agendaHoje"
+                    class="agenda-hoje-btn">
+                    Hoje
+                </button>
+
+                <div
+                    id="agendaTitulo"
+                    class="agenda-titulo">
+                    Carregando...
+                </div>
+
+                <button
+                    id="agendaProximo"
+                    class="agenda-nav-btn">
+                    →
+                </button>
+
+            </div>
+
+
+            <!-- VISUALIZAÇÃO DIÁRIA -->
+
+            <div
+                id="agendaDia"
+                class="agenda-conteudo">
+
+                <div class="agenda-loading">
+                    Carregando agenda...
+                </div>
+
+            </div>
+
+
+            <!-- VISUALIZAÇÃO SEMANAL -->
+
+            <div
+                id="agendaSemana"
+                class="agenda-conteudo agenda-oculto">
+
+                <div
+                    id="agendaSemanaGrid"
+                    class="agenda-semana-grid">
+                </div>
+
+            </div>
+
+
+            <!-- VISUALIZAÇÃO MENSAL -->
+
+            <div
+                id="agendaMes"
+                class="agenda-conteudo agenda-oculto">
+
+                <div class="calendario-cabecalho">
+
+                    <span>Dom</span>
+                    <span>Seg</span>
+                    <span>Ter</span>
+                    <span>Qua</span>
+                    <span>Qui</span>
+                    <span>Sex</span>
+                    <span>Sáb</span>
+
+                </div>
+
+                <div
+                    id="calendarioMes"
+                    class="calendario-grid">
+                </div>
+
+            </div>
+
+        </section>
+
 
         <section class="card">
 

@@ -1158,3 +1158,1029 @@ form button:hover {
         margin-bottom: 22px;
     }
 }
+
+/* ============================================================
+   AGENDA ADMINISTRATIVA
+   ============================================================ */
+
+.agenda-admin-card {
+    margin-top: 32px;
+    padding: 30px;
+    overflow: visible;
+}
+
+
+/* TOPO */
+
+.agenda-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+
+.agenda-topo h2 {
+    margin-bottom: 8px !important;
+}
+
+
+#agendaPeriodo {
+    color: #8fa8bc;
+    font-size: 14px;
+}
+
+
+/* MODOS */
+
+.agenda-modos {
+    display: flex;
+    gap: 8px;
+    padding: 5px;
+
+    background: rgba(0, 0, 0, .25);
+
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 14px;
+}
+
+
+.agenda-modo {
+    border: none;
+    background: transparent;
+
+    color: #a9bdcd;
+
+    padding: 10px 16px;
+
+    border-radius: 10px;
+
+    font-size: 14px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition:
+        .25s ease;
+}
+
+
+.agenda-modo:hover {
+    color: white;
+    background: rgba(255, 255, 255, .07);
+}
+
+
+.agenda-modo.ativo {
+    color: white;
+
+    background:
+        linear-gradient(
+            135deg,
+            #006eff,
+            #00bfff
+        );
+
+    box-shadow:
+        0 0 18px rgba(0, 170, 255, .3);
+}
+
+
+/* NAVEGAÇÃO */
+
+.agenda-navegacao {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+
+    margin: 30px 0;
+}
+
+
+.agenda-nav-btn,
+.agenda-hoje-btn {
+    border: 1px solid rgba(255, 255, 255, .12);
+
+    background: rgba(255, 255, 255, .06);
+
+    color: white;
+
+    border-radius: 10px;
+
+    cursor: pointer;
+
+    transition: .25s;
+}
+
+
+.agenda-nav-btn {
+    width: 44px;
+    height: 44px;
+
+    font-size: 20px;
+}
+
+
+.agenda-hoje-btn {
+    padding: 12px 18px;
+
+    font-weight: bold;
+}
+
+
+.agenda-nav-btn:hover,
+.agenda-hoje-btn:hover {
+    border-color: var(--cyan);
+
+    background:
+        rgba(34, 211, 238, .1);
+
+    transform: translateY(-2px);
+}
+
+
+.agenda-titulo {
+    min-width: 220px;
+
+    text-align: center;
+
+    font-size: 18px;
+    font-weight: bold;
+
+    color: white;
+}
+
+
+/* CONTEÚDO */
+
+.agenda-conteudo {
+    min-height: 220px;
+}
+
+
+.agenda-oculto {
+    display: none !important;
+}
+
+
+.agenda-loading {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    min-height: 180px;
+
+    color: #8fa8bc;
+}
+
+
+/* ============================================================
+   AGENDA DIÁRIA
+   ============================================================ */
+
+.agenda-atendimento {
+    display: grid;
+
+    grid-template-columns:
+        90px
+        minmax(0, 1fr)
+        auto;
+
+    align-items: center;
+
+    gap: 24px;
+
+    padding: 20px;
+
+    margin-bottom: 12px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(0, 170, 255, .08),
+            rgba(255, 255, 255, .035)
+        );
+
+    border: 1px solid rgba(255, 255, 255, .1);
+
+    border-radius: 16px;
+
+    transition:
+        transform .25s ease,
+        border-color .25s ease,
+        box-shadow .25s ease;
+}
+
+
+.agenda-atendimento:hover {
+    transform: translateY(-3px);
+
+    border-color:
+        rgba(34, 211, 238, .55);
+
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, .25);
+}
+
+
+.agenda-horario {
+    font-size: 24px;
+
+    font-weight: bold;
+
+    color: var(--cyan);
+
+    text-align: center;
+}
+
+
+.agenda-detalhes h3 {
+    margin-bottom: 8px;
+
+    color: white;
+
+    font-size: 18px;
+}
+
+
+.agenda-detalhes p {
+    margin-top: 5px;
+
+    color: #aebfce;
+
+    font-size: 14px;
+}
+
+
+.agenda-servico {
+    color: #d6e6f0 !important;
+}
+
+
+.agenda-preco {
+    color: #7dd3fc !important;
+
+    font-weight: bold;
+}
+
+
+.agenda-acoes {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: flex-end;
+
+    gap: 9px;
+}
+
+
+.agenda-status {
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-width: 95px;
+
+    padding: 7px 12px;
+
+    border-radius: 999px;
+
+    font-size: 12px;
+
+    font-weight: bold;
+}
+
+
+.status-pendente {
+    background: rgba(245, 158, 11, .15);
+    border: 1px solid rgba(245, 158, 11, .35);
+    color: #fbbf24;
+}
+
+
+.status-confirmado {
+    background: rgba(0, 170, 255, .15);
+    border: 1px solid rgba(0, 170, 255, .35);
+    color: #5ecbff;
+}
+
+
+.status-realizado {
+    background: rgba(0, 200, 83, .15);
+    border: 1px solid rgba(0, 200, 83, .35);
+    color: #4ade80;
+}
+
+
+.status-cancelado {
+    background: rgba(220, 38, 38, .15);
+    border: 1px solid rgba(220, 38, 38, .35);
+    color: #f87171;
+}
+
+
+.agenda-realizado-btn {
+    border: none;
+
+    padding: 9px 13px;
+
+    border-radius: 10px;
+
+    background: #00a86b;
+
+    color: white;
+
+    font-size: 12px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition: .25s;
+}
+
+
+.agenda-realizado-btn:hover {
+    background: #00c982;
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 8px 20px rgba(0, 200, 130, .2);
+}
+
+
+/* AGENDA VAZIA */
+
+.agenda-vazia {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-height: 200px;
+
+    text-align: center;
+
+    color: #8fa8bc;
+
+    border: 1px dashed rgba(255, 255, 255, .12);
+
+    border-radius: 18px;
+}
+
+
+.agenda-vazia-icone {
+    font-size: 42px;
+
+    margin-bottom: 12px;
+}
+
+
+.agenda-vazia h3 {
+    margin-bottom: 8px;
+
+    color: white;
+}
+
+
+/* ============================================================
+   SEMANA
+   ============================================================ */
+
+.agenda-semana-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(7, minmax(0, 1fr));
+
+    gap: 10px;
+}
+
+
+.semana-dia {
+    min-height: 300px;
+
+    padding: 12px;
+
+    background:
+        rgba(255, 255, 255, .035);
+
+    border:
+        1px solid rgba(255, 255, 255, .08);
+
+    border-radius: 16px;
+
+    transition: .25s;
+}
+
+
+.semana-dia:hover {
+    border-color:
+        rgba(34, 211, 238, .35);
+
+    transform: translateY(-2px);
+}
+
+
+.semana-dia-hoje {
+    border-color:
+        rgba(34, 211, 238, .65);
+
+    box-shadow:
+        inset 0 0 25px rgba(0, 170, 255, .05);
+}
+
+
+.semana-dia-topo {
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-bottom: 14px;
+
+    padding-bottom: 10px;
+
+    border-bottom:
+        1px solid rgba(255, 255, 255, .08);
+}
+
+
+.semana-nome {
+    color: #8fa8bc;
+
+    font-size: 12px;
+
+    text-transform: uppercase;
+}
+
+
+.semana-dia-topo strong {
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background:
+        rgba(255, 255, 255, .07);
+
+    color: white;
+}
+
+
+.semana-dia-hoje
+.semana-dia-topo strong {
+    background: var(--blue);
+
+    box-shadow:
+        0 0 15px rgba(0, 170, 255, .35);
+}
+
+
+.semana-atendimentos {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 8px;
+}
+
+
+.semana-evento {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 4px;
+
+    padding: 10px;
+
+    border-radius: 11px;
+
+    border-left:
+        3px solid currentColor;
+
+    background:
+        rgba(0, 0, 0, .22);
+
+    cursor: pointer;
+
+    transition: .2s;
+}
+
+
+.semana-evento:hover {
+    transform: translateX(2px);
+
+    background:
+        rgba(255, 255, 255, .07);
+}
+
+
+.semana-evento strong {
+    font-size: 12px;
+}
+
+
+.semana-evento span {
+    color: white;
+
+    font-size: 12px;
+
+    font-weight: bold;
+
+    overflow-wrap: anywhere;
+}
+
+
+.semana-evento small {
+    color: #8fa8bc;
+
+    font-size: 11px;
+
+    overflow-wrap: anywhere;
+}
+
+
+.semana-vazio {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-height: 100px;
+
+    color: #62788b;
+
+    font-size: 12px;
+}
+
+
+/* ============================================================
+   CALENDÁRIO MENSAL
+   ============================================================ */
+
+.calendario-cabecalho {
+    display: grid;
+
+    grid-template-columns:
+        repeat(7, 1fr);
+
+    gap: 8px;
+
+    margin-bottom: 8px;
+}
+
+
+.calendario-cabecalho span {
+    padding: 10px;
+
+    text-align: center;
+
+    color: #7f96a9;
+
+    font-size: 12px;
+
+    font-weight: bold;
+
+    text-transform: uppercase;
+}
+
+
+.calendario-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(7, minmax(0, 1fr));
+
+    gap: 8px;
+}
+
+
+.calendario-dia {
+    min-height: 90px;
+
+    padding: 12px;
+
+    border-radius: 14px;
+
+    border:
+        1px solid rgba(255, 255, 255, .08);
+
+    background:
+        rgba(255, 255, 255, .035);
+
+    color: white;
+
+    cursor: pointer;
+
+    text-align: left;
+
+    transition:
+        transform .2s ease,
+        border-color .2s ease,
+        background .2s ease;
+}
+
+
+button.calendario-dia:hover {
+    transform: translateY(-3px);
+
+    border-color:
+        rgba(34, 211, 238, .55);
+
+    background:
+        rgba(0, 170, 255, .08);
+}
+
+
+.calendario-vazio {
+    visibility: hidden;
+
+    pointer-events: none;
+}
+
+
+.calendario-numero {
+    display: block;
+
+    margin-bottom: 15px;
+
+    font-size: 16px;
+
+    font-weight: bold;
+}
+
+
+.calendario-eventos {
+    display: inline-block;
+
+    padding: 5px 7px;
+
+    border-radius: 8px;
+
+    background:
+        rgba(0, 170, 255, .13);
+
+    color: #65d5ff;
+
+    font-size: 11px;
+
+    font-weight: bold;
+}
+
+
+.calendario-sem-evento {
+    color: #4f6475;
+
+    font-size: 13px;
+}
+
+
+.calendario-hoje {
+    border-color:
+        var(--cyan);
+
+    box-shadow:
+        inset 0 0 25px rgba(0, 170, 255, .08);
+}
+
+
+.calendario-hoje
+.calendario-numero {
+    color: var(--cyan);
+}
+
+
+.calendario-com-evento {
+    background:
+        linear-gradient(
+            135deg,
+            rgba(0, 170, 255, .07),
+            rgba(255, 255, 255, .035)
+        );
+}
+
+
+/* ============================================================
+   MELHORIA DOS PRÓXIMOS ATENDIMENTOS
+   ============================================================ */
+
+.atendimento-card {
+    transition:
+        transform .25s ease,
+        border-color .25s ease,
+        box-shadow .25s ease;
+}
+
+
+.atendimento-card:hover {
+    transform: translateY(-3px);
+
+    border-color:
+        rgba(34, 211, 238, .45);
+
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, .25);
+}
+
+
+.atendimento-card h3 {
+    margin-bottom: 10px;
+}
+
+
+.atendimento-card p {
+    line-height: 1.5;
+}
+
+
+/* ============================================================
+   MELHORIA DOS SERVIÇOS
+   ============================================================ */
+
+.servico-card {
+    position: relative;
+
+    transition:
+        transform .28s ease,
+        border-color .28s ease,
+        box-shadow .28s ease,
+        background .28s ease;
+}
+
+
+.servico-card::before {
+    content: "✂";
+
+    position: absolute;
+
+    top: 18px;
+    right: 20px;
+
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 12px;
+
+    background:
+        rgba(0, 170, 255, .1);
+
+    color: var(--cyan);
+
+    font-size: 20px;
+
+    opacity: .7;
+
+    transition: .28s;
+}
+
+
+.servico-card:hover {
+    transform: translateY(-8px);
+
+    border-color:
+        rgba(34, 211, 238, .65);
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(0, 170, 255, .12),
+            rgba(255, 255, 255, .04)
+        );
+
+    box-shadow:
+        0 18px 40px rgba(0, 170, 255, .12),
+        0 0 0 1px rgba(34, 211, 238, .08);
+}
+
+
+.servico-card:hover::before {
+    opacity: 1;
+
+    transform:
+        rotate(-8deg)
+        scale(1.08);
+
+    box-shadow:
+        0 0 25px rgba(0, 170, 255, .2);
+}
+
+
+.servico-card h3 {
+    padding-right: 55px;
+
+    transition: .25s;
+}
+
+
+.servico-card:hover h3 {
+    color: #75d9ff;
+}
+
+
+.servico-card p {
+    transition: .25s;
+}
+
+
+.servico-card:hover p {
+    transform: translateX(3px);
+}
+
+
+.servico-card p:first-of-type {
+    color: #62d7ff;
+
+    font-size: 18px;
+
+    font-weight: bold;
+}
+
+
+.servico-card p:last-of-type {
+    color: #8fa8bc;
+}
+
+
+/* ============================================================
+   RESPONSIVO
+   ============================================================ */
+
+@media (max-width: 1000px) {
+
+    .agenda-semana-grid {
+        grid-template-columns:
+            repeat(4, minmax(0, 1fr));
+    }
+
+}
+
+
+@media (max-width: 760px) {
+
+    .agenda-atendimento {
+        grid-template-columns: 70px minmax(0, 1fr);
+
+        gap: 16px;
+    }
+
+
+    .agenda-acoes {
+        grid-column: 1 / -1;
+
+        align-items: stretch;
+
+        flex-direction: row;
+
+        justify-content: space-between;
+    }
+
+
+    .agenda-realizado-btn {
+        flex: 1;
+    }
+
+
+    .agenda-semana-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+
+    .calendario-cabecalho {
+        gap: 4px;
+    }
+
+
+    .calendario-grid {
+        gap: 4px;
+    }
+
+
+    .calendario-dia {
+        min-height: 70px;
+
+        padding: 8px;
+    }
+
+
+    .calendario-eventos {
+        font-size: 9px;
+    }
+
+}
+
+
+@media (max-width: 600px) {
+
+    .agenda-admin-card {
+        padding: 22px 18px;
+    }
+
+
+    .agenda-topo {
+        align-items: stretch;
+
+        flex-direction: column;
+    }
+
+
+    .agenda-modos {
+        width: 100%;
+    }
+
+
+    .agenda-modo {
+        flex: 1;
+
+        padding:
+            10px 8px;
+    }
+
+
+    .agenda-navegacao {
+        gap: 8px;
+    }
+
+
+    .agenda-titulo {
+        min-width: 0;
+
+        flex: 1;
+
+        font-size: 15px;
+    }
+
+
+    .agenda-nav-btn {
+        width: 38px;
+        height: 38px;
+    }
+
+
+    .agenda-hoje-btn {
+        padding: 10px 12px;
+    }
+
+
+    .agenda-semana-grid {
+        grid-template-columns: 1fr;
+    }
+
+
+    .semana-dia {
+        min-height: 0;
+    }
+
+
+    .calendario-cabecalho span {
+        padding: 6px 2px;
+
+        font-size: 9px;
+    }
+
+
+    .calendario-dia {
+        min-height: 60px;
+
+        padding: 7px;
+    }
+
+
+    .calendario-numero {
+        margin-bottom: 8px;
+
+        font-size: 13px;
+    }
+
+
+    .calendario-eventos {
+        padding: 3px 5px;
+
+        font-size: 8px;
+    }
+
+}
