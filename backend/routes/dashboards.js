@@ -24,8 +24,8 @@ router.get("/resumo", (req, res) => {
 
 
         (SELECT COUNT(*)
-        FROM agendamentos
-        WHERE status NOT IN ('cancelado')) AS agendamentos,
+FROM agendamentos
+WHERE status IN ('pendente', 'confirmado')) AS agendamentos,
 
 
         (SELECT COUNT(*)
@@ -92,9 +92,13 @@ router.get("/servicos-populares", (req, res) => {
 
     INNER JOIN servicos
 
-    ON agendamentos.servico_id = servicos.id
+        ON agendamentos.servico_id = servicos.id
 
     WHERE agendamentos.status = 'realizado'
+
+    AND MONTH(agendamentos.data) = MONTH(CURDATE())
+
+    AND YEAR(agendamentos.data) = YEAR(CURDATE())
 
     GROUP BY servicos.nome
 
@@ -123,7 +127,6 @@ router.get("/servicos-populares", (req, res) => {
     });
 
 });
-
 
 // ===============================
 // PRÓXIMOS ATENDIMENTOS
