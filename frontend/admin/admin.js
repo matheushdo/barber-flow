@@ -19,12 +19,61 @@ window.fetch = (url, opcoes = {}) => fetchOriginal(url, {
 
 
 // ===============================
+// PERÍODO DO DASHBOARD
+// ===============================
+
+let dashboardMes = new Date().getMonth() + 1; // 1-12
+let dashboardAno = new Date().getFullYear();
+
+const MESES_PT = [
+    "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+    "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+];
+
+function atualizarTextoPeriodo() {
+    const el = document.getElementById("dashPeriodoTexto");
+    if (el) {
+        el.textContent = `${MESES_PT[dashboardMes - 1]} ${dashboardAno}`;
+    }
+}
+
+function navegarPeriodo(delta) {
+    dashboardMes += delta;
+    if (dashboardMes > 12) {
+        dashboardMes = 1;
+        dashboardAno++;
+    } else if (dashboardMes < 1) {
+        dashboardMes = 12;
+        dashboardAno--;
+    }
+    atualizarTextoPeriodo();
+    carregarResumoDashboard();
+    carregarGrafico();
+}
+
+const btnDashMesAnterior = document.getElementById("dashMesAnterior");
+const btnDashMesProximo = document.getElementById("dashMesProximo");
+
+if (btnDashMesAnterior) {
+    btnDashMesAnterior.addEventListener("click", () => {
+        navegarPeriodo(-1);
+    });
+}
+
+if (btnDashMesProximo) {
+    btnDashMesProximo.addEventListener("click", () => {
+        navegarPeriodo(1);
+    });
+}
+
+
+// ===============================
 // RESUMO DASHBOARD
 // ===============================
 
 function carregarResumoDashboard() {
 
-    fetch(`${API}/dashboard/resumo`)
+    fetch(`${API}/dashboard/resumo?mes=${dashboardMes}&ano=${dashboardAno}`)
 
         .then(res => res.json())
 
@@ -92,6 +141,7 @@ function carregarResumoDashboard() {
 }
 
 
+atualizarTextoPeriodo();
 carregarResumoDashboard();
 
 
@@ -445,7 +495,7 @@ fetch(`${API}/servicos`)
 function carregarGrafico() {
 
 
-    fetch(`${API}/dashboard/servicos-populares`)
+    fetch(`${API}/dashboard/servicos-populares?mes=${dashboardMes}&ano=${dashboardAno}`)
 
 
         .then(res => res.json())

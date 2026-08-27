@@ -14,6 +14,18 @@ router.use(autenticar, exigirAdmin);
 
 router.get("/resumo", (req, res) => {
 
+    const agora = new Date();
+    const mesParsed = parseInt(req.query.mes, 10);
+    const anoParsed = parseInt(req.query.ano, 10);
+
+    const mes = (!isNaN(mesParsed) && mesParsed >= 1 && mesParsed <= 12)
+        ? mesParsed
+        : agora.getMonth() + 1;
+
+    const ano = (!isNaN(anoParsed) && anoParsed >= 1900 && anoParsed <= 2100)
+        ? anoParsed
+        : agora.getFullYear();
+
     const sql = `
 
     SELECT
@@ -25,34 +37,38 @@ router.get("/resumo", (req, res) => {
 
         (SELECT COUNT(*)
 FROM agendamentos
-WHERE status IN ('pendente', 'confirmado')) AS agendamentos,
+WHERE status IN ('pendente', 'confirmado')
+AND MONTH(data) = ?
+AND YEAR(data) = ?) AS agendamentos,
 
 
         (SELECT COUNT(*)
-        FROM agendamentos
-        WHERE status = 'realizado') AS realizados,
+FROM agendamentos
+WHERE status = 'realizado'
+AND MONTH(data) = ?
+AND YEAR(data) = ?) AS realizados,
 
 
         COALESCE(
 
             (SELECT SUM(servicos.preco)
 
-            FROM agendamentos
+            FROM agendamentos 
 
             INNER JOIN servicos
 
             ON agendamentos.servico_id = servicos.id
 
             WHERE agendamentos.status = 'realizado'
-            AND MONTH(agendamentos.data) = MONTH(CURDATE())
-            AND YEAR(agendamentos.data) = YEAR(CURDATE())),
+            AND MONTH(agendamentos.data) = ?
+            AND YEAR(agendamentos.data) = ?),
 
         0) AS faturamento
 
     `;
 
 
-    conexao.query(sql, (erro, resultado) => {
+    conexao.query(sql, [mes, ano, mes, ano, mes, ano], (erro, resultado) => {
 
         if (erro) {
 
@@ -80,6 +96,18 @@ WHERE status IN ('pendente', 'confirmado')) AS agendamentos,
 
 router.get("/servicos-populares", (req, res) => {
 
+    const agora = new Date();
+    const mesParsed = parseInt(req.query.mes, 10);
+    const anoParsed = parseInt(req.query.ano, 10);
+
+    const mes = (!isNaN(mesParsed) && mesParsed >= 1 && mesParsed <= 12)
+        ? mesParsed
+        : agora.getMonth() + 1;
+
+    const ano = (!isNaN(anoParsed) && anoParsed >= 1900 && anoParsed <= 2100)
+        ? anoParsed
+        : agora.getFullYear();
+
     const sql = `
 
     SELECT
@@ -96,9 +124,9 @@ router.get("/servicos-populares", (req, res) => {
 
     WHERE agendamentos.status = 'realizado'
 
-    AND MONTH(agendamentos.data) = MONTH(CURDATE())
+    AND MONTH(agendamentos.data) = ?
 
-    AND YEAR(agendamentos.data) = YEAR(CURDATE())
+    AND YEAR(agendamentos.data) = ?
 
     GROUP BY servicos.nome
 
@@ -107,7 +135,7 @@ router.get("/servicos-populares", (req, res) => {
     `;
 
 
-    conexao.query(sql, (erro, resultado) => {
+    conexao.query(sql, [mes, ano], (erro, resultado) => {
 
         if (erro) {
 
@@ -197,6 +225,18 @@ router.get("/proximos-atendimentos", (req, res) => {
 
 router.get("/faturamento", (req, res) => {
 
+    const agora = new Date();
+    const mesParsed = parseInt(req.query.mes, 10);
+    const anoParsed = parseInt(req.query.ano, 10);
+
+    const mes = (!isNaN(mesParsed) && mesParsed >= 1 && mesParsed <= 12)
+        ? mesParsed
+        : agora.getMonth() + 1;
+
+    const ano = (!isNaN(anoParsed) && anoParsed >= 1900 && anoParsed <= 2100)
+        ? anoParsed
+        : agora.getFullYear();
+
     const sql = `
 
         SELECT
@@ -210,13 +250,13 @@ router.get("/faturamento", (req, res) => {
         ON agendamentos.servico_id = servicos.id
 
         WHERE agendamentos.status = 'realizado'
-        AND MONTH(agendamentos.data) = MONTH(CURDATE())
-        AND YEAR(agendamentos.data) = YEAR(CURDATE())
+        AND MONTH(agendamentos.data) = ?
+        AND YEAR(agendamentos.data) = ?
 
     `;
 
 
-    conexao.query(sql, (erro, resultado) => {
+    conexao.query(sql, [mes, ano], (erro, resultado) => {
 
         if (erro) {
 
@@ -231,7 +271,7 @@ router.get("/faturamento", (req, res) => {
         }
 
 
-        res.json(resultado[0]);
+        res.json(resultado[0] || { faturamento: 0 });
 
     });
 

@@ -516,16 +516,13 @@ exports.realizarAgendamento = (req, res) => {
 
     const id = req.params.id;
 
-
     const sql = `
         UPDATE agendamentos
         SET status = 'realizado'
         WHERE id = ?
     `;
 
-
     conexao.query(sql, [id], (erro, resultado) => {
-
 
         if (erro) {
 
@@ -537,11 +534,17 @@ exports.realizarAgendamento = (req, res) => {
 
         }
 
+        if (resultado.affectedRows === 0) {
+
+            return res.status(404).json({
+                erro: "Agendamento não encontrado"
+            });
+
+        }
 
         res.json({
             mensagem: "Agendamento realizado com sucesso!"
         });
-
 
     });
 
