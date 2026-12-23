@@ -3,6 +3,7 @@ import { handleAsNodeRequest } from "cloudflare:node";
 import { criarApp } from "./app.js";
 import { conectar } from "./database/conexao.js";
 import { preparar } from "./database/preparar.js";
+import { servirArquivo } from "./services/arquivos.js";
 
 // Não é uma porta de rede: só identifica o servidor para handleAsNodeRequest.
 const PORTA = 3000;
@@ -34,7 +35,7 @@ export class Barbearia extends DurableObject {
 export default {
     fetch(request, env, ctx) {
         if (!new URL(request.url).pathname.startsWith("/api/")) {
-            return env.ASSETS.fetch(request);
+            return servirArquivo(request, env.ASSETS);
         }
 
         const objetos = ctx.exports.Barbearia;

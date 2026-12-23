@@ -12,3 +12,6 @@
 
 /imagens/*
   Cache-Control: public, max-age=2592000, immutable
+
+/videos/*
+  Cache-Control: public, max-age=2592000, immutable
