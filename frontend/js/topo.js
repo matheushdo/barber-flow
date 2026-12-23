@@ -19,7 +19,7 @@ if (conta) {
 
         mostrar(conta, html`
             <details class="menu-conta">
-                <summary>${usuario.nome.split(" ")[0]} ${icone("abaixo")}</summary>
+                <summary><span>${usuario.nome.split(" ")[0]}</span> ${icone("abaixo")}</summary>
                 <div>
                     ${usuario.tipo === "admin" && html`<a href="/admin/">Painel da equipe</a>`}
                     <a href="/meus-agendamentos">Meus horários</a>

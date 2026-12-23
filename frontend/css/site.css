@@ -13,11 +13,14 @@
     color: var(--branco);
 }
 .topo .placa { font-size: 1.35rem; }
-.topo nav { display: flex; align-items: center; gap: clamp(0.75rem, 2.5vw, 2rem); }
+.topo nav { display: flex; min-width: 0; align-items: center; gap: clamp(0.75rem, 2.5vw, 2rem); }
 .topo-link { display: inline-flex; align-items: center; min-height: 2.75rem; color: inherit; font-weight: 550; text-decoration: none; }
 .topo-link:hover { text-decoration: underline; }
+.topo :is(.placa, .botao) { flex-shrink: 0; }
 .topo .botao { min-height: 2.5rem; }
 .topo [data-conta] { min-width: 3.2rem; }
+.menu-conta summary span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-conta summary svg { flex-shrink: 0; }
 
 .menu-conta { position: relative; }
 .menu-conta summary { display: flex; align-items: center; gap: 0.3rem; min-height: 2.75rem; font-weight: 550; cursor: pointer; list-style: none; }
