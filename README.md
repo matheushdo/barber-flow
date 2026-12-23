@@ -36,7 +36,7 @@ cp .env.example .dev.vars      # preencha os três primeiros valores
 npm run dev
 ```
 
-O terminal mostra o endereço. No primeiro acesso o banco é criado com serviços, horários, clientes fictícios e a conta de administrador definida em `ADMIN_EMAIL` e `ADMIN_SENHA`. Para recomeçar do zero, apague `backend/.cloudflare/state`.
+O terminal mostra o endereço. No primeiro acesso o banco é criado com serviços, horários, clientes fictícios e a conta de administrador definida em `ADMIN_LOGIN` e `ADMIN_SENHA`. Para recomeçar do zero, apague `backend/.cloudflare/state`.
 
 ## Publicação
 
@@ -53,7 +53,7 @@ Antes de usar com clientes de verdade:
 - retire `X-Robots-Tag` de `frontend/_headers`, para o site aparecer nas buscas;
 - configure `EMAIL_USER` e `EMAIL_PASS`; sem eles, a troca de senha por e-mail fica desligada.
 
-`ADMIN_EMAIL` e `ADMIN_SENHA` só valem enquanto não existir nenhum administrador.
+Para acrescentar um administrador, troque `ADMIN_LOGIN` e `ADMIN_SENHA` e publique de novo. `ADMIN_LOGIN` aceita e-mail ou nome de usuário. Contas que já existem não mudam.
 
 A versão 2, com MySQL, está na branch `reformulacao`. Não há importação automática dos dados dela.
 

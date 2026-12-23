@@ -14,7 +14,7 @@ export default defineConfig({
         env: {
             ASSETS: bindings.assets(),
             JWT_SECRET: bindings.secret(),
-            ADMIN_EMAIL: bindings.secret(),
+            ADMIN_LOGIN: bindings.secret(),
             ADMIN_SENHA: bindings.secret(),
             // Preenche um banco novo com clientes fictícios. Retire antes de usar de verdade.
             DADOS_DEMO: bindings.text("sim")

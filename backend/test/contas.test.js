@@ -6,7 +6,7 @@ import { correio } from "../services/email.js";
 test.before(preparar);
 test.after(limpar);
 
-const entrar = (email, senha) => pedir("POST", "/api/usuarios/entrar", { email, senha });
+const entrar = (login, senha) => pedir("POST", "/api/usuarios/entrar", { login, senha });
 
 async function esperarEmail(quantidade) {
     for (let i = 0; i < 100 && emails.length < quantidade; i += 1) {
@@ -41,7 +41,7 @@ test("login recusa senha errada, conta inexistente e cliente sem senha com a mes
     ]);
     for (const { status, corpo } of respostas) {
         assert.equal(status, 401);
-        assert.equal(corpo.erro, "E-mail ou senha incorretos.");
+        assert.equal(corpo.erro, "Login ou senha incorretos.");
     }
 });
 
@@ -95,4 +95,11 @@ test("muitas senhas erradas bloqueiam novas tentativas", async () => {
 test("troca de senha avisa quando o envio de e-mail está desligado", async () => {
     correio.disponivel = () => false;
     assert.equal((await pedir("POST", "/api/usuarios/esqueci-senha", { email: "ana@teste.com" })).status, 503);
+});
+
+test("a equipe entra com nome de usuário, sem diferenciar maiúsculas", async () => {
+    banco.todos("DELETE FROM limites");
+    banco.todos("UPDATE usuarios SET login = 'chefe' WHERE id = 1");
+    assert.equal((await entrar(" Chefe ", SENHA)).corpo.tipo, "admin");
+    assert.equal((await entrar("chefe", "errada")).status, 401);
 });

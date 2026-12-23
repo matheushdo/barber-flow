@@ -8,7 +8,7 @@ export const ambiente = {
         return process.env.JWT_SECRET;
     },
     get admin() {
-        return { email: process.env.ADMIN_EMAIL, senha: process.env.ADMIN_SENHA };
+        return { login: process.env.ADMIN_LOGIN, senha: process.env.ADMIN_SENHA };
     },
     get email() {
         return { usuario: process.env.EMAIL_USER, senha: process.env.EMAIL_PASS };

@@ -76,7 +76,11 @@ export function criarRotas() {
     }), usuarios.criar);
     rotas.post("/usuarios/entrar", limites.login, validar({
         body: z.object({
-            email: campos.email,
+            login: z.string({ error: "Informe o e-mail ou usuário." })
+                .trim()
+                .toLowerCase()
+                .min(1, { error: "Informe o e-mail ou usuário." })
+                .max(100, { error: "Login inválido." }),
             senha: z.string({ error: "Informe a senha." }).min(1, { error: "Informe a senha." })
         })
     }), usuarios.entrar);

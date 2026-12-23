@@ -41,14 +41,14 @@ export async function criar(req, res) {
 }
 
 export async function entrar(req, res) {
-    const { email, senha } = req.dados;
+    const { login, senha } = req.dados;
     const usuario = banco.um(
-        "SELECT id, nome, email, telefone, tipo, senha, versao_sessao FROM usuarios WHERE email = ?",
-        email
+        "SELECT id, nome, email, telefone, tipo, senha, versao_sessao FROM usuarios WHERE email = ? OR login = ?",
+        login, login
     );
 
     if (!await conferirSenha(senha, usuario?.senha)) {
-        throw new ErroHttp(401, "E-mail ou senha incorretos.");
+        throw new ErroHttp(401, "Login ou senha incorretos.");
     }
 
     req.devolverTentativa();

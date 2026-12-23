@@ -65,7 +65,7 @@ export async function preparar() {
     endereco = `http://127.0.0.1:${servidor.address().port}`;
 
     for (const nome of ["admin", "ana", "bia"]) {
-        const { cookie } = await pedir("POST", "/api/usuarios/entrar", { email: `${nome}@teste.com`, senha: SENHA });
+        const { cookie } = await pedir("POST", "/api/usuarios/entrar", { login: `${nome}@teste.com`, senha: SENHA });
         contas[nome] = cookie;
     }
 }

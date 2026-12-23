@@ -76,5 +76,13 @@ export const migracoes = [
                 expira INTEGER NOT NULL
             );
         `
+    },
+    {
+        // A equipe pode entrar com um nome de usuário no lugar do e-mail.
+        nome: "002_login",
+        sql: `
+            ALTER TABLE usuarios ADD COLUMN login TEXT;
+            CREATE UNIQUE INDEX idx_usuarios_login ON usuarios (login);
+        `
     }
 ];

@@ -36,19 +36,30 @@ function semear() {
     }
 }
 
-// O primeiro administrador vem de ADMIN_EMAIL e ADMIN_SENHA. Depois que existe
-// algum, mudar essas variáveis não altera conta nenhuma.
-async function criarPrimeiroAdmin() {
-    const { email, senha } = ambiente.admin;
+// "maria.silva" vira "Maria Silva".
+const nomeDoLogin = (login) => login
+    .split(/[._-]+/)
+    .filter(Boolean)
+    .map((parte) => parte[0].toUpperCase() + parte.slice(1))
+    .join(" ");
 
-    if (!email || !senha || banco.um("SELECT 1 FROM usuarios WHERE tipo = 'admin' LIMIT 1")) {
+// Cria a conta de ADMIN_LOGIN (e-mail ou nome de usuário) se ela ainda não existir.
+// Uma conta existente nunca é alterada, nem a senha dela.
+async function garantirAdmin() {
+    const { senha } = ambiente.admin;
+    const login = ambiente.admin.login?.trim().toLowerCase();
+
+    if (!login || !senha || banco.um("SELECT 1 FROM usuarios WHERE email = ? OR login = ?", login, login)) {
         return;
     }
 
+    const coluna = login.includes("@") ? "email" : "login";
+    const nome = coluna === "login" ? nomeDoLogin(login) : "Administrador";
     const hash = await gerarHash(senha);
+
     banco.todos(
-        "INSERT INTO usuarios (nome, nome_busca, email, senha, tipo) VALUES (?, ?, ?, ?, 'admin')",
-        "Administrador", paraBusca("Administrador"), email.trim().toLowerCase(), hash
+        `INSERT INTO usuarios (nome, nome_busca, ${coluna}, senha, tipo) VALUES (?, ?, ?, ?, 'admin')`,
+        nome, paraBusca(nome), login, hash
     );
 }
 
@@ -59,5 +70,5 @@ export async function preparar() {
         semear();
     }
 
-    await criarPrimeiroAdmin();
+    await garantirAdmin();
 }
