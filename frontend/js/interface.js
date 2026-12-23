@@ -1,4 +1,7 @@
 const ICONES = {
+    sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+    lua: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+    seta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     esquerda: '<path d="m15 18-6-6 6-6"/>',
     direita: '<path d="m9 18 6-6-6-6"/>',
     abaixo: '<path d="m6 9 6 6 6-6"/>',
@@ -33,7 +36,7 @@ export function html(partes, ...valores) {
 }
 
 export const icone = (nome) => new Marcacao(
-    `<svg class="icone" viewBox="0 0 24 24" aria-hidden="true">${ICONES[nome]}</svg>`
+    `<svg class="icone ${nome}" viewBox="0 0 24 24" aria-hidden="true">${ICONES[nome]}</svg>`
 );
 
 // A política de segurança do site proíbe style="..."; data-css é aplicado por aqui.

@@ -1,6 +1,7 @@
 import { api } from "./api.js";
 import { calendario } from "./calendario.js";
 import { dataCurta, dataPorExtenso, duracao, hoje, hora, mesDe, preco, somarDias } from "./formatos.js";
+import { fotoDe } from "./fotos.js";
 import { esqueletos, html, mostrar } from "./interface.js";
 import { sessao } from "./topo.js";
 
@@ -21,7 +22,7 @@ function lerInicio() {
     const rascunho = JSON.parse(sessionStorage.getItem(RASCUNHO) || "null");
     sessionStorage.removeItem(RASCUNHO);
     if (rascunho && !remarcando) return rascunho;
-    return { servico: Number(parametros.get("servico")) || null, dia: parametros.get("dia") };
+    return { servico: Number(parametros.get("servico")) || null, dia: parametros.get("dia"), horario: parametros.get("horario") };
 }
 
 function mostrarServicos() {
@@ -29,6 +30,7 @@ function mostrarServicos() {
         <label class="opcao">
             <input type="radio" name="servico" value="${servico.id}"
                 ${servico.id === escolha.servico?.id ? "checked" : ""} ${remarcando ? "disabled" : ""}>
+            <img src="${fotoDe(servico.nome)}" alt="" width="72" height="90">
             <strong>${servico.nome}</strong>
             <strong class="numero">${preco(servico.preco)}${servico.mensal && "/mês"}</strong>
             <small>${duracao(servico.duracao)}${servico.descricao && ` · ${servico.descricao}`}</small>
@@ -138,13 +140,13 @@ function irPara(seletor) {
 
 function mostrarPronto() {
     const { servico, dia, horario } = escolha;
-    document.title = "Horário reservado | Barbearia Black Blue";
+    document.title = "Horário reservado | BarberFlow";
     $("#titulo").textContent = remarcando ? "Horário remarcado" : "Horário reservado";
     const pronto = document.createElement("div");
     pronto.className = "pronto";
     mostrar(pronto, html`
         <div class="bilhete">
-            <p class="quando">${dataPorExtenso(dia)}, às ${hora(horario)}</p>
+            <p class="quando titulo">${dataPorExtenso(dia)}, às ${hora(horario)}</p>
             <p class="detalhe">${servico.nome} · ${duracao(servico.duracao)} · ${preco(servico.preco)}</p>
         </div>
         <p>Se não puder vir, cancele ou remarque em Meus horários até a hora marcada.</p>

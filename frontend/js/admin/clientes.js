@@ -45,7 +45,7 @@ export function telaClientes(tela) {
         }
 
         mostrar(lista, html`
-            <table class="tabela">
+            <table class="tabela clientes">
                 <thead><tr>
                     <th>Nome</th><th>Telefone</th>
                     <th class="direita some">Visitas</th><th class="some">Última visita</th><th class="direita some">Total gasto</th>

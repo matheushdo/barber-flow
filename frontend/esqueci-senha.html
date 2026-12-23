@@ -2,20 +2,23 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Trocar a senha | Barbearia Black Blue</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Trocar a senha | BarberFlow</title>
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#0c1122">
-    <link rel="icon" href="/imagens/icone.svg" type="image/svg+xml">
+    <meta name="theme-color" content="#0c0c0e">
+    <script src="/js/tema.js"></script>
+    <link rel="icon" href="/imagens/icone-bf.svg" type="image/svg+xml">
     <link rel="preload" href="/fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fontes/archivo-italico.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/base.css">
     <link rel="stylesheet" href="/css/site.css">
+    <script type="module" src="/js/topo.js"></script>
     <script type="module" src="/js/conta.js"></script>
 </head>
 <body class="pagina-conta">
     <main class="conta">
-        <a class="placa" href="/" aria-label="Barbearia Black Blue, página inicial">Black Blue</a>
-        <h1>Trocar a senha</h1>
+        <div class="conta-topo" data-tema-aqui><a class="logo" href="/" aria-label="BarberFlow, página inicial"><svg viewBox="0 0 561.48 88.06" aria-hidden="true"><use href="/imagens/marca.svg#logo"/></svg></a></div>
+        <h1 class="titulo">Trocar a senha</h1>
         <form class="formulario" id="pedir-codigo">
             <p>Informe o e-mail da sua conta. Vamos enviar um código de 6 números.</p>
             <div class="campo">
@@ -40,6 +43,9 @@
         </form>
         <p><a href="/login">Voltar para a entrada</a></p>
     </main>
-    <img class="conta-foto" src="/imagens/interior-1200.webp" alt="" width="1200" height="901">
+    <div class="conta-foto escuro">
+        <img src="/imagens/fotos/cadeira-1600.webp" alt="" width="1600" height="900">
+        <p class="titulo">Sua cadeira<br>está livre.</p>
+    </div>
 </body>
 </html>

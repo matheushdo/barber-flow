@@ -2,76 +2,143 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Barbearia Black Blue: corte e barba com hora marcada</title>
-    <meta name="description" content="Veja os preços, encontre um horário livre e agende seu corte ou barba na Barbearia Black Blue.">
-    <meta name="theme-color" content="#0c1122">
-    <link rel="icon" href="/imagens/icone.svg" type="image/svg+xml">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>BarberFlow: corte e barba com hora marcada</title>
+    <meta name="description" content="Veja os preços, encontre um horário livre e agende seu corte ou barba na BarberFlow.">
+    <meta name="theme-color" content="#0c0c0e">
+    <script src="/js/tema.js"></script>
+    <link rel="icon" href="/imagens/icone-bf.svg" type="image/svg+xml">
     <link rel="preload" href="/fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" as="image" href="/imagens/interior-1200.webp" imagesrcset="/imagens/interior-800.webp 800w, /imagens/interior-1200.webp 1200w" imagesizes="100vw" fetchpriority="high">
+    <link rel="preload" href="/fontes/archivo-italico.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" as="image" href="/imagens/cena/cadeira-01.webp" media="(min-aspect-ratio: 4/5)" fetchpriority="high">
+    <link rel="preload" as="image" href="/imagens/cena/m-cadeira-01.webp" media="not (min-aspect-ratio: 4/5)" fetchpriority="high">
     <link rel="stylesheet" href="/css/base.css">
     <link rel="stylesheet" href="/css/site.css">
     <script type="module" src="/js/topo.js"></script>
     <script type="module" src="/js/inicio.js"></script>
+    <script type="module" src="/js/cena.js"></script>
 </head>
-<body>
+<body class="inicio">
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-    <header class="topo escuro">
-        <a class="placa" href="/" aria-label="Barbearia Black Blue, página inicial">Black Blue</a>
+    <header class="topo escuro no-filme">
+        <a class="logo" href="/" aria-label="BarberFlow, página inicial"><svg viewBox="0 0 561.48 88.06" aria-hidden="true"><use href="/imagens/marca.svg#logo"/></svg></a>
         <nav aria-label="Principal">
-            <a class="topo-link secao" href="/#servicos">Serviços</a>
-            <a class="topo-link secao" href="/#horarios">Horários</a>
-            <span data-conta></span>
-            <a class="botao claro" href="/agendar">Agendar</a>
+            <a href="/#servicos">Serviços</a>
+            <a href="/#planos">Planos</a>
+            <a href="/#horarios">Horários</a>
         </nav>
+        <div class="topo-acoes" data-topo><a class="botao topo-agendar" href="/agendar">Agendar</a></div>
     </header>
     <main id="conteudo">
-        <section class="fachada escuro">
-            <img class="fachada-foto" src="/imagens/interior-1200.webp"
-                srcset="/imagens/interior-800.webp 800w, /imagens/interior-1200.webp 1200w" sizes="100vw"
-                width="1200" height="901" fetchpriority="high"
-                alt="Salão da barbearia: três cadeiras de couro preto diante de espelhos iluminados">
-            <div class="fachada-conteudo">
-                <h1 class="placa placa-fachada"><span>Barbearia</span> Black Blue</h1>
-                <p>Corte e barba com hora marcada. Escolha o serviço, veja o que está livre e reserve.</p>
-                <div class="fachada-acoes">
-                    <a class="botao claro grande" href="/agendar">Agendar horário</a>
+        <section class="filme escuro" id="filme" aria-label="Abertura">
+            <div class="palco">
+                <picture>
+                    <source srcset="/imagens/cena/cadeira-01.webp" media="(min-aspect-ratio: 4/5)">
+                    <img class="palco-foto" src="/imagens/cena/m-cadeira-01.webp" width="540" height="960" fetchpriority="high"
+                        alt="Cadeira de barbeiro em couro caramelo, vazia, dentro da barbearia">
+                </picture>
+                <div class="palco-veu"></div>
+                <canvas aria-hidden="true"></canvas>
+                <div class="fala fala-abre" data-de="0" data-ate="0.2">
+                    <h1 class="titulo"><span><i>Sua cadeira</i></span> <span><i>está livre.</i></span></h1>
+                    <p>Corte e barba com hora marcada. Escolha o serviço, veja o que está livre e reserve.</p>
+                    <div class="fala-acoes">
+                        <a class="botao grande" href="/agendar">Agendar horário</a>
+                        <a class="botao claro grande vazado" href="#servicos">Ver preços</a>
+                    </div>
                     <p class="proximo" id="proximo" aria-live="polite"></p>
                 </div>
+                <div class="fala fala-direita" data-de="0.32" data-ate="0.5" aria-hidden="true"><p class="titulo">Capricho<br>no corte,</p></div>
+                <div class="fala" data-de="0.58" data-ate="0.74" aria-hidden="true"><p class="titulo">na barba</p></div>
+                <div class="fala" data-de="0.84" data-ate="1.2" aria-hidden="true"><p class="titulo">e na hora<br>marcada.</p></div>
+                <div class="palco-linha"><i></i></div>
             </div>
         </section>
 
-        <section class="faixa" id="servicos">
-            <h2>Serviços e preços</h2>
-            <div id="tabela"></div>
+        <section class="servicos" id="servicos">
+            <div class="cabeca">
+                <h2 class="titulo" data-entra="titulo">Escolha o corte.<br>O preço já está aqui.</h2>
+            </div>
+            <div id="vitrine"></div>
+        </section>
+
+        <section class="livres" id="livres" aria-labelledby="titulo-livres">
+            <div class="livres-texto">
+                <h2 class="titulo" id="titulo-livres" data-entra="titulo">A agenda,<br>ao vivo.</h2>
+                <p>Estes horários estão livres neste momento. Toque em um deles e a reserva já abre preenchida.</p>
+            </div>
+            <div class="livres-painel" id="painel-livres"></div>
+        </section>
+
+        <section class="planos escuro" id="planos" hidden>
+            <div class="planos-video" data-entra="corte">
+                <video src="/imagens/poste.mp4" poster="/imagens/fotos/poste.webp" width="960" height="540" muted loop playsinline preload="none" aria-hidden="true"></video>
+            </div>
+            <div class="planos-texto">
+                <h2 class="titulo" data-entra="titulo">Cabelo em dia<br>o mês inteiro.</h2>
+                <p>Planos com preço fixo por mês.</p>
+                <ul id="lista-planos"></ul>
+            </div>
+        </section>
+
+        <section class="manifesto">
+            <p class="titulo" id="manifesto">Mais de cinco anos de casa. Mais de mil clientes atendidos. Tradição, estilo e personalidade.</p>
         </section>
 
         <section class="casa" id="horarios">
-            <div class="casa-horarios escuro">
-                <h2>Quando abrimos</h2>
+            <figure class="casa-foto" data-entra="corte">
+                <img src="/imagens/fotos/sala-1600.webp" srcset="/imagens/fotos/sala-900.webp 900w, /imagens/fotos/sala-1600.webp 1600w"
+                    sizes="(min-width: 60rem) 58vw, 100vw" width="1600" height="900" loading="lazy"
+                    alt="Barbeiro cuida da barba de um cliente deitado na cadeira, sob lâmpadas penduradas">
+            </figure>
+            <div class="casa-horarios">
+                <h2 class="titulo" data-entra="titulo">Quando abrimos</h2>
                 <p id="aberto" class="aberto"></p>
                 <dl id="semana"></dl>
             </div>
-            <figure class="casa-foto">
-                <img src="/imagens/corte-1400.webp" srcset="/imagens/corte-700.webp 700w, /imagens/corte-1400.webp 1400w"
-                    sizes="(min-width: 60rem) 55vw, 100vw" width="1400" height="930" loading="lazy"
-                    alt="Profissional finaliza com pente um corte degradê">
-            </figure>
         </section>
 
-        <section class="faixa sobre">
-            <h2>Tradição, estilo e personalidade.</h2>
-            <p>Na Black Blue, técnica moderna e ambiente confortável andam juntos. São mais de cinco anos de casa e mais de mil clientes atendidos.</p>
-            <a class="botao grande" href="/agendar">Escolher meu horário</a>
+        <section class="duvidas">
+            <h2 class="titulo" data-entra="titulo">Antes de sentar na cadeira</h2>
+            <div>
+                <details>
+                    <summary>Preciso criar conta para agendar?</summary>
+                    <p>Só na hora de confirmar. Dá para ver preços, dias e horários livres sem entrar. A conta pede nome, celular, e-mail e senha.</p>
+                </details>
+                <details>
+                    <summary>Posso cancelar ou remarcar?</summary>
+                    <p>Sim, em Meus horários, até a hora marcada. O horário volta a ficar livre para outra pessoa.</p>
+                </details>
+                <details>
+                    <summary>Com quanta antecedência posso marcar?</summary>
+                    <p>A agenda fica aberta para os próximos 60 dias. Se houver vaga, dá para marcar para hoje mesmo.</p>
+                </details>
+                <details>
+                    <summary>Por que alguns horários não aparecem?</summary>
+                    <p>A lista mostra apenas os horários em que o serviço escolhido cabe inteiro. Serviços mais longos têm menos opções no mesmo dia.</p>
+                </details>
+            </div>
+        </section>
+
+        <section class="final escuro">
+            <img src="/imagens/fotos/cadeira-1600.webp" srcset="/imagens/fotos/cadeira-900.webp 900w, /imagens/fotos/cadeira-1600.webp 1600w" sizes="100vw" width="1600" height="900" loading="lazy" alt="">
+            <div>
+                <p class="titulo" data-entra="titulo">Senta aí.</p>
+                <a class="botao grande" href="/agendar">Escolher meu horário</a>
+            </div>
         </section>
     </main>
     <footer class="rodape escuro">
-        <p>Barbearia Black Blue</p>
-        <nav aria-label="Rodapé">
-            <a href="/#servicos">Serviços</a>
-            <a href="/#horarios">Horários</a>
-            <a href="/meus-agendamentos">Meus horários</a>
-        </nav>
+        <div class="rodape-linha">
+            <p>Corte e barba com hora marcada.</p>
+            <nav aria-label="Rodapé">
+                <a href="/#servicos">Serviços</a>
+                <a href="/#planos">Planos</a>
+                <a href="/#horarios">Horários</a>
+                <a href="/meus-agendamentos">Meus horários</a>
+            </nav>
+        </div>
+        <svg class="rodape-nome" viewBox="0 0 458.78 86" aria-hidden="true"><use href="/imagens/marca.svg#nome"/></svg>
     </footer>
 </body>
 </html>

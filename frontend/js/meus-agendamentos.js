@@ -16,7 +16,7 @@ function desenhar() {
     mostrar(proximos, abertos.length ? html`${abertos.map((item, i) => html`
         <article class="reserva-item">
             ${i === 0 ? html`<div class="bilhete">
-                <p class="quando">${dataPorExtenso(item.data)}, às ${hora(item.horario)}</p>
+                <p class="quando titulo">${dataPorExtenso(item.data)}, às ${hora(item.horario)}</p>
                 <p class="detalhe">${item.servico} · ${duracao(item.duracao)} · ${preco(item.preco)}</p>
             </div>` : html`
                 <strong>${dataPorExtenso(item.data)}, às ${hora(item.horario)}</strong>

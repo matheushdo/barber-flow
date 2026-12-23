@@ -2,31 +2,33 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Página não encontrada | Barbearia Black Blue</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Página não encontrada | BarberFlow</title>
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#0c1122">
-    <link rel="icon" href="/imagens/icone.svg" type="image/svg+xml">
+    <meta name="theme-color" content="#0c0c0e">
+    <script src="/js/tema.js"></script>
+    <link rel="icon" href="/imagens/icone-bf.svg" type="image/svg+xml">
     <link rel="preload" href="/fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fontes/archivo-italico.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/base.css">
     <link rel="stylesheet" href="/css/site.css">
     <script type="module" src="/js/topo.js"></script>
 </head>
 <body>
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-    <header class="topo escuro">
-        <a class="placa" href="/" aria-label="Barbearia Black Blue, página inicial">Black Blue</a>
+    <header class="topo">
+        <a class="logo" href="/" aria-label="BarberFlow, página inicial"><svg viewBox="0 0 561.48 88.06" aria-hidden="true"><use href="/imagens/marca.svg#logo"/></svg></a>
         <nav aria-label="Principal">
-            <a class="topo-link secao" href="/#servicos">Serviços</a>
-            <a class="topo-link secao" href="/#horarios">Horários</a>
-            <span data-conta></span>
-            <a class="botao claro" href="/agendar">Agendar</a>
+            <a href="/#servicos">Serviços</a>
+            <a href="/#planos">Planos</a>
+            <a href="/#horarios">Horários</a>
         </nav>
+        <div class="topo-acoes" data-topo><a class="botao topo-agendar" href="/agendar">Agendar</a></div>
     </header>
-    <main id="conteudo" class="meus">
-        <h1>Esta página não existe</h1>
-        <p>O endereço pode ter mudado.</p>
-        <p><a class="botao" href="/">Ir para o início</a></p>
+    <main id="conteudo" class="meus perdido">
+        <h1 class="titulo">Esta página foi cortada.</h1>
+        <p>O endereço não existe ou mudou.</p>
+        <p><a class="botao grande" href="/">Ir para o início</a></p>
     </main>
 </body>
 </html>
