@@ -1,305 +1,113 @@
-# 💈 Barber Flow
+# Barber Flow
 
-Sistema de gerenciamento para barbearias, desenvolvido para facilitar o controle de clientes, serviços, usuários e agendamentos.
+Agenda online e painel de gestão para barbearia. O cliente escolhe o serviço, vê os horários livres e reserva; a equipe acompanha a agenda, os clientes, os serviços e o faturamento.
 
-O projeto oferece controle de agenda, horários disponíveis, bloqueios, serviços realizados e acompanhamento por meio de um painel administrativo.
+## O que o sistema faz
 
----
+**Site**
 
-# 🚀 Tecnologias utilizadas
+- Tabela de preços e horários de funcionamento lidos do banco
+- Reserva em uma página: serviço, dia e horário, só com opções realmente livres
+- Conta do cliente para remarcar, cancelar e ver o histórico
+- Troca de senha por código enviado ao e-mail
 
-## Frontend
+**Painel da equipe** (`/admin/`)
 
-- HTML5
-- CSS3
-- JavaScript
+- Agenda por dia, semana ou mês; clique em um espaço livre para agendar
+- Clientes com telefone, visitas e total gasto, inclusive quem não tem conta no site
+- Serviços com preço, duração e opção de desativar
+- Expediente por dia da semana, folgas e bloqueios
+- Resultados do mês comparados com o mês anterior
 
-## Backend
+## Tecnologias
 
-- Node.js
-- Express.js
+Node.js, Express 5 e MySQL 8 no backend. HTML, CSS e JavaScript puro (módulos ES) no frontend, sem etapa de build. O próprio Express serve o site e a API.
 
-## Banco de dados
+## Como rodar
 
-- MySQL 8.0
+Requisitos: Node.js 20.12 ou mais novo e MySQL 8.
 
-## Ferramentas
+```bash
+cd backend
+npm install
+cp .env.example .env      # preencha os dados do banco e o JWT_SECRET
+npm run migrar            # cria ou atualiza as tabelas
+npm run semear            # opcional: serviços e horários de exemplo
+npm run dev
+```
 
-- Git e GitHub
-- Insomnia
-- MySQL Workbench
-- VS Code
+O banco indicado em `DB_NAME` precisa existir (`CREATE DATABASE barber_flow CHARACTER SET utf8mb4;`). Depois abra <http://localhost:3000>.
 
----
+Para criar o primeiro administrador, cadastre-se pelo site e rode:
 
-# 📁 Estrutura do projeto
+```bash
+npm run tornar-admin -- email@exemplo.com
+```
+
+### Atualizando da versão 1
+
+Faça um backup antes de migrar:
+
+```bash
+mysqldump -u root -p barber_flow > backup.sql
+npm run migrar
+```
+
+A migração mantém contas, serviços e agendamentos. Os registros da tabela `clientes` são copiados para `usuarios`, sem login, e a tabela original permanece como estava. Depois de migrado, o banco não aceita novos agendamentos feitos pela versão 1.
+
+## Testes
+
+```bash
+npm test
+```
+
+Os testes sobem a API contra bancos temporários (`barber_flow_teste_*`), criados e apagados por eles. O usuário do MySQL precisa de permissão para criar bancos.
+
+## Estrutura
 
 ```text
-barber-flow
-├── backend
-│   ├── controllers
-│   │   ├── agendaController.js
-│   │   ├── agendamentosController.js
-│   │   ├── clientesController.js
-│   │   ├── servicosController.js
-│   │   └── usuariosController.js
-│   ├── database
-│   │   └── conexao.js
-│   ├── routes
-│   │   ├── agenda.js
-│   │   ├── agendamentos.js
-│   │   ├── clientes.js
-│   │   ├── dashboards.js
-│   │   ├── financeiro.js
-│   │   ├── servicos.js
-│   │   └── usuarios.js
-│   ├── package.json
-│   ├── package-lock.json
-│   └── server.js
-└── frontend
-    ├── admin
-    │   ├── admin.html
-    │   ├── admin.css
-    │   └── admin.js
-    ├── css
-    │   ├── cadastro.css
-    │   ├── login.css
-    │   └── style.css
-    ├── imagens
-    │   ├── barbearia-interior.jpg
-    │   └── barbearia.jpg
-    ├── js
-    │   ├── script.js
-    │   └── usuario.js
-    ├── cadastro.html
-    ├── index.html
-    └── login.html
+backend
+├── app.js                 Express: segurança, arquivos do site e API
+├── server.js              inicialização
+├── config/                variáveis de ambiente
+├── controllers/           regras de cada recurso
+├── database/              conexão, migrações e comando de migração
+├── middleware/            sessão, validação, limites e erros
+├── routes/                rotas e formato dos dados aceitos
+├── scripts/               semear e tornar-admin
+├── services/              disponibilidade, datas e e-mail
+└── test/
+frontend
+├── *.html                 páginas do site
+├── admin/                 painel
+├── css/  js/  fontes/  imagens/
 ```
 
----
-
-# 🗄️ Banco de dados
-
-O sistema utiliza MySQL com tabelas responsáveis pelo gerenciamento da aplicação.
-
-## Usuários
-
-Responsável pelo gerenciamento de usuários e pela diferenciação entre clientes e administradores por meio do campo `tipo`.
-
-Campos principais:
-
-- `id`
-- `nome`
-- `email`
-- `senha`
-- `telefone`
-- `tipo` (`cliente` ou `admin`)
-
-## Serviços
-
-Armazena os serviços oferecidos pela barbearia.
-
-Campos principais:
-
-- `id`
-- `nome`
-- `preco`
-- `duracao`
-
-
-## Agendamentos
-
-Responsável pelo controle dos horários marcados.
-
-Campos principais:
-
-- `id`
-- `usuario_id`
-- `servico_id`
-- `data`
-- `horario`
-- `status`
-
-Status disponíveis:
-
-- `pendente`
-- `confirmado`
-- `realizado`
-- `cancelado`
-
-## Controle de agenda
-
-Utiliza as tabelas `horarios_funcionamento` e `bloqueios_agenda` para permitir:
-
-- Controle do horário de funcionamento
-- Pausa para almoço
-- Bloqueio de horários específicos
-- Bloqueio de dias completos
-
-Tipos de bloqueio previstos: férias, feriado, curso, manutenção e outro.
-
-# ✅ Funcionalidades atuais
-
-## Clientes
-
-- [x] Cadastro, listagem, busca por ID, atualização e exclusão
-- [x] Validação de campos obrigatórios e de telefone
-
-## Serviços
-
-- [x] Cadastro, listagem, busca por ID, atualização e exclusão pela API
-- [x] Controle de preço e duração
-
-## Agendamentos
-
-- [x] Criação, listagem, busca por ID, atualização e exclusão
-- [x] Verificação de horários disponíveis
-- [x] Bloqueio de horários duplicados
-- [x] Controle da duração dos serviços e validação de conflitos
-- [x] Marcação de agendamentos como realizados no painel administrativo
-- [x] Marcação de serviços por meio do painel do cliente
-
-## Controle de agenda
-
-- [x] Cadastro e alteração de horários de funcionamento
-- [x] Geração automática de horários disponíveis em intervalos de 15 minutos
-- [x] Controle de pausa para almoço
-- [x] Bloqueio de horários específicos e de dias completos
-
-## Usuários
-
-- [x] Cadastro de usuários
-- [x] Login básico por e-mail e senha
-- [x] Separação entre cliente e administrador
-- [x] Relacionamento entre usuários e agendamentos
-
-## Painel administrativo
-
-- [x] Dashboard com totais de clientes, serviços, agendamentos e faturamento
-- [x] Gráfico de serviços mais realizados
-- [x] Próximos atendimentos
-- [x] Cadastro, edição e exclusão de clientes
-- [x] Listagem de serviços
-
-## Interface administrativa
-
-O painel administrativo possui layout responsivo para desktop e celular. As listas de Clientes e Serviços são exibidas em grid, com cards que se adaptam à largura disponível.
-
-- Cards de Clientes e Serviços com espaçamento interno e quebra de texto para evitar cortes de conteúdo
-- Botões **Editar** e **Excluir** adaptados para desktop e empilhados em telas menores
-- Formulário de cadastro de clientes com campos e botão espaçados; em telas menores, os controles são organizados em uma coluna
-- Seções do painel separadas visualmente, mantendo o tema escuro da aplicação
-
----
-
-# 🔗 Endpoints da API
-
-## Clientes
-
-```http
-GET    /clientes
-POST   /clientes
-GET    /clientes/:id
-PUT    /clientes/:id
-DELETE /clientes/:id
-```
-
-## Serviços
-
-```http
-GET    /servicos
-POST   /servicos
-GET    /servicos/:id
-PUT    /servicos/:id
-DELETE /servicos/:id
-```
-
-## Agendamentos
-
-```http
-GET    /agendamentos
-POST   /agendamentos
-GET    /agendamentos/:id
-PUT    /agendamentos/:id
-DELETE /agendamentos/:id
-PUT    /agendamentos/:id/realizado
-```
-
-## Agenda
-
-### Horários
-
-```http
-GET /agenda/horarios
-PUT /agenda/horarios/:id
-```
-
-### Bloqueios
-
-```http
-GET    /agenda/bloqueios
-POST   /agenda/bloqueios
-PUT    /agenda/bloqueios/:id
-DELETE /agenda/bloqueios/:id
-```
-
-### Disponibilidade
-
-```http
-GET /agenda/disponiveis
-```
-
-Exemplo:
-
-```text
-/agenda/disponiveis?data=2026-07-24&servico=44
-```
-
-Retorno:
-
-```json
-{
-  "duracao": 120,
-  "horarios": ["09:00", "09:15", "14:30"]
-}
-```
-
----
-
-# 🔄 Próximas funcionalidades
-
-- [ ] Autenticação JWT
-- [ ] Controle de permissões no backend
-- [ ] Calendário visual de agendamentos
-- [ ] Seleção de horários pelo cliente por meio de calendário
-- [ ] Confirmação automática e notificações
-- [ ] Cadastro de barbeiros
-- [ ] Deploy
-
----
-
-# 📌 Objetivo
-
-Projeto desenvolvido para estudo de desenvolvimento web, aplicando conceitos de frontend, backend, banco de dados e APIs REST. O objetivo é simular um sistema de gerenciamento para uma barbearia, com foco em organização da agenda, automação de horários, controle de serviços e experiência do cliente.
-
-# 👨‍💻 Desenvolvimento
-
-O projeto utiliza uma arquitetura baseada em API REST, separando responsabilidades entre frontend, backend e banco de dados.
-
-Conceitos aplicados:
-
-- Desenvolvimento web
-- Banco de dados relacionais
-- CRUD
-- APIs REST
-- Validações e regras de negócio
-- Relacionamentos SQL
-- Versionamento com Git
-
----
-
-# 📍 Status do projeto
-
-🚧 Em desenvolvimento ativo.
-
-As funcionalidades principais de cadastro, login básico, agendamentos, controle de disponibilidade, serviços e painel administrativo estão implementadas. O projeto ainda não possui autenticação JWT, controle de permissões no backend ou deploy configurado.
+## API
+
+Todas as rotas começam com `/api`. A sessão fica em um cookie `HttpOnly`.
+
+| Método | Rota | Acesso |
+|---|---|---|
+| POST | `/usuarios`, `/usuarios/entrar`, `/usuarios/sair` | público |
+| GET | `/usuarios/eu` | público (`null` sem sessão) |
+| POST | `/usuarios/esqueci-senha`, `/usuarios/redefinir-senha` | público |
+| GET | `/servicos` | público |
+| GET | `/servicos/todos` | equipe |
+| POST, PUT, DELETE | `/servicos`, `/servicos/:id` | equipe |
+| GET | `/agenda/funcionamento`, `/agenda/proximo-livre` | público |
+| GET | `/agenda/disponiveis?mes=2026-12&servico=1` | público |
+| PUT | `/agenda/funcionamento/:dia` | equipe |
+| GET, POST, DELETE | `/agenda/bloqueios`, `/agenda/bloqueios/:id` | equipe |
+| GET | `/agendamentos?de=2026-12-01&ate=2026-12-31` | equipe |
+| GET | `/agendamentos/meus` | cliente |
+| POST | `/agendamentos`, `/agendamentos/:id/cancelar` | dono ou equipe |
+| GET | `/agendamentos/:id/disponiveis?mes=2026-12` | dono ou equipe |
+| PUT | `/agendamentos/:id/horario` | dono ou equipe |
+| PUT | `/agendamentos/:id/status` | equipe |
+| GET, POST, PUT, DELETE | `/clientes`, `/clientes/:id` | equipe |
+| GET | `/painel/resumo?mes=2026-12` | equipe |
+
+## Publicação
+
+Defina `NODE_ENV=production`, use HTTPS (o cookie de sessão exige) e, se houver um proxy na frente, `PROXIES=1`.
