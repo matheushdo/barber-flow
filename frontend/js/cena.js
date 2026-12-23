@@ -51,7 +51,7 @@ function preparar() {
         cena.inicio = CENAS.slice(0, indice).reduce((soma, outra) => soma + (emPe ? outra.quadros / 2 : outra.quadros), 0);
         cena.total = total;
         return Array.from({ length: total }, (_, i) => ({
-            endereco: `/imagens/cena/${emPe ? "m-" : ""}${cena.nome}-${String(i + 1).padStart(2, "0")}.webp`,
+            endereco: `/imagens/abertura/${emPe ? "m-" : ""}${cena.nome}-${String(i + 1).padStart(2, "0")}.webp`,
             arquivo: null, imagem: null, abrindo: false
         }));
     });
@@ -132,7 +132,7 @@ function criarSombras() {
     const { width: w, height: h } = canvas;
     const criar = (x, y, paradas) => {
         const gradiente = pincel.createLinearGradient(0, h, x, y);
-        for (const [onde, forca] of paradas) gradiente.addColorStop(onde, `rgb(12 12 14 / ${forca})`);
+        for (const [onde, forca] of paradas) gradiente.addColorStop(onde, `rgb(7 11 24 / ${forca})`);
         return gradiente;
     };
     sombras = retrato
@@ -178,7 +178,7 @@ function desenhar(p) {
     pincel.restore();
     curva(x, w, h);
     pincel.lineWidth = faixa;
-    pincel.strokeStyle = "#e5311a";
+    pincel.strokeStyle = "#2b7bff";
     pincel.stroke();
     curva(x + faixa * 1.35, w, h);
     pincel.lineWidth = faixa * 0.55;

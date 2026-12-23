@@ -11,5 +11,5 @@ const REGRAS = [
 
 export function fotoDe(nome) {
     const regra = REGRAS.find(([padrao]) => padrao.test(nome));
-    return `/imagens/fotos/${regra ? regra[1] : "ferramentas"}.webp`;
+    return `/imagens/galeria/${regra ? regra[1] : "ferramentas"}.webp`;
 }

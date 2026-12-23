@@ -33,7 +33,7 @@ function montarTopo() {
 
     const desenhar = (usuario) => mostrar(tela, html`
         <div class="menu-topo">
-            <a class="logo" href="/" aria-label="BarberFlow, página inicial"><svg viewBox="0 0 561.48 88.06" aria-hidden="true"><use href="/imagens/marca.svg#logo"/></svg></a>
+            <a class="logo" href="/" aria-label="BarberFlow, página inicial"><svg viewBox="0 0 561.48 88.06" aria-hidden="true"><use href="/imagens/logo.svg#logo"/></svg></a>
             <button type="button" class="abrir-menu" data-fechar>${icone("fechar")} Fechar</button>
         </div>
         <nav class="titulo" aria-label="Menu">

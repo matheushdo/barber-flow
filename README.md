@@ -89,10 +89,11 @@ frontend
 ├── css/                   base (cores, temas, componentes), site e painel
 ├── js/                    módulos do site e, em admin/, do painel
 ├── fontes/
-└── imagens/               marca.svg (logo), fotos e quadros da abertura
+├── imagens/               logo, fotos e quadros da abertura
+└── videos/
 ```
 
-Arquivos de `fontes/` e `imagens/` ficam 30 dias no cache do navegador. Ao trocar um deles depois de publicado, use um nome novo.
+Arquivos de `fontes/`, `imagens/` e `videos/` ficam 30 dias no cache do navegador. Ao trocar um deles depois de publicado, use um nome novo.
 
 ## Créditos
 

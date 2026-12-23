@@ -1,13 +1,12 @@
-/* Nos botões do painel a ação principal é a cor do texto; o vermelho fica para a marca e o que está ativo. */
-.painel { --acao: var(--texto); --na-acao: var(--fundo); --acao-escura: color-mix(in srgb, var(--texto) 82%, var(--fogo-vivo)); display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); font-size: 0.9375rem; }
+.painel { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); font-size: 0.9375rem; }
 
-.lateral { position: sticky; top: 0; z-index: 20; display: flex; flex-direction: column; gap: 2.25rem; height: 100dvh; padding: 1.6rem 0.9rem 1.1rem; background: var(--carvao); border-right: 1px solid var(--linha); }
+.lateral { position: sticky; top: 0; z-index: 20; display: flex; flex-direction: column; gap: 2.25rem; height: 100dvh; padding: 1.6rem 0.9rem 1.1rem; background: var(--noite); border-right: 1px solid var(--linha); }
 .lateral .logo { height: 1.6rem; align-self: start; margin-left: 0.7rem; }
 .lateral nav, .lateral-fim { display: grid; gap: 0.25rem; }
 .lateral-fim { margin-top: auto; }
 .lateral :is(nav, .lateral-fim) > :is(a, button) { position: relative; isolation: isolate; display: flex; align-items: center; gap: 0.8rem; min-height: 2.9rem; padding: 0 0.95rem; overflow: hidden; border: 0; border-radius: var(--raio); background: none; color: var(--texto-2); font-weight: 600; text-align: left; text-decoration: none; transition: color 160ms; }
 .lateral :is(nav, .lateral-fim) > :is(a, button):hover { background: var(--papel); color: var(--texto); }
-.lateral nav a::before { content: ""; position: absolute; inset: 0 -15%; z-index: -1; background: var(--fogo); transform: translateX(-120%) skewX(-14deg); transition: transform 420ms var(--curva); }
+.lateral nav a::before { content: ""; position: absolute; inset: 0 -15%; z-index: -1; background: var(--marca); transform: translateX(-120%) skewX(-14deg); transition: transform 420ms var(--curva); }
 .lateral nav a[aria-current] { color: #fff; }
 .lateral nav a[aria-current]::before { transform: skewX(-14deg); }
 .lateral-fim .trocar-tema { margin: 0.5rem 0 0 0.4rem; }
@@ -27,8 +26,8 @@
 
 .segmentos { display: flex; padding: 4px; border-radius: 99px; background: var(--papel-2); }
 .segmentos button { min-height: 2.15rem; padding: 0 1rem; border: 0; border-radius: 99px; background: none; font-weight: 650; transition: background-color 200ms; }
-.segmentos button[aria-pressed="true"] { background: var(--papel); box-shadow: 0 1px 4px rgb(12 12 14 / 0.22); }
-:root[data-tema="escuro"] .segmentos button[aria-pressed="true"] { background: #44444c; }
+.segmentos button[aria-pressed="true"] { background: var(--papel); box-shadow: 0 1px 4px rgb(7 11 24 / 0.22); }
+:root[data-tema="escuro"] .segmentos button[aria-pressed="true"] { background: #36426a; }
 
 /* Grade do dia e da semana */
 .grade { display: grid; grid-template-columns: 3.4rem repeat(var(--dias), minmax(0, 1fr)); overflow: auto; border: 1px solid var(--linha); border-radius: var(--raio-g); background: var(--papel); max-height: calc(100dvh - 12.5rem); scrollbar-width: thin; }
@@ -36,7 +35,7 @@
 button.grade-dia:hover { background: var(--papel-2); }
 .grade-dia strong { display: grid; place-items: center; min-width: 1.9rem; height: 1.9rem; border-radius: 99px; color: var(--texto); font-size: 1.05rem; font-weight: 750; font-variant-numeric: tabular-nums; }
 .grade-dia.hoje { color: var(--texto); }
-.grade-dia.hoje strong { background: var(--fogo); color: #fff; }
+.grade-dia.hoje strong { background: var(--marca); color: #fff; }
 .grade-canto { position: sticky; top: 0; left: 0; z-index: 4; border-bottom: 1px solid var(--linha); background: var(--papel); }
 .grade-horas { position: sticky; left: 0; z-index: 2; background: var(--papel); }
 .grade-horas span { position: absolute; right: 0.5rem; transform: translateY(-50%); color: var(--texto-2); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
@@ -45,8 +44,8 @@ button.grade-dia:hover { background: var(--papel-2); }
 .coluna .aberta { position: absolute; inset-inline: 0; background: var(--papel); }
 .coluna .linha-hora { position: absolute; inset-inline: 0; border-top: 1px solid var(--linha); pointer-events: none; }
 .coluna .bloqueio { position: absolute; inset-inline: 0; padding: 0.35rem 0.6rem; background: repeating-linear-gradient(-52deg, var(--neutro-fundo) 0 10px, color-mix(in srgb, var(--neutro-fundo) 82%, var(--linha-forte)) 10px 11px); color: var(--texto); font-size: 0.85rem; font-weight: 650; cursor: default; overflow: hidden; }
-.coluna .agora { position: absolute; inset-inline: 0; z-index: 2; border-top: 2px solid var(--fogo-vivo); pointer-events: none; }
-.coluna .agora::before { content: ""; position: absolute; left: -5px; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--fogo-vivo); }
+.coluna .agora { position: absolute; inset-inline: 0; z-index: 2; border-top: 2px solid var(--erro); pointer-events: none; }
+.coluna .agora::before { content: ""; position: absolute; left: -5px; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--erro); }
 .atendimento { position: absolute; z-index: 1; display: block; padding: 0.2rem 0.6rem; border: 1px solid var(--papel); border-radius: 8px; background: var(--marcado); color: #fff; font-size: 0.85rem; line-height: 1.35; text-align: left; overflow: hidden; transition: background-color 160ms; }
 .atendimento:hover { background: var(--marcado-escuro); z-index: 2; }
 .atendimento strong { font-weight: 700; }
@@ -64,7 +63,7 @@ button.grade-dia:hover { background: var(--papel-2); }
 .mes button { display: grid; align-content: space-between; justify-items: start; min-height: clamp(4rem, 12vh, 6.5rem); padding: 0.5rem; background: none; border-radius: 0; }
 .mes button:hover { background: var(--papel-2); }
 .mes button > strong { font-variant-numeric: tabular-nums; font-weight: 600; }
-.mes .hoje > strong { min-width: 1.9rem; padding: 0.15rem 0.45rem; border-radius: 99px; background: var(--fogo); color: #fff; }
+.mes .hoje > strong { min-width: 1.9rem; padding: 0.15rem 0.45rem; border-radius: 99px; background: var(--marca); color: #fff; }
 .mes .fora { background: var(--papel-2); opacity: 0.6; }
 .mes .quantos i { font-style: normal; }
 .mes .quantos { font-size: 0.875rem; font-weight: 600; color: var(--certo); }
@@ -122,12 +121,12 @@ p:has(> .busca) { margin-bottom: 1rem; }
 .grafico svg { width: 100%; height: 240px; overflow: visible; }
 .grafico text { fill: var(--texto-2); font-size: 12px; font-variant-numeric: tabular-nums; }
 .grafico .eixo { stroke: var(--linha); stroke-width: 1; }
-.grafico .barra { fill: var(--fogo-vivo); transition: fill 160ms; }
+.grafico .barra { fill: var(--marca-viva); transition: fill 160ms; }
 .grafico .alvo { fill: transparent; outline: none; }
 .grafico g:is(:hover, :focus-within) .barra { fill: var(--texto); }
 .grafico g:is(:hover, :focus-within) .alvo { fill: color-mix(in srgb, var(--texto) 7%, transparent); }
 .balao { position: absolute; width: max-content; top: 0; padding: 0.45rem 0.7rem; border-radius: 10px; background: var(--texto); color: var(--fundo); font-size: 0.875rem; font-weight: 600; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
-.proporcao { display: block; height: 0.55rem; border-radius: 0 4px 4px 0; background: var(--fogo-vivo); min-width: 2px; }
+.proporcao { display: block; height: 0.55rem; border-radius: 0 4px 4px 0; background: var(--marca-viva); min-width: 2px; }
 
 @media (max-width: 64rem) {
     .expediente { grid-template-columns: minmax(0, 1fr); }
@@ -140,7 +139,7 @@ p:has(> .busca) { margin-bottom: 1rem; }
     .lateral .lateral-fim > :is(a, button) { gap: 0; width: 2.75rem; padding: 0; justify-content: center; font-size: 0; }
     .lateral .lateral-fim .icone { font-size: 1rem; }
     .lateral-fim .trocar-tema { margin: 0 0 0 0.35rem; }
-    .lateral nav { position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding: 0.3rem 0.25rem max(0.3rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--linha); background: var(--carvao); }
+    .lateral nav { position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding: 0.3rem 0.25rem max(0.3rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--linha); background: var(--noite); }
     .lateral nav > a[data-aba] { flex-direction: column; justify-content: center; gap: 0.2rem; min-height: 3.5rem; padding: 0; font-size: clamp(0.6875rem, 3.1vw, 0.75rem); }
     .lateral nav .icone { width: 1.25rem; height: 1.25rem; }
     .lateral nav a > span { display: grid; }

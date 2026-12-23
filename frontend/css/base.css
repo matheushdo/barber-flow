@@ -16,20 +16,20 @@
 }
 
 :root {
-    --fogo: #dc2c14;
-    --fogo-vivo: #e5311a;
-    --fogo-escuro: #b8200c;
-    --carvao: #0c0c0e;
+    --marca: #1a5cf0;
+    --marca-viva: #2b7bff;
+    --marca-escura: #1546bd;
+    --noite: #070b18;
 
-    --fundo: #f4f4f6;
+    --fundo: #f3f5fa;
     --papel: #ffffff;
-    --papel-2: #e9e9ed;
-    --texto: #131316;
-    --texto-2: #56565f;
-    --linha: #dcdce2;
-    --linha-forte: #85858f;
-    --destaque: #c0240e;
-    --destaque-fundo: #fde9e5;
+    --papel-2: #e6eaf3;
+    --texto: #0e1424;
+    --texto-2: #4d566e;
+    --linha: #d7dde9;
+    --linha-forte: #7a849f;
+    --destaque: #174fcf;
+    --destaque-fundo: #e4ecff;
 
     --erro: #a51a14;
     --erro-fundo: #fbe7e5;
@@ -43,13 +43,13 @@
     --certo-fundo: #e2eafc;
     --marcado: #2456c9;
     --marcado-escuro: #1b45a6;
-    --neutro-fundo: #e6e6ea;
+    --neutro-fundo: #e3e7f0;
 
-    --acao: var(--fogo);
-    --acao-escura: var(--fogo-escuro);
+    --acao: var(--marca);
+    --acao-escura: var(--marca-escura);
     --na-acao: #ffffff;
 
-    --sombra: 0 18px 50px rgb(12 12 14 / 0.16);
+    --sombra: 0 18px 50px rgb(7 11 24 / 0.16);
     --raio: 12px;
     --raio-g: 20px;
     --margem: clamp(1.15rem, 5vw, 5rem);
@@ -59,15 +59,15 @@
 }
 
 :root[data-tema="escuro"], .escuro {
-    --fundo: #0c0c0e;
-    --papel: #17171a;
-    --papel-2: #232328;
-    --texto: #f5f5f7;
-    --texto-2: #adadb7;
-    --linha: #2d2d33;
-    --linha-forte: #787883;
-    --destaque: #ff7259;
-    --destaque-fundo: #38160f;
+    --fundo: #070b18;
+    --papel: #10172b;
+    --papel-2: #1a233c;
+    --texto: #f3f6fd;
+    --texto-2: #a8b2ca;
+    --linha: #232d49;
+    --linha-forte: #707c9c;
+    --destaque: #7eadff;
+    --destaque-fundo: #12234f;
 
     --erro: #ff9288;
     --erro-fundo: #3a1512;
@@ -81,7 +81,7 @@
     --certo-fundo: #1a2a52;
     --marcado: #2c5dd3;
     --marcado-escuro: #3f70e6;
-    --neutro-fundo: #2a2a30;
+    --neutro-fundo: #222b45;
 
     --sombra: 0 18px 50px rgb(0 0 0 / 0.55);
     color-scheme: dark;
@@ -104,11 +104,11 @@ body {
     background: var(--fundo);
     color: var(--texto);
     font: 400 1rem/1.55 "Archivo", system-ui, sans-serif;
-    accent-color: var(--fogo);
-    caret-color: var(--fogo);
+    accent-color: var(--marca);
+    caret-color: var(--marca);
 }
 
-::selection { background: var(--fogo); color: #fff; }
+::selection { background: var(--marca); color: #fff; }
 
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }

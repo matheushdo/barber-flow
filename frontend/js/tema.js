@@ -10,7 +10,7 @@
         const tema = guardado() || (sistema.matches ? "escuro" : "claro");
         raiz.dataset.tema = tema;
         const cor = document.querySelector("meta[name=theme-color]");
-        if (cor) cor.content = tema === "escuro" ? "#0c0c0e" : "#f4f4f6";
+        if (cor) cor.content = tema === "escuro" ? "#070b18" : "#f3f5fa";
     }
 
     raiz.classList.add("js");

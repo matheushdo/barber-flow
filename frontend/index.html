@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>BarberFlow: corte e barba com hora marcada</title>
     <meta name="description" content="Veja os preços, encontre um horário livre e agende seu corte ou barba na BarberFlow.">
-    <meta name="theme-color" content="#0c0c0e">
+    <meta name="theme-color" content="#070b18">
     <script src="/js/tema.js"></script>
-    <link rel="icon" href="/imagens/icone-bf.svg" type="image/svg+xml">
+    <link rel="icon" href="/imagens/favicon.svg" type="image/svg+xml">
     <link rel="preload" href="/fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fontes/archivo-italico.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" as="image" href="/imagens/cena/cadeira-01.webp" media="(min-aspect-ratio: 4/5)" fetchpriority="high">
-    <link rel="preload" as="image" href="/imagens/cena/m-cadeira-01.webp" media="not (min-aspect-ratio: 4/5)" fetchpriority="high">
+    <link rel="preload" as="image" href="/imagens/abertura/cadeira-01.webp" media="(min-aspect-ratio: 4/5)" fetchpriority="high">
+    <link rel="preload" as="image" href="/imagens/abertura/m-cadeira-01.webp" media="not (min-aspect-ratio: 4/5)" fetchpriority="high">
     <link rel="stylesheet" href="/css/base.css">
     <link rel="stylesheet" href="/css/site.css">
     <script type="module" src="/js/topo.js"></script>
@@ -21,7 +21,7 @@
 <body class="inicio">
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
     <header class="topo escuro no-filme">
-        <a class="logo" href="/" aria-label="BarberFlow, página inicial"><svg viewBox="0 0 561.48 88.06" aria-hidden="true"><use href="/imagens/marca.svg#logo"/></svg></a>
+        <a class="logo" href="/" aria-label="BarberFlow, página inicial"><svg viewBox="0 0 561.48 88.06" aria-hidden="true"><use href="/imagens/logo.svg#logo"/></svg></a>
         <nav aria-label="Principal">
             <a href="/#servicos">Serviços</a>
             <a href="/#planos">Planos</a>
@@ -33,8 +33,8 @@
         <section class="filme escuro" id="filme" aria-label="Abertura">
             <div class="palco">
                 <picture>
-                    <source srcset="/imagens/cena/cadeira-01.webp" media="(min-aspect-ratio: 4/5)">
-                    <img class="palco-foto" src="/imagens/cena/m-cadeira-01.webp" width="540" height="960" fetchpriority="high"
+                    <source srcset="/imagens/abertura/cadeira-01.webp" media="(min-aspect-ratio: 4/5)">
+                    <img class="palco-foto" src="/imagens/abertura/m-cadeira-01.webp" width="540" height="960" fetchpriority="high"
                         alt="Cadeira de barbeiro em couro caramelo, vazia, dentro da barbearia">
                 </picture>
                 <div class="palco-veu"></div>
@@ -72,7 +72,7 @@
 
         <section class="planos escuro" id="planos" hidden>
             <div class="planos-video" data-entra="corte">
-                <video src="/videos/poste.mp4" poster="/imagens/fotos/poste.webp" width="960" height="540" muted loop playsinline preload="none" aria-hidden="true"></video>
+                <video src="/videos/poste.mp4" poster="/imagens/galeria/poste.webp" width="960" height="540" muted loop playsinline preload="none" aria-hidden="true"></video>
             </div>
             <div class="planos-texto">
                 <h2 class="titulo" data-entra="titulo">Cabelo em dia<br>o mês inteiro.</h2>
@@ -87,7 +87,7 @@
 
         <section class="casa" id="horarios">
             <figure class="casa-foto" data-entra="corte">
-                <img src="/imagens/fotos/sala-1600.webp" srcset="/imagens/fotos/sala-900.webp 900w, /imagens/fotos/sala-1600.webp 1600w"
+                <img src="/imagens/galeria/sala-1600.webp" srcset="/imagens/galeria/sala-900.webp 900w, /imagens/galeria/sala-1600.webp 1600w"
                     sizes="(min-width: 60rem) 58vw, 100vw" width="1600" height="900" loading="lazy"
                     alt="Barbeiro cuida da barba de um cliente deitado na cadeira, sob lâmpadas penduradas">
             </figure>
@@ -121,7 +121,7 @@
         </section>
 
         <section class="final escuro">
-            <img src="/imagens/fotos/cadeira-1600.webp" srcset="/imagens/fotos/cadeira-900.webp 900w, /imagens/fotos/cadeira-1600.webp 1600w" sizes="100vw" width="1600" height="900" loading="lazy" alt="">
+            <img src="/imagens/galeria/cadeira-1600.webp" srcset="/imagens/galeria/cadeira-900.webp 900w, /imagens/galeria/cadeira-1600.webp 1600w" sizes="100vw" width="1600" height="900" loading="lazy" alt="">
             <div>
                 <p class="titulo" data-entra="titulo">Senta aí.</p>
                 <a class="botao grande" href="/agendar">Escolher meu horário</a>
@@ -138,7 +138,7 @@
                 <a href="/meus-agendamentos">Meus horários</a>
             </nav>
         </div>
-        <svg class="rodape-nome" viewBox="0 0 458.78 86" aria-hidden="true"><use href="/imagens/marca.svg#nome"/></svg>
+        <svg class="rodape-nome" viewBox="0 0 458.78 86" aria-hidden="true"><use href="/imagens/logo.svg#nome"/></svg>
     </footer>
 </body>
 </html>
