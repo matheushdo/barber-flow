@@ -1,40 +1,37 @@
-const { pool } = require("../database/conexao");
-const { limitesDoMes } = require("../services/datas");
+import { banco } from "../database/conexao.js";
+import { limitesDoMes } from "../services/datas.js";
 
-// Filtra por intervalo de datas, e não MONTH()/YEAR(), para aproveitar o índice.
-async function totais({ inicio, fim }) {
-    const [[linha]] = await pool.query(
-        `SELECT COALESCE(SUM(IF(status = 'realizado', preco, 0)), 0) AS faturamento,
-                COUNT(IF(status = 'realizado', 1, NULL)) AS realizados,
-                COUNT(IF(status = 'cancelado', 1, NULL)) AS cancelados,
-                COUNT(IF(status IN ('pendente', 'confirmado'), 1, NULL)) AS em_aberto
+// Filtra por intervalo de datas, e não por mês e ano extraídos da data, para aproveitar o índice.
+function totais({ inicio, fim }) {
+    return banco.um(
+        `SELECT COALESCE(ROUND(SUM(preco) FILTER (WHERE status = 'realizado'), 2), 0) AS faturamento,
+                COUNT(*) FILTER (WHERE status = 'realizado') AS realizados,
+                COUNT(*) FILTER (WHERE status = 'cancelado') AS cancelados,
+                COUNT(*) FILTER (WHERE status IN ('pendente', 'confirmado')) AS em_aberto
          FROM agendamentos WHERE data >= ? AND data < ?`,
-        [inicio, fim]
+        inicio, fim
     );
-    return linha;
 }
 
-exports.resumo = async (req, res) => {
+export function resumo(req, res) {
     const periodo = limitesDoMes(req.dados.mes);
-    const intervalo = [periodo.inicio, periodo.fim];
+    const { inicio, fim } = periodo;
 
-    const [atual, anterior, [porDia], [porServico]] = await Promise.all([
-        totais(periodo),
-        totais(limitesDoMes(req.dados.mes, -1)),
-        pool.query(
-            `SELECT data, SUM(preco) AS faturamento, COUNT(*) AS atendimentos
+    res.json({
+        atual: totais(periodo),
+        anterior: totais(limitesDoMes(req.dados.mes, -1)),
+        por_dia: banco.todos(
+            `SELECT data, ROUND(SUM(preco), 2) AS faturamento, COUNT(*) AS atendimentos
              FROM agendamentos WHERE status = 'realizado' AND data >= ? AND data < ?
              GROUP BY data ORDER BY data`,
-            intervalo
+            inicio, fim
         ),
-        pool.query(
-            `SELECT s.nome, COUNT(*) AS atendimentos, SUM(a.preco) AS faturamento
+        por_servico: banco.todos(
+            `SELECT s.nome, COUNT(*) AS atendimentos, ROUND(SUM(a.preco), 2) AS faturamento
              FROM agendamentos a JOIN servicos s ON s.id = a.servico_id
              WHERE a.status = 'realizado' AND a.data >= ? AND a.data < ?
              GROUP BY s.id ORDER BY faturamento DESC, s.nome`,
-            intervalo
+            inicio, fim
         )
-    ]);
-
-    res.json({ atual, anterior, por_dia: porDia, por_servico: porServico });
-};
+    });
+}

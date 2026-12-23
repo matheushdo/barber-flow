@@ -21,39 +21,41 @@ Agenda online e painel de gestão para barbearia. O cliente escolhe o serviço, 
 
 ## Tecnologias
 
-Node.js, Express 5 e MySQL 8 no backend. HTML, CSS e JavaScript puro (módulos ES) no frontend, sem etapa de build. O próprio Express serve o site e a API.
+Express 5 e SQLite no backend, rodando em um Worker do Cloudflare com Durable Object. HTML, CSS e JavaScript puro (módulos ES) no frontend, sem etapa de build. Cabe no plano gratuito.
+
+A API inteira roda dentro de um único Durable Object, ao lado do banco. Conferir um horário e gravar a reserva acontecem sem outro pedido no meio, então dois clientes não ficam com o mesmo horário.
 
 ## Como rodar
 
-Requisitos: Node.js 20.12 ou mais novo e MySQL 8.
+Requisito: Node.js 22.13 ou mais novo. Não é preciso instalar banco de dados.
 
 ```bash
 cd backend
 npm install
-cp .env.example .env      # preencha os dados do banco e o JWT_SECRET
-npm run migrar            # cria ou atualiza as tabelas
-npm run semear            # opcional: serviços e horários de exemplo
+cp .env.example .dev.vars      # preencha os três primeiros valores
 npm run dev
 ```
 
-O banco indicado em `DB_NAME` precisa existir (`CREATE DATABASE barber_flow CHARACTER SET utf8mb4;`). Depois abra <http://localhost:3000>.
+O terminal mostra o endereço. No primeiro acesso o banco é criado com serviços, horários, clientes fictícios e a conta de administrador definida em `ADMIN_EMAIL` e `ADMIN_SENHA`. Para recomeçar do zero, apague `backend/.cloudflare/state`.
 
-Para criar o primeiro administrador, cadastre-se pelo site e rode:
-
-```bash
-npm run tornar-admin -- email@exemplo.com
-```
-
-### Atualizando da versão 1
-
-Faça um backup antes de migrar:
+## Publicação
 
 ```bash
-mysqldump -u root -p barber_flow > backup.sql
-npm run migrar
+cd backend
+npx cf auth login
+cp .env.example .env.producao  # valores diferentes dos locais
+npm run publicar
 ```
 
-A migração mantém contas, serviços e agendamentos. Os registros da tabela `clientes` são copiados para `usuarios`, sem login, e a tabela original permanece como estava. Depois de migrado, o banco não aceita novos agendamentos feitos pela versão 1.
+Antes de usar com clientes de verdade:
+
+- retire `DADOS_DEMO` de `cloudflare.config.ts` antes da primeira publicação, para o banco nascer sem clientes fictícios;
+- retire `X-Robots-Tag` de `frontend/_headers`, para o site aparecer nas buscas;
+- configure `EMAIL_USER` e `EMAIL_PASS`; sem eles, a troca de senha por e-mail fica desligada.
+
+`ADMIN_EMAIL` e `ADMIN_SENHA` só valem enquanto não existir nenhum administrador.
+
+A versão 2, com MySQL, está na branch `reformulacao`. Não há importação automática dos dados dela.
 
 ## Testes
 
@@ -61,25 +63,26 @@ A migração mantém contas, serviços e agendamentos. Os registros da tabela `c
 npm test
 ```
 
-Os testes sobem a API contra bancos temporários (`barber_flow_teste_*`), criados e apagados por eles. O usuário do MySQL precisa de permissão para criar bancos.
+Os testes sobem a API contra um SQLite na memória, com as mesmas migrações e consultas da versão publicada.
 
 ## Estrutura
 
 ```text
 backend
-├── app.js                 Express: segurança, arquivos do site e API
-├── server.js              inicialização
+├── worker.js              entrada no Cloudflare: site, API e Durable Object
+├── cloudflare.config.ts   nome, variáveis e recursos do Worker
+├── app.js                 Express: segurança e rotas da API
 ├── config/                variáveis de ambiente
 ├── controllers/           regras de cada recurso
-├── database/              conexão, migrações e comando de migração
+├── database/              conexão, migrações e dados iniciais
 ├── middleware/            sessão, validação, limites e erros
 ├── routes/                rotas e formato dos dados aceitos
-├── scripts/               semear e tornar-admin
-├── services/              disponibilidade, datas e e-mail
+├── services/              disponibilidade, datas, senhas e e-mail
 └── test/
 frontend
 ├── *.html                 páginas do site
 ├── admin/                 painel
+├── _headers               cabeçalhos de segurança e cache
 ├── css/  js/  fontes/  imagens/
 ```
 
@@ -107,7 +110,3 @@ Todas as rotas começam com `/api`. A sessão fica em um cookie `HttpOnly`.
 | PUT | `/agendamentos/:id/status` | equipe |
 | GET, POST, PUT, DELETE | `/clientes`, `/clientes/:id` | equipe |
 | GET | `/painel/resumo?mes=2026-12` | equipe |
-
-## Publicação
-
-Defina `NODE_ENV=production`, use HTTPS (o cookie de sessão exige) e, se houver um proxy na frente, `PROXIES=1`.

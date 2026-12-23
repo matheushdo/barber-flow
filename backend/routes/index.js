@@ -1,13 +1,13 @@
-const express = require("express");
-const { autenticar, exigirAdmin } = require("../middleware/autenticacao");
-const { criarLimites } = require("../middleware/limites");
-const { validar, z, campos } = require("../middleware/validar");
-const agenda = require("../controllers/agendaController");
-const agendamentos = require("../controllers/agendamentosController");
-const clientes = require("../controllers/clientesController");
-const painel = require("../controllers/painelController");
-const servicos = require("../controllers/servicosController");
-const usuarios = require("../controllers/usuariosController");
+import express from "express";
+import { autenticar, exigirAdmin } from "../middleware/autenticacao.js";
+import { criarLimites } from "../middleware/limites.js";
+import { validar, z, campos } from "../middleware/validar.js";
+import * as agenda from "../controllers/agendaController.js";
+import * as agendamentos from "../controllers/agendamentosController.js";
+import * as clientes from "../controllers/clientesController.js";
+import * as painel from "../controllers/painelController.js";
+import * as servicos from "../controllers/servicosController.js";
+import * as usuarios from "../controllers/usuariosController.js";
 
 const porId = z.object({ id: campos.id() });
 
@@ -58,7 +58,7 @@ const intervaloDeDatas = z.object({ de: campos.data, ate: campos.data })
         error: "Consulte no máximo 45 dias por vez."
     });
 
-function criarRotas() {
+export function criarRotas() {
     const rotas = express.Router();
     const limites = criarLimites();
     const admin = [autenticar, exigirAdmin];
@@ -162,4 +162,3 @@ function criarRotas() {
     return rotas;
 }
 
-module.exports = { criarRotas };

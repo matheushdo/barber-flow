@@ -1,6 +1,7 @@
-const test = require("node:test");
-const assert = require("node:assert/strict");
-const { preparar, limpar, pedir, contas, emails, pool, SENHA } = require("./apoio/ajuda");
+import test from "node:test";
+import assert from "node:assert/strict";
+import { preparar, limpar, pedir, contas, emails, banco, SENHA } from "./apoio/ajuda.js";
+import { correio } from "../services/email.js";
 
 test.before(preparar);
 test.after(limpar);
@@ -32,7 +33,7 @@ test("cadastro valida os dados, inicia a sessão e recusa e-mail repetido", asyn
 });
 
 test("login recusa senha errada, conta inexistente e cliente sem senha com a mesma mensagem", async () => {
-    await pool.query("INSERT INTO usuarios (nome, email) VALUES ('Sem Senha', 'semsenha@teste.com')");
+    banco.todos("INSERT INTO usuarios (nome, nome_busca, email) VALUES ('Sem Senha', 'sem senha', 'semsenha@teste.com')");
     const respostas = await Promise.all([
         entrar("ana@teste.com", "errada"),
         entrar("ninguem@teste.com", "errada"),
@@ -89,4 +90,9 @@ test("muitas senhas erradas bloqueiam novas tentativas", async () => {
     let ultima;
     for (let i = 0; i < 11; i += 1) ultima = await entrar("ana@teste.com", "errada");
     assert.equal(ultima.status, 429);
+});
+
+test("troca de senha avisa quando o envio de e-mail está desligado", async () => {
+    correio.disponivel = () => false;
+    assert.equal((await pedir("POST", "/api/usuarios/esqueci-senha", { email: "ana@teste.com" })).status, 503);
 });

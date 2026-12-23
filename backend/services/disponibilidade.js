@@ -1,11 +1,12 @@
-const { diasDeAntecedencia } = require("../config/ambiente");
-const { agora, paraData, paraHorario, paraMinutos, somarDias } = require("./datas");
+import { ambiente } from "../config/ambiente.js";
+import { banco } from "../database/conexao.js";
+import { agora, paraData, paraHorario, paraMinutos, somarDias } from "./datas.js";
 
 const INTERVALO = 15;
 
 // Horários de início em que `duracao` minutos cabem inteiros dentro de um
 // período de funcionamento, sem encostar em nada que já esteja ocupado.
-function calcularLivres({ periodos, ocupados, duracao, aPartirDe = 0 }) {
+export function calcularLivres({ periodos, ocupados, duracao, aPartirDe = 0 }) {
     const livres = [];
 
     for (const periodo of periodos) {
@@ -25,22 +26,22 @@ function calcularLivres({ periodos, ocupados, duracao, aPartirDe = 0 }) {
 const intervalo = (inicio, fim) => ({ inicio: paraMinutos(inicio), fim: paraMinutos(fim) });
 
 // Horários livres de cada dia entre `de` e `ate`, com três consultas no total.
-async function buscarLivres(conexao, { de, ate, duracao, ignorarAgendamento = 0 }) {
+export function buscarLivres({ de, ate, duracao, ignorarAgendamento = 0 }) {
     const { data: hoje, minutos } = agora();
-    const limite = somarDias(hoje, diasDeAntecedencia);
+    const limite = somarDias(hoje, ambiente.diasDeAntecedencia);
 
-    const [horarios] = await conexao.query(
-        "SELECT dia_semana, hora_inicio, hora_fim FROM horarios_funcionamento WHERE ativo = 1 ORDER BY hora_inicio"
+    const horarios = banco.todos(
+        "SELECT dia_semana, hora_inicio, hora_fim FROM horarios_funcionamento ORDER BY hora_inicio"
     );
-    const [agendamentos] = await conexao.query(
+    const agendamentos = banco.todos(
         `SELECT data, horario, duracao FROM agendamentos
          WHERE data BETWEEN ? AND ? AND status <> 'cancelado' AND id <> ?`,
-        [de, ate, ignorarAgendamento]
+        de, ate, ignorarAgendamento
     );
-    const [bloqueios] = await conexao.query(
+    const bloqueios = banco.todos(
         `SELECT data_inicio, data_fim, dia_inteiro, hora_inicio, hora_fim FROM bloqueios_agenda
-         WHERE ativo = 1 AND data_inicio <= ? AND data_fim >= ?`,
-        [ate, de]
+         WHERE data_inicio <= ? AND data_fim >= ?`,
+        ate, de
     );
 
     const dias = [];
@@ -80,5 +81,3 @@ async function buscarLivres(conexao, { de, ate, duracao, ignorarAgendamento = 0 
 
     return dias;
 }
-
-module.exports = { calcularLivres, buscarLivres };

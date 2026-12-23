@@ -1,30 +1,30 @@
 {
-  "name": "barber-flow",
-  "version": "2.0.0",
+  "name": "barberflow",
+  "version": "3.0.0",
   "private": true,
+  "type": "module",
   "description": "Agenda online e gestão para barbearia",
-  "main": "server.js",
+  "main": "worker.js",
   "engines": {
-    "node": ">=20.12"
+    "node": ">=22.13"
   },
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
-    "migrar": "node database/migrar.js",
-    "semear": "node scripts/semear.js",
-    "tornar-admin": "node scripts/tornar-admin.js",
-    "test": "node --test \"test/*.test.js\""
+    "dev": "cf dev",
+    "build": "cf build",
+    "publicar": "cf deploy --secrets-file .env.producao",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.js\""
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
-    "compression": "^1.8.2",
-    "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "express-rate-limit": "^8.7.6",
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
-    "mysql2": "^3.27.0",
     "nodemailer": "^11.1.0",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.3",
+    "cf": "^1.3.0",
+    "vite": "^8.4.5"
   }
 }

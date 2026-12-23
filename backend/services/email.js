@@ -1,19 +1,23 @@
-const nodemailer = require("nodemailer");
-const { email } = require("../config/ambiente");
+import { ambiente } from "../config/ambiente.js";
 
-let transporte;
+// Trocável nos testes, que não enviam e-mail de verdade.
+export const correio = {
+    disponivel: () => Boolean(ambiente.email.usuario && ambiente.email.senha),
+    enviarCodigo
+};
 
-function obterTransporte() {
-    transporte ??= nodemailer.createTransport({
-        service: "gmail",
-        auth: { user: email.usuario, pass: email.senha }
-    });
-    return transporte;
+async function criarTransporte() {
+    // Carregado só no uso: a maioria dos pedidos não envia e-mail.
+    const { default: nodemailer } = await import("nodemailer");
+    const { usuario, senha } = ambiente.email;
+    return nodemailer.createTransport({ service: "gmail", auth: { user: usuario, pass: senha } });
 }
 
-function enviarCodigo(destinatario, codigo) {
-    return obterTransporte().sendMail({
-        from: `"Barbearia Black Blue" <${email.usuario}>`,
+async function enviarCodigo(destinatario, codigo) {
+    const transporte = await criarTransporte();
+
+    return transporte.sendMail({
+        from: `"Barbearia Black Blue" <${ambiente.email.usuario}>`,
         to: destinatario,
         subject: `${codigo} é o seu código para trocar a senha`,
         text: `Seu código é ${codigo}. Ele vale por 15 minutos.\n\n`
@@ -34,5 +38,3 @@ function enviarCodigo(destinatario, codigo) {
             </div>`
     });
 }
-
-module.exports = { enviarCodigo };

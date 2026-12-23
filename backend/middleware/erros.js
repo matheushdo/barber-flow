@@ -1,16 +1,16 @@
-class ErroHttp extends Error {
+export class ErroHttp extends Error {
     constructor(status, mensagem) {
         super(mensagem);
         this.status = status;
     }
 }
 
-function rotaNaoEncontrada(req, res) {
+export function rotaNaoEncontrada(req, res) {
     res.status(404).json({ erro: "Rota não encontrada." });
 }
 
 // eslint-disable-next-line no-unused-vars -- o Express reconhece o tratador pelos quatro parâmetros
-function tratarErros(erro, req, res, next) {
+export function tratarErros(erro, req, res, next) {
     if (erro instanceof ErroHttp) {
         return res.status(erro.status).json({ erro: erro.message });
     }
@@ -24,4 +24,3 @@ function tratarErros(erro, req, res, next) {
     res.status(500).json({ erro: "Algo deu errado por aqui. Tente de novo em instantes." });
 }
 
-module.exports = { ErroHttp, rotaNaoEncontrada, tratarErros };

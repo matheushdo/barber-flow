@@ -1,12 +1,6 @@
-const test = require("node:test");
-const assert = require("node:assert/strict");
-
-process.env.DB_HOST ||= "x";
-process.env.DB_USER ||= "x";
-process.env.DB_NAME ||= "x";
-process.env.JWT_SECRET ||= "x";
-
-const { calcularLivres } = require("../services/disponibilidade");
+import test from "node:test";
+import assert from "node:assert/strict";
+import { calcularLivres } from "../services/disponibilidade.js";
 
 const manha = { inicio: 9 * 60, fim: 11 * 60 };
 

@@ -1,8 +1,8 @@
-const { z } = require("zod");
-const { ErroHttp } = require("./erros");
+import { z } from "zod";
+import { ErroHttp } from "./erros.js";
 
 // Valida params, query e body; o resultado limpo fica em req.dados.
-function validar(formatos) {
+export function validar(formatos) {
     return (req, res, next) => {
         req.dados = {};
 
@@ -52,4 +52,5 @@ const senha = z.string({ error: "Informe a senha." })
     .min(8, { error: "A senha precisa ter pelo menos 8 caracteres." })
     .refine((valor) => Buffer.byteLength(valor) <= 72, { error: "Essa senha é longa demais." });
 
-module.exports = { validar, z, campos: { id, data, mes, horario, nome, email, telefone, senha } };
+export { z };
+export const campos = { id, data, mes, horario, nome, email, telefone, senha };

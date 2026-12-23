@@ -1,77 +1,73 @@
-const crypto = require("node:crypto");
-const bcrypt = require("bcryptjs");
-const { pool, transacao } = require("../database/conexao");
-const { segredoJwt } = require("../config/ambiente");
-const { ErroHttp } = require("../middleware/erros");
-const { iniciarSessao, encerrarSessao, identificar } = require("../middleware/autenticacao");
-const servicoEmail = require("../services/email");
+import crypto from "node:crypto";
+import { ambiente } from "../config/ambiente.js";
+import { banco, violou } from "../database/conexao.js";
+import { iniciarSessao, encerrarSessao, identificar } from "../middleware/autenticacao.js";
+import { ErroHttp } from "../middleware/erros.js";
+import { correio } from "../services/email.js";
+import { conferirSenha, gerarHash } from "../services/senhas.js";
+import { paraBusca } from "../services/textos.js";
 
-const CUSTO = 12;
 const MAX_TENTATIVAS = 5;
 const VALIDADE_CODIGO = 15 * 60 * 1000;
 
-// Comparado quando o e-mail não existe, para o tempo de resposta não revelar isso.
-const HASH_FALSO = bcrypt.hashSync(crypto.randomUUID(), CUSTO);
-
 const hashDoCodigo = (usuarioId, codigo) => crypto
-    .createHmac("sha256", segredoJwt)
+    .createHmac("sha256", ambiente.segredoJwt)
     .update(`${usuarioId}:${codigo}`)
     .digest("hex");
 
 const publico = ({ id, nome, email, telefone, tipo }) => ({ id, nome, email, telefone, tipo });
 
-exports.criar = async (req, res) => {
+export async function criar(req, res) {
     const { nome, email, telefone, senha } = req.dados;
-    const senhaHash = await bcrypt.hash(senha, CUSTO);
+    const hash = await gerarHash(senha);
+    let id;
 
     try {
-        const [{ insertId }] = await pool.query(
-            "INSERT INTO usuarios (nome, email, telefone, senha) VALUES (?, ?, ?, ?)",
-            [nome, email, telefone, senhaHash]
-        );
-        const usuario = { id: insertId, nome, email, telefone, tipo: "cliente", versao_sessao: 0 };
-
-        iniciarSessao(res, usuario);
-        res.status(201).json(publico(usuario));
+        ({ id } = banco.um(
+            `INSERT INTO usuarios (nome, nome_busca, email, telefone, senha)
+             VALUES (?, ?, ?, ?, ?) RETURNING id`,
+            nome, paraBusca(nome), email, telefone, hash
+        ));
     } catch (erro) {
-        if (erro.code === "ER_DUP_ENTRY") {
+        if (violou(erro, "UNIQUE")) {
             throw new ErroHttp(409, "Já existe uma conta com este e-mail.");
         }
         throw erro;
     }
-};
 
-exports.entrar = async (req, res) => {
+    const usuario = { id, nome, email, telefone, tipo: "cliente", versao_sessao: 0 };
+    iniciarSessao(res, usuario);
+    res.status(201).json(publico(usuario));
+}
+
+export async function entrar(req, res) {
     const { email, senha } = req.dados;
-    const [[usuario]] = await pool.query(
+    const usuario = banco.um(
         "SELECT id, nome, email, telefone, tipo, senha, versao_sessao FROM usuarios WHERE email = ?",
-        [email]
+        email
     );
-    const senhaCorreta = await bcrypt.compare(senha, usuario?.senha || HASH_FALSO);
 
-    if (!usuario?.senha || !senhaCorreta) {
+    if (!await conferirSenha(senha, usuario?.senha)) {
         throw new ErroHttp(401, "E-mail ou senha incorretos.");
     }
 
+    req.devolverTentativa();
     iniciarSessao(res, usuario);
     res.json(publico(usuario));
-};
+}
 
-exports.sair = (req, res) => {
+export function sair(req, res) {
     encerrarSessao(res);
     res.status(204).end();
-};
+}
 
 // Responde null, e não 401, porque as páginas públicas também consultam a sessão.
-exports.eu = async (req, res) => {
-    res.json(await identificar(req));
-};
+export function eu(req, res) {
+    res.json(identificar(req));
+}
 
-async function gerarCodigo(email) {
-    const [[usuario]] = await pool.query(
-        "SELECT id, email FROM usuarios WHERE email = ? AND senha IS NOT NULL",
-        [email]
-    );
+async function enviarNovoCodigo(email) {
+    const usuario = banco.um("SELECT id, email FROM usuarios WHERE email = ? AND senha IS NOT NULL", email);
 
     if (!usuario) {
         return;
@@ -79,67 +75,59 @@ async function gerarCodigo(email) {
 
     const codigo = String(crypto.randomInt(100000, 1000000));
 
-    await transacao(async (conexao) => {
-        await conexao.query("DELETE FROM recuperacao_senha WHERE usuario_id = ?", [usuario.id]);
-        await conexao.query(
-            "INSERT INTO recuperacao_senha (usuario_id, token, expiracao) VALUES (?, ?, ?)",
-            [usuario.id, hashDoCodigo(usuario.id, codigo), new Date(Date.now() + VALIDADE_CODIGO)]
-        );
-    });
+    banco.todos(
+        "INSERT OR REPLACE INTO recuperacao_senha (usuario_id, token, expiracao) VALUES (?, ?, ?)",
+        usuario.id, hashDoCodigo(usuario.id, codigo), Date.now() + VALIDADE_CODIGO
+    );
 
-    await servicoEmail.enviarCodigo(usuario.email, codigo);
+    await correio.enviarCodigo(usuario.email, codigo);
 }
 
 // Responde antes de enviar: nem o texto nem o tempo indicam se o e-mail existe.
-exports.esqueciSenha = (req, res) => {
-    gerarCodigo(req.dados.email).catch((erro) => {
+export function esqueciSenha(req, res) {
+    if (!correio.disponivel()) {
+        throw new ErroHttp(503, "A troca de senha por e-mail está desligada. Fale com a barbearia.");
+    }
+
+    enviarNovoCodigo(req.dados.email).catch((erro) => {
         console.error("Falha ao enviar o código de recuperação:", erro.message);
     });
 
     res.json({ mensagem: "Se houver uma conta com este e-mail, o código chega em instantes." });
-};
+}
 
-exports.redefinirSenha = async (req, res) => {
+export async function redefinirSenha(req, res) {
     const { email, codigo, senha } = req.dados;
-    const [[pedido]] = await pool.query(
-        `SELECT r.id, r.usuario_id, r.token FROM recuperacao_senha r
+    const pedido = banco.um(
+        `SELECT r.usuario_id, r.token, r.tentativas FROM recuperacao_senha r
          JOIN usuarios u ON u.id = r.usuario_id
          WHERE u.email = ? AND r.expiracao > ?`,
-        [email, new Date()]
+        email, Date.now()
     );
 
     if (!pedido) {
         throw new ErroHttp(400, "Código incorreto ou vencido. Peça um novo código.");
     }
 
-    // Conta a tentativa antes de comparar, para que pedidos simultâneos não furem o limite.
-    const [contagem] = await pool.query(
-        "UPDATE recuperacao_senha SET tentativas = tentativas + 1 WHERE id = ? AND tentativas < ?",
-        [pedido.id, MAX_TENTATIVAS]
-    );
-
-    if (contagem.affectedRows === 0) {
+    if (pedido.tentativas >= MAX_TENTATIVAS) {
         throw new ErroHttp(429, "Tentativas esgotadas. Peça um novo código.");
     }
 
     if (pedido.token !== hashDoCodigo(pedido.usuario_id, codigo)) {
+        banco.todos(
+            "UPDATE recuperacao_senha SET tentativas = tentativas + 1 WHERE usuario_id = ?",
+            pedido.usuario_id
+        );
         throw new ErroHttp(400, "Código incorreto ou vencido. Peça um novo código.");
     }
 
-    const senhaHash = await bcrypt.hash(senha, CUSTO);
+    // Apagado antes do hash, que é assíncrono: o mesmo código não serve a dois pedidos.
+    banco.todos("DELETE FROM recuperacao_senha WHERE usuario_id = ?", pedido.usuario_id);
 
-    await transacao(async (conexao) => {
-        const [uso] = await conexao.query("DELETE FROM recuperacao_senha WHERE id = ?", [pedido.id]);
-
-        if (uso.affectedRows === 0) {
-            throw new ErroHttp(400, "Este código já foi usado. Peça um novo código.");
-        }
-
-        await conexao.query(
-            "UPDATE usuarios SET senha = ?, versao_sessao = versao_sessao + 1 WHERE id = ?",
-            [senhaHash, pedido.usuario_id]
-        );
-    });
+    banco.todos(
+        "UPDATE usuarios SET senha = ?, versao_sessao = versao_sessao + 1 WHERE id = ?",
+        await gerarHash(senha), pedido.usuario_id
+    );
 
     res.json({ mensagem: "Senha alterada. Entre com a nova senha." });
-};
+}

@@ -1,14 +1,12 @@
-const { pool, transacao } = require("../database/conexao");
-const { ErroHttp } = require("../middleware/erros");
-const { buscarLivres } = require("../services/disponibilidade");
-const { agora, limitesDoMes, somarDias } = require("../services/datas");
+import { banco } from "../database/conexao.js";
+import { ErroHttp } from "../middleware/erros.js";
+import { buscarLivres } from "../services/disponibilidade.js";
+import { agora, limitesDoMes, somarDias } from "../services/datas.js";
 
-const curto = (horario) => horario.slice(0, 5);
-
-async function buscarDuracao(servicoId) {
-    const [[servico]] = await pool.query(
+function buscarDuracao(servicoId) {
+    const servico = banco.um(
         "SELECT duracao FROM servicos WHERE id = ? AND ativo = 1",
-        [servicoId]
+        servicoId
     );
 
     if (!servico) {
@@ -18,21 +16,21 @@ async function buscarDuracao(servicoId) {
     return servico.duracao;
 }
 
-exports.listarFuncionamento = async (req, res) => {
-    const [linhas] = await pool.query(
+export function listarFuncionamento(req, res) {
+    const linhas = banco.todos(
         `SELECT dia_semana, hora_inicio, hora_fim FROM horarios_funcionamento
-         WHERE ativo = 1 ORDER BY dia_semana, hora_inicio`
+         ORDER BY dia_semana, hora_inicio`
     );
 
     res.json(Array.from({ length: 7 }, (_, dia) => ({
         dia,
         periodos: linhas
             .filter((linha) => linha.dia_semana === dia)
-            .map((linha) => ({ inicio: curto(linha.hora_inicio), fim: curto(linha.hora_fim) }))
+            .map((linha) => ({ inicio: linha.hora_inicio, fim: linha.hora_fim }))
     })));
-};
+}
 
-exports.salvarFuncionamento = async (req, res) => {
+export function salvarFuncionamento(req, res) {
     const { dia, periodos } = req.dados;
     const ordenados = [...periodos].sort((a, b) => a.inicio.localeCompare(b.inicio));
 
@@ -40,95 +38,86 @@ exports.salvarFuncionamento = async (req, res) => {
         throw new ErroHttp(400, "Os períodos do mesmo dia não podem se sobrepor.");
     }
 
-    await transacao(async (conexao) => {
-        await conexao.query("DELETE FROM horarios_funcionamento WHERE dia_semana = ?", [dia]);
+    banco.transacao(() => {
+        banco.todos("DELETE FROM horarios_funcionamento WHERE dia_semana = ?", dia);
 
-        if (ordenados.length > 0) {
-            await conexao.query(
-                "INSERT INTO horarios_funcionamento (dia_semana, hora_inicio, hora_fim) VALUES ?",
-                [ordenados.map((periodo) => [dia, periodo.inicio, periodo.fim])]
+        for (const { inicio, fim } of ordenados) {
+            banco.todos(
+                "INSERT INTO horarios_funcionamento (dia_semana, hora_inicio, hora_fim) VALUES (?, ?, ?)",
+                dia, inicio, fim
             );
         }
     });
 
     res.status(204).end();
-};
+}
 
 // Horários livres de todos os dias do mês, para pintar o calendário de uma vez.
-exports.listarDisponiveis = async (req, res) => {
+export function listarDisponiveis(req, res) {
     const { mes, servico } = req.dados;
     const { inicio, fim } = limitesDoMes(mes);
-    const dias = await buscarLivres(pool, {
+    const dias = buscarLivres({
         de: inicio,
         ate: somarDias(fim, -1),
-        duracao: await buscarDuracao(servico)
+        duracao: buscarDuracao(servico)
     });
 
     res.json(dias.filter((dia) => dia.horarios.length > 0));
-};
+}
 
 // Primeiro horário livre das próximas duas semanas, mostrado na página inicial.
-exports.proximoLivre = async (req, res) => {
-    const [[{ duracao }]] = await pool.query(
-        "SELECT MIN(duracao) AS duracao FROM servicos WHERE ativo = 1"
-    );
+export function proximoLivre(req, res) {
+    const { duracao } = banco.um("SELECT MIN(duracao) AS duracao FROM servicos WHERE ativo = 1");
 
     if (!duracao) {
         return res.json(null);
     }
 
     const { data } = agora();
-    const dias = await buscarLivres(pool, { de: data, ate: somarDias(data, 14), duracao });
+    const dias = buscarLivres({ de: data, ate: somarDias(data, 14), duracao });
     const dia = dias.find((item) => item.horarios.length > 0);
 
     res.json(dia ? { data: dia.data, horario: dia.horarios[0] } : null);
-};
+}
 
-exports.listarBloqueios = async (req, res) => {
+export function listarBloqueios(req, res) {
     const de = req.dados.de || agora().data;
-    const [bloqueios] = await pool.query(
+    const bloqueios = banco.todos(
         `SELECT id, tipo, data_inicio, data_fim, dia_inteiro, hora_inicio, hora_fim, motivo
-         FROM bloqueios_agenda WHERE ativo = 1 AND data_fim >= ? ORDER BY data_inicio, hora_inicio`,
-        [de]
+         FROM bloqueios_agenda WHERE data_fim >= ? ORDER BY data_inicio, hora_inicio`,
+        de
     );
 
-    res.json(bloqueios.map((item) => ({
-        ...item,
-        dia_inteiro: Boolean(item.dia_inteiro),
-        hora_inicio: item.hora_inicio && curto(item.hora_inicio),
-        hora_fim: item.hora_fim && curto(item.hora_fim)
-    })));
-};
+    res.json(bloqueios.map((item) => ({ ...item, dia_inteiro: Boolean(item.dia_inteiro) })));
+}
 
-exports.criarBloqueio = async (req, res) => {
+export function criarBloqueio(req, res) {
     const { tipo, data_inicio, data_fim, dia_inteiro, motivo } = req.dados;
     const horaInicio = dia_inteiro ? null : req.dados.hora_inicio;
     const horaFim = dia_inteiro ? null : req.dados.hora_fim;
 
-    const [{ insertId }] = await pool.query(
+    const { id } = banco.um(
         `INSERT INTO bloqueios_agenda
             (tipo, data_inicio, data_fim, dia_inteiro, hora_inicio, hora_fim, motivo)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [tipo, data_inicio, data_fim, dia_inteiro, horaInicio, horaFim, motivo]
+         VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+        tipo, data_inicio, data_fim, dia_inteiro, horaInicio, horaFim, motivo
     );
 
     // O bloqueio não cancela ninguém: avisa quantos clientes já estavam marcados.
-    const [[{ afetados }]] = await pool.query(
+    const { afetados } = banco.um(
         `SELECT COUNT(*) AS afetados FROM agendamentos
          WHERE data BETWEEN ? AND ? AND status IN ('pendente', 'confirmado')
-           AND (? OR (horario < ? AND ADDTIME(horario, SEC_TO_TIME(duracao * 60)) > ?))`,
-        [data_inicio, data_fim, dia_inteiro, horaFim, horaInicio]
+           AND (? OR (horario < ? AND time(horario, '+' || duracao || ' minutes') > time(?)))`,
+        data_inicio, data_fim, dia_inteiro, horaFim, horaInicio
     );
 
-    res.status(201).json({ id: insertId, afetados });
-};
+    res.status(201).json({ id, afetados });
+}
 
-exports.excluirBloqueio = async (req, res) => {
-    const [resultado] = await pool.query("DELETE FROM bloqueios_agenda WHERE id = ?", [req.dados.id]);
-
-    if (resultado.affectedRows === 0) {
+export function excluirBloqueio(req, res) {
+    if (!banco.um("DELETE FROM bloqueios_agenda WHERE id = ? RETURNING id", req.dados.id)) {
         throw new ErroHttp(404, "Bloqueio não encontrado.");
     }
 
     res.status(204).end();
-};
+}

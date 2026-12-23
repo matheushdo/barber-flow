@@ -1,7 +1,7 @@
-const test = require("node:test");
-const assert = require("node:assert/strict");
-const { preparar, limpar, pedir, contas, pool, diaUtil, proximoDomingo } = require("./apoio/ajuda");
-const { agora, somarDias } = require("../services/datas");
+import test from "node:test";
+import assert from "node:assert/strict";
+import { preparar, limpar, pedir, contas, banco, diaUtil, proximoDomingo } from "./apoio/ajuda.js";
+import { agora, somarDias } from "../services/datas.js";
 
 test.before(preparar);
 test.after(limpar);
@@ -104,23 +104,24 @@ test("expediente recusa períodos sobrepostos e muda a disponibilidade", async (
 
 test("status segue o fluxo e o faturamento guarda o preço da época", async () => {
     const hoje = agora().data;
-    const [{ insertId }] = await pool.query(
-        `INSERT INTO agendamentos (usuario_id, servico_id, data, horario, preco, duracao) VALUES (2, 1, ?, '08:00', 40, 30)`,
-        [hoje]
+    const { id } = banco.um(
+        `INSERT INTO agendamentos (usuario_id, servico_id, data, horario, preco, duracao)
+         VALUES (2, 1, ?, '08:00', 40, 30) RETURNING id`,
+        hoje
     );
-    const mudar = (id, status) => pedir("PUT", `/api/agendamentos/${id}/status`, { status }, contas.admin);
+    const mudar = (alvo, status) => pedir("PUT", `/api/agendamentos/${alvo}/status`, { status }, contas.admin);
     const resumo = async () => (await pedir("GET", `/api/painel/resumo?mes=${hoje.slice(0, 7)}`, null, contas.admin)).corpo;
 
-    assert.equal((await mudar(insertId, "realizado")).status, 204);
+    assert.equal((await mudar(id, "realizado")).status, 204);
     assert.equal((await resumo()).atual.faturamento, 40);
 
     await pedir("PUT", "/api/servicos/1", { nome: "Corte", preco: 90, duracao: 30 }, contas.admin);
     assert.equal((await resumo()).atual.faturamento, 40);
 
-    assert.equal((await mudar(insertId, "cancelado")).status, 409);
-    assert.equal((await mudar(insertId, "confirmado")).status, 204);
-    assert.equal((await mudar(insertId, "cancelado")).status, 204);
-    assert.equal((await mudar(insertId, "confirmado")).status, 409);
+    assert.equal((await mudar(id, "cancelado")).status, 409);
+    assert.equal((await mudar(id, "confirmado")).status, 204);
+    assert.equal((await mudar(id, "cancelado")).status, 204);
+    assert.equal((await mudar(id, "confirmado")).status, 409);
 
     const futuro = await agendar(contas.admin, diaUtil(7), "15:00", { usuario_id: 2 });
     assert.equal((await mudar(futuro.corpo.id, "realizado")).status, 409);

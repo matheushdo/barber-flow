@@ -1,36 +1,26 @@
-// Sobe a API contra um banco temporário, criado e apagado pelo próprio teste.
-const crypto = require("node:crypto");
-const bcrypt = require("bcryptjs");
+// Sobe a API contra um SQLite na memória, com o mesmo SQL usado no Cloudflare.
+import bcrypt from "bcryptjs";
+import { abrirSqlite } from "./sqlite.js";
+import { criarApp } from "../../app.js";
+import { banco, conectar } from "../../database/conexao.js";
+import { migrar } from "../../database/migrar.js";
+import { agora, paraData, somarDias } from "../../services/datas.js";
+import { correio } from "../../services/email.js";
 
-const BANCO = `barber_flow_teste_${crypto.randomBytes(4).toString("hex")}`;
-process.env.DB_NAME = BANCO;
 process.env.JWT_SECRET = "segredo-usado-somente-nos-testes";
 
-const mysql = require("mysql2/promise");
-const { banco } = require("../../config/ambiente");
-const { migrar } = require("../../database/migrar");
-const { agora, paraData, somarDias } = require("../../services/datas");
-const servicoEmail = require("../../services/email");
+export { banco };
+export const SENHA = "senha-de-teste";
+export const contas = {};
+export const emails = [];
 
-const emails = [];
-servicoEmail.enviarCodigo = async (destinatario, codigo) => { emails.push({ destinatario, codigo }); };
+correio.disponivel = () => true;
+correio.enviarCodigo = async (destinatario, codigo) => { emails.push({ destinatario, codigo }); };
 
-const { pool } = require("../../database/conexao");
-const { criarApp } = require("../../app");
-
-const SENHA = "senha-de-teste";
-const contas = {};
 let servidor;
 let endereco;
 
-async function executarSemBanco(sql) {
-    const { database, ...acesso } = banco;
-    const conexao = await mysql.createConnection(acesso);
-    await conexao.query(sql, [database]);
-    await conexao.end();
-}
-
-async function pedir(metodo, rota, corpo, cookie) {
+export async function pedir(metodo, rota, corpo, cookie) {
     const resposta = await fetch(`${endereco}${rota}`, {
         method: metodo,
         headers: {
@@ -48,22 +38,27 @@ async function pedir(metodo, rota, corpo, cookie) {
     };
 }
 
-async function preparar() {
-    await executarSemBanco("CREATE DATABASE ?? CHARACTER SET utf8mb4");
-    await migrar();
+export async function preparar() {
+    conectar(abrirSqlite());
+    migrar();
 
     const hash = bcrypt.hashSync(SENHA, 4);
-    await pool.query("INSERT INTO usuarios (nome, email, telefone, senha, tipo) VALUES ?", [[
-        ["Admin", "admin@teste.com", "11900000001", hash, "admin"],
-        ["Ana", "ana@teste.com", "11900000002", hash, "cliente"],
-        ["Bia", "bia@teste.com", "11900000003", hash, "cliente"]
-    ]]);
-    await pool.query("INSERT INTO servicos (nome, preco, duracao) VALUES ?", [[
-        ["Corte", 40, 30], ["Platinado", 250, 120]
-    ]]);
-    await pool.query("INSERT INTO horarios_funcionamento (dia_semana, hora_inicio, hora_fim) VALUES ?", [
-        [1, 2, 3, 4, 5, 6].flatMap((dia) => [[dia, "09:00", "12:00"], [dia, "13:30", "19:00"]])
-    ]);
+    for (const [nome, telefone, tipo] of [
+        ["Admin", "11900000001", "admin"], ["Ana", "11900000002", "cliente"], ["Bia", "11900000003", "cliente"]
+    ]) {
+        banco.todos(
+            "INSERT INTO usuarios (nome, nome_busca, email, telefone, senha, tipo) VALUES (?, ?, ?, ?, ?, ?)",
+            nome, nome.toLowerCase(), `${nome.toLowerCase()}@teste.com`, telefone, hash, tipo
+        );
+    }
+    banco.todos("INSERT INTO servicos (nome, preco, duracao) VALUES ('Corte', 40, 30), ('Platinado', 250, 120)");
+    for (const dia of [1, 2, 3, 4, 5, 6]) {
+        banco.todos(
+            `INSERT INTO horarios_funcionamento (dia_semana, hora_inicio, hora_fim)
+             VALUES (?, '09:00', '12:00'), (?, '13:30', '19:00')`,
+            dia, dia
+        );
+    }
 
     servidor = criarApp().listen(0);
     await new Promise((resolver) => servidor.once("listening", resolver));
@@ -75,15 +70,13 @@ async function preparar() {
     }
 }
 
-async function limpar() {
+export function limpar() {
     servidor?.close();
     servidor?.closeAllConnections();
-    await pool.end();
-    await executarSemBanco("DROP DATABASE IF EXISTS ??");
 }
 
 // Dia de semana `n` dias úteis à frente, para os testes não dependerem da data atual.
-function diaUtil(n) {
+export function diaUtil(n) {
     let data = agora().data;
     for (let restantes = n; restantes > 0;) {
         data = somarDias(data, 1);
@@ -92,10 +85,8 @@ function diaUtil(n) {
     return data;
 }
 
-function proximoDomingo() {
+export function proximoDomingo() {
     let data = somarDias(agora().data, 1);
     while (paraData(data).getDay() !== 0) data = somarDias(data, 1);
     return data;
 }
-
-module.exports = { preparar, limpar, pedir, contas, emails, pool, diaUtil, proximoDomingo, SENHA };
