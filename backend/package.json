@@ -1,19 +1,30 @@
 {
-  "name": "backend",
-  "version": "1.0.0",
-  "description": "",
+  "name": "barber-flow",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Agenda online e gestão para barbearia",
   "main": "server.js",
+  "engines": {
+    "node": ">=20.12"
+  },
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/**/*.test.js"
+    "dev": "node --watch server.js",
+    "migrar": "node database/migrar.js",
+    "semear": "node scripts/semear.js",
+    "tornar-admin": "node scripts/tornar-admin.js",
+    "test": "node --test \"test/*.test.js\""
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
-    "cors": "^2.8.6",
+    "compression": "^1.8.2",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
-    "mysql2": "^3.23.0",
-    "nodemailer": "^9.0.3"
+    "mysql2": "^3.27.0",
+    "nodemailer": "^11.1.0",
+    "zod": "^4.6.7"
   }
 }

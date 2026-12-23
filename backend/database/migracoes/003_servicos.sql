@@ -1,0 +1,6 @@
+ALTER TABLE servicos
+    ADD COLUMN descricao VARCHAR(160) NULL,
+    ADD COLUMN mensal TINYINT(1) NOT NULL DEFAULT 0,
+    ADD COLUMN ativo TINYINT(1) NOT NULL DEFAULT 1;
+
+UPDATE servicos SET mensal = 1 WHERE nome LIKE '%mensal%';

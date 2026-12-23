@@ -1,200 +1,65 @@
-const conexao = require("../database/conexao");
+const { pool } = require("../database/conexao");
+const { ErroHttp } = require("../middleware/erros");
 
+const COLUNAS = "id, nome, descricao, preco, duracao, mensal, ativo";
 
-// Buscar serviços no banco
-exports.listarServicos = (req, res) => {
+const formatar = (servico) => ({
+    ...servico,
+    mensal: Boolean(servico.mensal),
+    ativo: Boolean(servico.ativo)
+});
 
-    const sql = "SELECT * FROM servicos";
-
-    conexao.query(sql, (erro, resultado) => {
-
-        if (erro) {
-            console.log(erro);
-            return res.status(500).json({
-                erro: "Erro ao buscar serviços"
-            });
-        }
-
-        res.json(resultado);
-
-    });
-
+exports.listar = async (req, res) => {
+    const [servicos] = await pool.query(
+        `SELECT ${COLUNAS} FROM servicos WHERE ativo = 1 ORDER BY mensal, preco, nome`
+    );
+    res.json(servicos.map(formatar));
 };
 
+exports.listarTodos = async (req, res) => {
+    const [servicos] = await pool.query(
+        `SELECT ${COLUNAS} FROM servicos ORDER BY ativo DESC, mensal, preco, nome`
+    );
+    res.json(servicos.map(formatar));
+};
 
-// Criar serviço no banco
-exports.criarServico = (req, res) => {
+exports.criar = async (req, res) => {
+    const { nome, descricao, preco, duracao, mensal } = req.dados;
+    const [{ insertId }] = await pool.query(
+        "INSERT INTO servicos (nome, descricao, preco, duracao, mensal) VALUES (?, ?, ?, ?, ?)",
+        [nome, descricao, preco, duracao, mensal]
+    );
+    res.status(201).json({ id: insertId });
+};
 
-    const { nome, preco, duracao } = req.body;
-
-
-    // Verificar campos obrigatórios
-    if (!nome || preco == null || duracao == null) {
-        return res.status(400).json({
-            erro: "Nome, preço e duração são obrigatórios"
-        });
-    }
-
-
-    // Verificar preço
-    if (preco <= 0) {
-        return res.status(400).json({
-            erro: "Preço inválido"
-        });
-    }
-
-
-    // Verificar duração
-    if (duracao <= 0) {
-        return res.status(400).json({
-            erro: "Duração inválida"
-        });
-    }
-
-
-    const sql = `
-        INSERT INTO servicos (nome, preco, duracao)
-        VALUES (?, ?, ?)
-    `;
-
-
-    conexao.query(
-        sql,
-        [nome, preco, duracao],
-        (erro, resultado) => {
-
-            if (erro) {
-                console.log(erro);
-                return res.status(500).json({
-                    erro: "Erro ao cadastrar serviço"
-                });
-            }
-
-
-            res.json({
-                mensagem: "Serviço cadastrado com sucesso!",
-                id: resultado.insertId,
-                nome,
-                preco,
-                duracao
-            });
-
-        }
+exports.atualizar = async (req, res) => {
+    const { id, nome, descricao, preco, duracao, mensal, ativo } = req.dados;
+    const [resultado] = await pool.query(
+        `UPDATE servicos SET nome = ?, descricao = ?, preco = ?, duracao = ?, mensal = ?, ativo = ?
+         WHERE id = ?`,
+        [nome, descricao, preco, duracao, mensal, ativo, id]
     );
 
-};
-
-// Buscar serviço por ID
-exports.buscarServico = (req, res) => {
-
-    const { id } = req.params;
-
-    const sql = "SELECT * FROM servicos WHERE id = ?";
-
-    conexao.query(sql, [id], (erro, resultado) => {
-
-        if (erro) {
-            console.log(erro);
-            return res.status(500).json({
-                erro: "Erro ao buscar serviço"
-            });
-        }
-
-        if (resultado.length === 0) {
-            return res.status(404).json({
-                erro: "Serviço não encontrado"
-            });
-        }
-
-        res.json(resultado[0]);
-
-    });
-
-};
-
-// Atualizar serviço
-exports.atualizarServico = (req, res) => {
-
-    const { id } = req.params;
-    const { nome, preco, duracao } = req.body;
-
-    if (!nome || preco == null || duracao == null) {
-        return res.status(400).json({
-            erro: "Nome, preço e duração são obrigatórios"
-        });
+    if (resultado.affectedRows === 0) {
+        throw new ErroHttp(404, "Serviço não encontrado.");
     }
 
-    if (preco <= 0) {
-        return res.status(400).json({
-            erro: "Preço inválido"
-        });
-    }
-
-    if (duracao <= 0) {
-        return res.status(400).json({
-            erro: "Duração inválida"
-        });
-    }
-
-    const sql = `
-        UPDATE servicos
-        SET nome = ?, preco = ?, duracao = ?
-        WHERE id = ?
-    `;
-
-    conexao.query(
-        sql,
-        [nome, preco, duracao, id],
-        (erro, resultado) => {
-
-            if (erro) {
-                console.log(erro);
-                return res.status(500).json({
-                    erro: "Erro ao atualizar serviço"
-                });
-            }
-
-            if (resultado.affectedRows === 0) {
-                return res.status(404).json({
-                    erro: "Serviço não encontrado"
-                });
-            }
-
-            res.json({
-                mensagem: "Serviço atualizado com sucesso!"
-            });
-
-        }
-    );
-
+    res.status(204).end();
 };
 
-// Deletar serviço
-exports.deletarServico = (req, res) => {
-
-    const { id } = req.params;
-
-    const sql = "DELETE FROM servicos WHERE id = ?";
-
-    conexao.query(sql, [id], (erro, resultado) => {
-
-        if (erro) {
-            console.log(erro);
-            return res.status(500).json({
-                erro: "Erro ao deletar serviço"
-            });
-        }
+exports.excluir = async (req, res) => {
+    try {
+        const [resultado] = await pool.query("DELETE FROM servicos WHERE id = ?", [req.dados.id]);
 
         if (resultado.affectedRows === 0) {
-            return res.status(404).json({
-                erro: "Serviço não encontrado"
-            });
+            throw new ErroHttp(404, "Serviço não encontrado.");
         }
+    } catch (erro) {
+        if (erro.code === "ER_ROW_IS_REFERENCED_2") {
+            throw new ErroHttp(409, "Este serviço já tem atendimentos. Desative-o para tirá-lo do site.");
+        }
+        throw erro;
+    }
 
-        res.json({
-            mensagem: "Serviço deletado com sucesso!"
-        });
-
-    });
-
+    res.status(204).end();
 };

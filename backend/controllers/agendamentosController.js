@@ -1,596 +1,215 @@
-const conexao = require("../database/conexao");
+const { pool } = require("../database/conexao");
+const { ErroHttp } = require("../middleware/erros");
+const { buscarLivres } = require("../services/disponibilidade");
+const { agora, limitesDoMes, paraMinutos, somarDias } = require("../services/datas");
 
+const SELECAO = `
+    SELECT a.id, a.data, TIME_FORMAT(a.horario, '%H:%i') AS horario, a.duracao, a.preco, a.status,
+           a.servico_id, s.nome AS servico, a.usuario_id, u.nome AS cliente, u.telefone
+    FROM agendamentos a
+    JOIN servicos s ON s.id = a.servico_id
+    JOIN usuarios u ON u.id = a.usuario_id`;
 
-// Listar agendamentos
-exports.listarAgendamentos = (req, res) => {
-
-    const sql = `
-        SELECT 
-            agendamentos.id,
-            agendamentos.usuario_id,
-            usuarios.nome AS cliente,
-            servicos.nome AS servico,
-            DATE_FORMAT(agendamentos.data, '%Y-%m-%d') AS data,
-            TIME_FORMAT(agendamentos.horario, '%H:%i') AS horario,
-            agendamentos.criado_em
-
-        FROM agendamentos
-
-        INNER JOIN usuarios
-        ON agendamentos.usuario_id = usuarios.id
-
-        INNER JOIN servicos
-ON agendamentos.servico_id = servicos.id
-    `;
-
-
-    conexao.query(sql, (erro, resultado) => {
-
-        if (erro) {
-            console.log(erro);
-            return res.status(500).json({
-                erro: "Erro ao buscar agendamentos"
-            });
-        }
-
-        res.json(resultado);
-
-    });
-
+// Para onde cada status pode ir. "realizado" volta para "confirmado" para desfazer um engano.
+const TRANSICOES = {
+    pendente: ["confirmado", "realizado", "cancelado"],
+    confirmado: ["realizado", "cancelado"],
+    realizado: ["confirmado"],
+    cancelado: []
 };
 
-
-
-// Buscar agendamento por ID
-exports.buscarAgendamentoPorId = (req, res) => {
-
-    const { id } = req.params;
-
-
-    const sql = `
-        SELECT 
-            agendamentos.id,
-            agendamentos.usuario_id,
-            usuarios.nome AS cliente,
-            servicos.nome AS servico,
-            DATE_FORMAT(agendamentos.data, '%Y-%m-%d') AS data,
-            TIME_FORMAT(agendamentos.horario, '%H:%i') AS horario,
-            agendamentos.criado_em
-
-        FROM agendamentos
-
-        INNER JOIN usuarios
-        ON agendamentos.usuario_id = usuarios.id
-
-        INNER JOIN servicos
-        ON agendamentos.servico_id = servicos.id
-
-        WHERE agendamentos.id = ?
-    `;
-
-
-    conexao.query(sql, [id], (erro, resultado) => {
-
-        if (erro) {
-            console.log(erro);
-            return res.status(500).json({
-                erro: "Erro ao buscar agendamento"
-            });
-        }
-
-
-        if (resultado.length === 0) {
-            return res.status(404).json({
-                erro: "Agendamento não encontrado"
-            });
-        }
-
-
-        if (
-            req.usuario.tipo !== "admin" &&
-            resultado[0].usuario_id !== req.usuario.id
-        ) {
-            return res.status(403).json({
-                erro: "Você não tem permissão para acessar este agendamento"
-            });
-        }
-
-        delete resultado[0].usuario_id;
-
-        res.json(resultado[0]);
-
-    });
-
+const jaPassou = ({ data, horario }) => {
+    const momento = agora();
+    return data < momento.data || (data === momento.data && paraMinutos(horario) <= momento.minutos);
 };
 
+// Só uma reserva por dia é gravada de cada vez. Sem isso, dois clientes que
+// confirmam juntos passariam os dois pela verificação de horário livre.
+async function comDiaReservado(data, tarefa) {
+    const conexao = await pool.getConnection();
+    const trava = `barber_flow:${data}`;
 
-// Verifica se o horário do agendamento já passou
-function horarioJaPassou(data, horario) {
+    try {
+        const [[{ obtida }]] = await conexao.query("SELECT GET_LOCK(?, 5) AS obtida", [trava]);
 
-    const agora = new Date();
+        if (!obtida) {
+            throw new ErroHttp(503, "A agenda está movimentada. Tente de novo em instantes.");
+        }
 
-    // Data atual no formato YYYY-MM-DD
-    const ano = agora.getFullYear();
-    const mes = String(agora.getMonth() + 1).padStart(2, "0");
-    const dia = String(agora.getDate()).padStart(2, "0");
-
-    const dataHoje = `${ano}-${mes}-${dia}`;
-
-    // Se a data escolhida for anterior a hoje
-    if (data < dataHoje) {
-        return true;
+        try {
+            return await tarefa(conexao);
+        } finally {
+            await conexao.query("SELECT RELEASE_LOCK(?)", [trava]);
+        }
+    } finally {
+        conexao.release();
     }
-
-    // Se for outro dia futuro, está liberado
-    if (data > dataHoje) {
-        return false;
-    }
-
-    // Se for hoje, compara o horário
-    const [horaAgendamento, minutoAgendamento] =
-        horario.split(":").map(Number);
-
-    const minutosAgendamento =
-        horaAgendamento * 60 + minutoAgendamento;
-
-    const minutosAgora =
-        agora.getHours() * 60 + agora.getMinutes();
-
-    return minutosAgendamento <= minutosAgora;
 }
 
+async function exigirHorarioLivre(conexao, { data, horario, duracao, ignorarAgendamento }) {
+    const [dia] = await buscarLivres(conexao, { de: data, ate: data, duracao, ignorarAgendamento });
 
-// Criar agendamento
-exports.criarAgendamento = (req, res) => {
+    if (!dia.horarios.includes(horario)) {
+        throw new ErroHttp(409, "Esse horário não está mais livre. Escolha outro.");
+    }
+}
 
-    const {
-        servico_id,
-        data,
-        horario
-    } = req.body;
+async function buscarPermitido(id, usuario) {
+    const [[agendamento]] = await pool.query(`${SELECAO} WHERE a.id = ?`, [id]);
 
-
-
-    if (!servico_id || !data || !horario) {
-
-        return res.status(400).json({
-            erro: "Usuário, serviço, data e horário são obrigatórios"
-        });
-
+    // Para outro cliente, o agendamento simplesmente não existe.
+    if (!agendamento || (usuario.tipo !== "admin" && agendamento.usuario_id !== usuario.id)) {
+        throw new ErroHttp(404, "Agendamento não encontrado.");
     }
 
+    return agendamento;
+}
 
-    // Impede agendamento para horário que já passou
-    if (horarioJaPassou(data, horario)) {
-
-        return res.status(400).json({
-            erro: "Não é possível agendar para um horário que já passou"
-        });
-
+function exigirEmAberto(agendamento) {
+    if (!["pendente", "confirmado"].includes(agendamento.status)) {
+        throw new ErroHttp(409, `Este agendamento já está ${agendamento.status}.`);
     }
+}
 
-
-
-    const verificarSql = `
-        SELECT * FROM agendamentos
-        WHERE data = ? AND horario = ?
-    `;
-
-
-
-    conexao.query(
-        verificarSql,
-        [data, horario],
-        (erro, resultado) => {
-
-
-            if (erro) {
-
-                console.log(erro);
-
-                return res.status(500).json({
-                    erro: "Erro ao verificar horário"
-                });
-
-            }
-
-
-
-            if (resultado.length > 0) {
-
-                return res.status(400).json({
-                    erro: "Horário já ocupado"
-                });
-
-            }
-
-
-
-
-            const sql = `
-                INSERT INTO agendamentos
-                (usuario_id, servico_id, data, horario)
-                VALUES (?, ?, ?, ?)
-            `;
-
-
-
-            conexao.query(
-                sql,
-                [
-                    req.usuario.id,
-                    servico_id,
-                    data,
-                    horario
-                ],
-                (erro, resultado) => {
-
-
-                    if (erro) {
-
-                        console.log(erro);
-
-                        return res.status(500).json({
-                            erro: "Erro ao criar agendamento"
-                        });
-
-                    }
-
-
-
-                    res.json({
-
-                        mensagem:
-                            "Agendamento realizado com sucesso!",
-
-                        id:
-                            resultado.insertId
-
-                    });
-
-
-                }
-            );
-
-
-        }
+exports.listar = async (req, res) => {
+    const { de, ate } = req.dados;
+    const [agendamentos] = await pool.query(
+        `${SELECAO} WHERE a.data BETWEEN ? AND ? ORDER BY a.data, a.horario`,
+        [de, ate]
     );
-
-
+    res.json(agendamentos);
 };
 
+exports.listarMeus = async (req, res) => {
+    const [agendamentos] = await pool.query(
+        `${SELECAO} WHERE a.usuario_id = ? ORDER BY a.data DESC, a.horario DESC LIMIT 200`,
+        [req.usuario.id]
+    );
+    res.json(agendamentos.map((item) => ({
+        ...item,
+        aberto: ["pendente", "confirmado"].includes(item.status) && !jaPassou(item)
+    })));
+};
 
+// Opções para remarcar: usa a duração combinada e conta o próprio horário como livre.
+exports.listarOpcoes = async (req, res) => {
+    const { id, mes } = req.dados;
+    const agendamento = await buscarPermitido(id, req.usuario);
+    const { inicio, fim } = limitesDoMes(mes);
+    const dias = await buscarLivres(pool, {
+        de: inicio,
+        ate: somarDias(fim, -1),
+        duracao: agendamento.duracao,
+        ignorarAgendamento: id
+    });
+    res.json(dias.filter((dia) => dia.horarios.length > 0));
+};
 
+exports.criar = async (req, res) => {
+    const { servico_id, data, horario } = req.dados;
+    const ehAdmin = req.usuario.tipo === "admin";
+    const usuarioId = (ehAdmin && req.dados.usuario_id) || req.usuario.id;
 
-// Editar agendamento
-exports.editarAgendamento = (req, res) => {
+    const [[servico]] = await pool.query(
+        "SELECT preco, duracao FROM servicos WHERE id = ? AND ativo = 1",
+        [servico_id]
+    );
 
-
-    const { id } = req.params;
-
-
-    const {
-        usuario_id,
-        servico_id,
-        data,
-        horario
-    } = req.body;
-
-
-
-    if (!usuario_id || !servico_id || !data || !horario) {
-
-        return res.status(400).json({
-
-            erro:
-                "Usuário, serviço, data e horário são obrigatórios"
-
-        });
+    if (!servico) {
+        throw new ErroHttp(404, "Serviço não encontrado.");
     }
 
-    if (horarioJaPassou(data, horario)) {
+    const id = await comDiaReservado(data, async (conexao) => {
+        await exigirHorarioLivre(conexao, { data, horario, duracao: servico.duracao });
 
-        return res.status(400).json({
-            erro: "Não é possível agendar para um horário que já passou"
-        });
+        try {
+            const [{ insertId }] = await conexao.query(
+                `INSERT INTO agendamentos (usuario_id, servico_id, data, horario, preco, duracao, status)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)`,
+                [usuarioId, servico_id, data, horario, servico.preco, servico.duracao,
+                    ehAdmin ? "confirmado" : "pendente"]
+            );
+            return insertId;
+        } catch (erro) {
+            if (erro.code === "ER_NO_REFERENCED_ROW_2") {
+                throw new ErroHttp(404, "Cliente não encontrado.");
+            }
+            throw erro;
+        }
+    });
 
+    res.status(201).json({ id });
+};
+
+exports.remarcar = async (req, res) => {
+    const { id, data, horario } = req.dados;
+    const agendamento = await buscarPermitido(id, req.usuario);
+
+    exigirEmAberto(agendamento);
+
+    if (req.usuario.tipo !== "admin" && jaPassou(agendamento)) {
+        throw new ErroHttp(409, "Este horário já passou. Faça um novo agendamento.");
     }
 
-
-
-    const sql = `
-
-        UPDATE agendamentos
-
-        SET usuario_id = ?, servico_id = ?, data = ?, horario = ?
-
-        WHERE id = ?
-
-    `;
-
-
-
-    conexao.query(
-
-        sql,
-
-        [
-            usuario_id,
-            servico_id,
+    await comDiaReservado(data, async (conexao) => {
+        await exigirHorarioLivre(conexao, {
             data,
             horario,
-            id
-        ],
-
-        (erro, resultado) => {
-
-
-
-            if (erro) {
-
-                console.log(erro);
-
-                return res.status(500).json({
-
-                    erro:
-                        "Erro ao atualizar agendamento"
-
-                });
-
-            }
-
-
-
-            if (resultado.affectedRows === 0) {
-
-                return res.status(404).json({
-
-                    erro:
-                        "Agendamento não encontrado"
-
-                });
-
-            }
-
-
-
-            res.json({
-
-                mensagem:
-                    "Agendamento atualizado com sucesso!"
-
-            });
-
-
-        }
-
-    );
-
-
-};
-
-
-
-
-// Excluir agendamento
-exports.excluirAgendamento = (req, res) => {
-
-
-    const { id } = req.params;
-
-
-    const sql = req.usuario.tipo === "admin"
-        ? "DELETE FROM agendamentos WHERE id = ?"
-        : "DELETE FROM agendamentos WHERE id = ? AND usuario_id = ?";
-
-    const parametros = req.usuario.tipo === "admin"
-        ? [id]
-        : [id, req.usuario.id];
-
-
-
-    conexao.query(
-
-        sql,
-
-        parametros,
-
-        (erro, resultado) => {
-
-
-            if (erro) {
-
-                console.log(erro);
-
-                return res.status(500).json({
-
-                    erro:
-                        "Erro ao excluir agendamento"
-
-                });
-
-            }
-
-
-
-            if (resultado.affectedRows === 0) {
-
-                return res.status(404).json({
-
-                    erro:
-                        "Agendamento não encontrado"
-
-                });
-
-            }
-
-
-
-            res.json({
-
-                mensagem:
-                    "Agendamento cancelado com sucesso!"
-
-            });
-
-
-
-        }
-
-    );
-
-
-};
-
-
-
-
-// Verificar horário
-exports.verificarHorario = (req, res) => {
-
-
-    const {
-        data,
-        horario
-    } = req.params;
-
-
-
-    const sql = `
-
-        SELECT *
-
-        FROM agendamentos
-
-        WHERE data = ? AND horario = ?
-
-    `;
-
-
-
-    conexao.query(
-
-        sql,
-
-        [
-            data,
-            horario
-        ],
-
-        (erro, resultado) => {
-
-
-            if (erro) {
-
-                console.log(erro);
-
-                return res.status(500).json({
-
-                    erro:
-                        "Erro ao verificar horário"
-
-                });
-
-            }
-
-
-
-            res.json({
-
-                disponivel:
-                    resultado.length === 0
-
-            });
-
-
-
-        }
-
-    );
-
-
-};
-
-// Marcar agendamento como realizado
-exports.realizarAgendamento = (req, res) => {
-
-    const id = req.params.id;
-
-    const sql = `
-        UPDATE agendamentos
-        SET status = 'realizado'
-        WHERE id = ?
-    `;
-
-    conexao.query(sql, [id], (erro, resultado) => {
-
-        if (erro) {
-
-            console.log(erro);
-
-            return res.status(500).json({
-                erro: "Erro ao atualizar agendamento"
-            });
-
-        }
-
-        if (resultado.affectedRows === 0) {
-
-            return res.status(404).json({
-                erro: "Agendamento não encontrado"
-            });
-
-        }
-
-        res.json({
-            mensagem: "Agendamento realizado com sucesso!"
+            duracao: agendamento.duracao,
+            ignorarAgendamento: id
         });
 
+        // O status na condição evita ressuscitar algo cancelado nesse meio-tempo.
+        const [resultado] = await conexao.query(
+            `UPDATE agendamentos SET data = ?, horario = ?
+             WHERE id = ? AND status IN ('pendente', 'confirmado')`,
+            [data, horario, id]
+        );
+
+        if (resultado.affectedRows === 0) {
+            throw new ErroHttp(409, "Este agendamento foi alterado. Atualize a página.");
+        }
     });
 
+    res.status(204).end();
 };
 
-// Listar agendamentos de um usuário específico
-exports.listarAgendamentosPorUsuario = (req, res) => {
+async function trocarStatus(agendamento, status) {
+    const [resultado] = await pool.query(
+        "UPDATE agendamentos SET status = ? WHERE id = ? AND status = ?",
+        [status, agendamento.id, agendamento.status]
+    );
 
-    const usuarioId = req.usuario.tipo === "admin"
-        ? req.params.usuario_id
-        : req.usuario.id;
+    if (resultado.affectedRows === 0) {
+        throw new ErroHttp(409, "Este agendamento foi alterado. Atualize a página.");
+    }
+}
 
-    const sql = `
-        SELECT 
-            agendamentos.id,
-            servicos.nome AS servico,
-            servicos.preco,
-            DATE_FORMAT(agendamentos.data, '%Y-%m-%d') AS data,
-            TIME_FORMAT(agendamentos.horario, '%H:%i') AS horario,
-            agendamentos.status,
-            agendamentos.criado_em
+exports.cancelar = async (req, res) => {
+    const agendamento = await buscarPermitido(req.dados.id, req.usuario);
 
-        FROM agendamentos
+    exigirEmAberto(agendamento);
 
-        INNER JOIN servicos
-        ON agendamentos.servico_id = servicos.id
+    if (req.usuario.tipo !== "admin" && jaPassou(agendamento)) {
+        throw new ErroHttp(409, "Este horário já passou e não pode ser cancelado.");
+    }
 
-        WHERE agendamentos.usuario_id = ?
+    await trocarStatus(agendamento, "cancelado");
+    res.status(204).end();
+};
 
-        ORDER BY agendamentos.data ASC, agendamentos.horario ASC
-    `;
+exports.mudarStatus = async (req, res) => {
+    const { id, status } = req.dados;
+    const agendamento = await buscarPermitido(id, req.usuario);
 
-    conexao.query(sql, [usuarioId], (erro, resultado) => {
+    if (!TRANSICOES[agendamento.status].includes(status)) {
+        throw new ErroHttp(409, `Um agendamento ${agendamento.status} não pode passar para ${status}.`);
+    }
 
-        if (erro) {
+    if (status === "realizado" && agendamento.data > agora().data) {
+        throw new ErroHttp(409, "Só dá para concluir o atendimento no dia marcado.");
+    }
 
-            console.log(erro);
-
-            return res.status(500).json({
-                erro: "Erro ao buscar agendamentos do usuário"
-            });
-
-        }
-
-        res.json(resultado);
-
-    });
-
+    await trocarStatus(agendamento, status);
+    res.status(204).end();
 };

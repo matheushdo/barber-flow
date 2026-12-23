@@ -1,19 +1,29 @@
-const mysql = require("mysql2");
+const mysql = require("mysql2/promise");
+const { banco } = require("../config/ambiente");
 
-const conexao = mysql.createConnection({
-    host: process.env.DB_HOST,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME
+const pool = mysql.createPool({
+    ...banco,
+    connectionLimit: 10,
+    // DATE e TIME chegam como texto, sem conversão de fuso; DECIMAL como número.
+    dateStrings: true,
+    decimalNumbers: true
 });
 
-conexao.connect((erro) => {
-    if (erro) {
-        console.log("Erro ao conectar no banco:", erro);
-        return;
+// Executa `tarefa` numa transação, desfazendo tudo se ela falhar.
+async function transacao(tarefa) {
+    const conexao = await pool.getConnection();
+
+    try {
+        await conexao.beginTransaction();
+        const resultado = await tarefa(conexao);
+        await conexao.commit();
+        return resultado;
+    } catch (erro) {
+        await conexao.rollback();
+        throw erro;
+    } finally {
+        conexao.release();
     }
+}
 
-    console.log("MySQL conectado com sucesso!");
-});
-
-module.exports = conexao;
+module.exports = { pool, transacao };
