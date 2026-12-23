@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Barbearia Black Blue: corte e barba com hora marcada</title>
+    <meta name="description" content="Veja os preços, encontre um horário livre e agende seu corte ou barba na Barbearia Black Blue.">
+    <meta name="theme-color" content="#0c1122">
+    <link rel="icon" href="/imagens/icone.svg" type="image/svg+xml">
+    <link rel="preload" href="/fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" as="image" href="/imagens/interior-1200.webp" imagesrcset="/imagens/interior-800.webp 800w, /imagens/interior-1200.webp 1200w" imagesizes="100vw" fetchpriority="high">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/site.css">
+    <script type="module" src="/js/topo.js"></script>
+    <script type="module" src="/js/inicio.js"></script>
+</head>
+<body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    <header class="topo escuro">
+        <a class="placa" href="/" aria-label="Barbearia Black Blue, página inicial">Black Blue</a>
+        <nav aria-label="Principal">
+            <a class="topo-link secao" href="/#servicos">Serviços</a>
+            <a class="topo-link secao" href="/#horarios">Horários</a>
+            <span data-conta></span>
+            <a class="botao claro" href="/agendar">Agendar</a>
+        </nav>
+    </header>
+    <main id="conteudo">
+        <section class="fachada escuro">
+            <img class="fachada-foto" src="/imagens/interior-1200.webp"
+                srcset="/imagens/interior-800.webp 800w, /imagens/interior-1200.webp 1200w" sizes="100vw"
+                width="1200" height="901" fetchpriority="high"
+                alt="Salão da barbearia: três cadeiras de couro preto diante de espelhos iluminados">
+            <div class="fachada-conteudo">
+                <h1 class="placa placa-fachada"><span>Barbearia</span> Black Blue</h1>
+                <p>Corte e barba com hora marcada. Escolha o serviço, veja o que está livre e reserve.</p>
+                <div class="fachada-acoes">
+                    <a class="botao claro grande" href="/agendar">Agendar horário</a>
+                    <p class="proximo" id="proximo" aria-live="polite"></p>
+                </div>
+            </div>
+        </section>
+
+        <section class="faixa" id="servicos">
+            <h2>Serviços e preços</h2>
+            <div id="tabela"></div>
+        </section>
+
+        <section class="casa" id="horarios">
+            <div class="casa-horarios escuro">
+                <h2>Quando abrimos</h2>
+                <p id="aberto" class="aberto"></p>
+                <dl id="semana"></dl>
+            </div>
+            <figure class="casa-foto">
+                <img src="/imagens/corte-1400.webp" srcset="/imagens/corte-700.webp 700w, /imagens/corte-1400.webp 1400w"
+                    sizes="(min-width: 60rem) 55vw, 100vw" width="1400" height="930" loading="lazy"
+                    alt="Profissional finaliza com pente um corte degradê">
+            </figure>
+        </section>
+
+        <section class="faixa sobre">
+            <h2>Tradição, estilo e personalidade.</h2>
+            <p>Na Black Blue, técnica moderna e ambiente confortável andam juntos. São mais de cinco anos de casa e mais de mil clientes atendidos.</p>
+            <a class="botao grande" href="/agendar">Escolher meu horário</a>
+        </section>
+    </main>
+    <footer class="rodape escuro">
+        <p>Barbearia Black Blue</p>
+        <nav aria-label="Rodapé">
+            <a href="/#servicos">Serviços</a>
+            <a href="/#horarios">Horários</a>
+            <a href="/meus-agendamentos">Meus horários</a>
+        </nav>
+    </footer>
+</body>
+</html>

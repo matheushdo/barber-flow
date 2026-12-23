@@ -1,0 +1,166 @@
+/* Topo e rodapé */
+.topo {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4rem;
+    padding: 0.5rem clamp(1rem, 4vw, 3rem);
+    background: var(--noite);
+    color: var(--branco);
+}
+.topo .placa { font-size: 1.35rem; }
+.topo nav { display: flex; align-items: center; gap: clamp(0.75rem, 2.5vw, 2rem); }
+.topo-link { display: inline-flex; align-items: center; min-height: 2.75rem; color: inherit; font-weight: 550; text-decoration: none; }
+.topo-link:hover { text-decoration: underline; }
+.topo .botao { min-height: 2.5rem; }
+.topo [data-conta] { min-width: 3.2rem; }
+
+.menu-conta { position: relative; }
+.menu-conta summary { display: flex; align-items: center; gap: 0.3rem; min-height: 2.75rem; font-weight: 550; cursor: pointer; list-style: none; }
+.menu-conta summary::-webkit-details-marker { display: none; }
+.menu-conta > div { position: absolute; right: 0; top: calc(100% + 0.4rem); display: grid; min-width: 12rem; padding: 0.4rem; border-radius: var(--raio); background: var(--branco); box-shadow: 0 12px 32px rgb(12 17 34 / 0.35); }
+.menu-conta > div :is(a, button) { padding: 0.65rem 0.8rem; border: 0; border-radius: 4px; background: none; color: var(--texto); font-weight: 500; text-align: left; text-decoration: none; }
+.menu-conta > div :is(a, button):hover { background: var(--esmalte-claro); }
+.menu-conta > div :focus-visible { outline-color: var(--esmalte); }
+
+.rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 2rem; padding: 2rem clamp(1rem, 4vw, 3rem); background: var(--noite); color: #c3cadd; }
+.rodape nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+.rodape a { color: inherit; }
+
+/* Fachada: a placa pendurada na parede do salão */
+.fachada { position: relative; display: grid; align-items: end; min-height: min(46rem, calc(100dvh - 4rem)); overflow: hidden; background: var(--noite); color: var(--branco); }
+.fachada-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 40%; }
+.fachada::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(12 17 34 / 0.95) 5%, rgb(12 17 34 / 0.65) 40%, rgb(12 17 34 / 0.05) 80%); }
+.fachada-conteudo { position: relative; z-index: 1; display: grid; justify-items: start; gap: 1.5rem; padding: 3rem clamp(1rem, 4vw, 3rem) clamp(2rem, 5vw, 3.5rem); }
+.fachada-conteudo > p { max-width: 34rem; font-size: 1.2rem; }
+.placa-fachada { position: relative; padding: 0.2em 0.36em 0.16em; border-radius: 0.1em; font-size: clamp(3rem, 17vw, 11.5rem); font-weight: 850; line-height: 0.86; letter-spacing: -0.01em; box-shadow: inset 0 0 0 0.028em var(--esmalte), inset 0 0 0 0.046em var(--branco), 0 0.09em 0.2em rgb(0 0 0 / 0.6); animation: pendurar 900ms var(--curva); transform-origin: 50% 0; }
+.placa-fachada span { display: block; margin-bottom: 0.22em; font-size: 0.3em; font-weight: 600; font-stretch: 100%; line-height: 1; letter-spacing: 0; text-transform: none; }
+@keyframes pendurar { from { transform: rotate(-2.2deg) translateY(-14px); filter: brightness(0.6); } 55% { transform: rotate(0.5deg); } }
+.fachada-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+.proximo { min-height: 1.6rem; font-size: 1.05rem; }
+.proximo a { color: inherit; font-weight: 650; }
+
+/* Tabela de preços */
+.faixa { width: min(72rem, 100%); margin-inline: auto; padding: clamp(3.5rem, 8vw, 6.5rem) clamp(1rem, 4vw, 3rem); }
+.faixa h2, .casa h2 { font-stretch: 75%; font-weight: 800; font-size: clamp(2.2rem, 5vw, 3.5rem); line-height: 1; }
+.precos-grupo { margin-top: 2.25rem; font-size: 1.15rem; font-weight: 650; }
+.precos { margin-top: 1.5rem; border-top: 2px solid var(--texto); }
+.precos-grupo + .precos { margin-top: 0.75rem; }
+.preco { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0.15rem 1.5rem; padding: 0.95rem 0.25rem; border-bottom: 1px solid var(--linha); color: var(--texto); text-decoration: none; transition: background-color 180ms, color 180ms, padding 260ms var(--curva); }
+.preco strong { font-size: clamp(1.45rem, 3.4vw, 2.1rem); font-stretch: 75%; font-weight: 700; line-height: 1.1; }
+.preco small { grid-column: 1; color: var(--texto-2); font-size: 1rem; }
+.preco .valor { font-size: clamp(1.45rem, 3.4vw, 2.1rem); font-stretch: 75%; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.preco .valor i { font-size: 1rem; font-style: normal; font-stretch: 100%; font-weight: 500; }
+.preco:hover, .preco:focus-visible { padding-inline: 1.1rem; background: var(--esmalte); color: var(--branco); }
+.preco:is(:hover, :focus-visible) small { color: #dbe4fb; }
+
+/* Horários da casa */
+.casa { display: grid; }
+.casa-horarios { padding: clamp(2.5rem, 6vw, 5rem) clamp(1rem, 4vw, 3rem); background: var(--esmalte); color: var(--branco); }
+.aberto { margin-top: 0.75rem; font-size: 1.15rem; min-height: 1.8rem; }
+.casa dl { margin-top: 1.5rem; }
+.casa dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; padding: 0.6rem 0; border-top: 1px solid rgb(255 255 255 / 0.3); font-variant-numeric: tabular-nums; }
+.casa dl > .hoje { font-weight: 750; border-top-color: var(--branco); }
+.casa dl > .hoje + div { border-top-color: var(--branco); }
+.casa-foto { min-height: 18rem; }
+.casa-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 30%; }
+.sobre { display: grid; justify-items: start; gap: 1.25rem; }
+.sobre p { max-width: 38rem; font-size: 1.2rem; }
+
+@media (min-width: 60rem) {
+    .casa { grid-template-columns: 45fr 55fr; }
+    .sobre { grid-template-columns: 1fr 1fr; gap: 1.5rem 4rem; }
+    .sobre h2 { grid-row: span 2; }
+}
+@media (max-width: 40rem) {
+    .topo .secao { display: none; }
+}
+
+/* Agendar */
+.agendar { width: min(76rem, 100%); margin-inline: auto; padding: 2rem clamp(1rem, 4vw, 3rem) 8rem; }
+.agendar h1, .meus h1 { font-stretch: 75%; font-weight: 800; font-size: clamp(2.2rem, 5vw, 3rem); }
+#reserva { display: grid; gap: 2.25rem; margin-top: 1.75rem; }
+.agendar fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.agendar :is(legend, h2) { padding: 0; margin-bottom: 0.9rem; font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
+
+.opcao { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding: 0.8rem 1rem; border: 1px solid var(--linha); border-radius: var(--raio); background: var(--branco); cursor: pointer; transition: background-color 160ms, border-color 160ms; }
+.opcao + .opcao { margin-top: 0.5rem; }
+.opcao input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.opcao strong { font-weight: 650; }
+.opcao small { grid-column: 1; color: var(--texto-2); font-size: 0.95rem; }
+.opcao:hover { border-color: var(--esmalte); }
+.opcao:has(:checked) { background: var(--esmalte); border-color: var(--esmalte); color: var(--branco); }
+.opcao:has(:checked) small { color: #dbe4fb; }
+.opcao:has(:focus-visible) { outline: 3px solid var(--esmalte); outline-offset: 2px; }
+.opcao:has(:disabled) { cursor: default; }
+
+.calendario-topo { display: flex; align-items: center; justify-content: space-between; }
+.calendario-topo h3 { font-size: 1.1rem; font-weight: 650; }
+.calendario-topo .botao:disabled { background: transparent; border-color: var(--linha); color: #a3abc0; }
+.calendario-semana, .calendario-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.3rem; }
+.calendario-semana { margin: 0.9rem 0 0.4rem; color: var(--texto-2); font-size: 0.875rem; text-align: center; }
+.calendario-dias button { position: relative; min-height: 2.9rem; padding: 0; border: 1px solid var(--linha); border-radius: var(--raio); background: var(--branco); font-weight: 650; font-variant-numeric: tabular-nums; transition: background-color 160ms, border-color 160ms; }
+.calendario-dias button:hover { border-color: var(--esmalte); background: var(--esmalte-claro); }
+.calendario-dias button:disabled { border-color: transparent; background: transparent; color: #69728c; font-weight: 400; cursor: default; }
+.calendario-dias button[aria-pressed="true"] { background: var(--esmalte); border-color: var(--esmalte); color: var(--branco); }
+.calendario-dias .hoje { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+.calendario-dias.carregando { opacity: 0.5; }
+
+.turno + .turno { margin-top: 1.1rem; }
+.turno h3 { margin-bottom: 0.5rem; color: var(--texto-2); font-size: 0.95rem; font-weight: 550; }
+.turno > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr)); gap: 0.4rem; }
+.turno button { min-height: 2.75rem; padding: 0; border: 1px solid var(--linha); border-radius: var(--raio); background: var(--branco); font-weight: 600; font-variant-numeric: tabular-nums; transition: background-color 160ms, border-color 160ms; }
+.turno button:hover { border-color: var(--esmalte); background: var(--esmalte-claro); }
+.turno button[aria-pressed="true"] { background: var(--esmalte); border-color: var(--esmalte); color: var(--branco); }
+.dica { color: var(--texto-2); }
+
+.resumo { position: fixed; inset: auto 0 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding: 0.8rem max(clamp(1rem, 4vw, 3rem), calc((100vw - 70rem) / 2)); background: var(--noite); color: var(--branco); }
+.resumo p { line-height: 1.35; }
+.resumo .botao { flex: none; }
+.resumo .botao:disabled { background: #39425f; color: #c3cadd; }
+
+.pronto { display: grid; justify-items: start; gap: 1.5rem; margin-top: 1.75rem; }
+.pronto-acoes { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+@media (min-width: 60rem) {
+    #reserva { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: 2rem 3.5rem; align-items: start; }
+    .passo-servico { grid-row: span 2; }
+}
+@media (max-width: 34rem) {
+    .resumo .botao { padding-inline: 1.1rem; font-size: 1rem; }
+    .resumo p { font-size: 0.95rem; }
+}
+
+/* Bilhete do próximo horário */
+.bilhete { width: min(40rem, 100%); padding: clamp(1.4rem, 4vw, 2.1rem); border-radius: 10px; background: var(--esmalte); box-shadow: inset 0 0 0 5px var(--esmalte), inset 0 0 0 7px var(--branco); color: var(--branco); }
+.bilhete .quando { font-stretch: 70%; font-weight: 800; font-size: clamp(2rem, 7vw, 3.2rem); line-height: 1.02; }
+.bilhete .detalhe { margin-top: 0.75rem; font-size: 1.1rem; }
+
+/* Meus horários */
+.meus { display: grid; gap: 1.75rem; width: min(60rem, 100%); margin-inline: auto; padding: 2rem clamp(1rem, 4vw, 3rem) 5rem; }
+.meus h2 { margin-bottom: 0.75rem; font-size: 1.35rem; font-weight: 700; }
+.reserva-item + .reserva-item { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--linha); }
+.reserva-item:first-child + .reserva-item { margin-top: 2rem; }
+.reserva-item > strong { font-size: 1.15rem; }
+.reserva-item > p { color: var(--texto-2); }
+.reserva-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.25rem; margin-top: 0.75rem; }
+#lista-historico { border-top: 2px solid var(--texto); }
+#lista-historico li { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1rem; padding: 0.8rem 0; border-bottom: 1px solid var(--linha); }
+#lista-historico small { color: var(--texto-2); font-size: 0.95rem; }
+#lista-historico .fim { display: grid; justify-items: end; gap: 0.25rem; grid-row: span 2; }
+
+/* Entrar, criar conta, trocar senha */
+.pagina-conta { display: grid; background: var(--branco); }
+.conta { display: grid; align-content: center; gap: 1.25rem; width: min(30rem, 100%); margin-inline: auto; padding: 2rem 1.25rem; }
+.conta > .placa { justify-self: start; font-size: 1.7rem; margin-bottom: 1rem; }
+.conta h1 { font-size: 2rem; font-weight: 750; }
+.conta-foto { display: none; }
+.codigo { font-size: 1.5rem; font-weight: 650; letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
+@media (min-width: 60rem) {
+    .pagina-conta { grid-template-columns: 1fr 1fr; }
+    .conta-foto { display: block; position: sticky; top: 0; width: 100%; height: 100dvh; object-fit: cover; object-position: 45% 50%; }
+}

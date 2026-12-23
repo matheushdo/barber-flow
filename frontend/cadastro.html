@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Criar conta | Barbearia Black Blue</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0c1122">
+    <link rel="icon" href="/imagens/icone.svg" type="image/svg+xml">
+    <link rel="preload" href="/fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/site.css">
+    <script type="module" src="/js/conta.js"></script>
+</head>
+<body class="pagina-conta">
+    <main class="conta">
+        <a class="placa" href="/" aria-label="Barbearia Black Blue, página inicial">Black Blue</a>
+        <h1>Criar conta</h1>
+        <form class="formulario" id="cadastro">
+            <div class="campo">
+                <label for="nome">Nome</label>
+                <input class="entrada" id="nome" name="nome" autocomplete="name" minlength="2" maxlength="100" required>
+            </div>
+            <div class="campo">
+                <label for="telefone">Celular com DDD</label>
+                <input class="entrada" id="telefone" name="telefone" type="tel" autocomplete="tel-national" inputmode="numeric" required>
+                <small>Para a barbearia falar com você sobre o horário.</small>
+            </div>
+            <div class="campo">
+                <label for="email">E-mail</label>
+                <input class="entrada" id="email" name="email" type="email" autocomplete="username" maxlength="100" required>
+            </div>
+            <div class="campo">
+                <label for="senha">Senha</label>
+                <input class="entrada" id="senha" name="senha" type="password" autocomplete="new-password" minlength="8" required aria-describedby="dica-senha">
+                <small id="dica-senha">Pelo menos 8 caracteres.</small>
+            </div>
+            <button class="botao grande" type="submit">Criar conta</button>
+        </form>
+        <p>Já tem conta? <a href="/login" data-manter>Entrar</a></p>
+    </main>
+    <img class="conta-foto" src="/imagens/interior-1200.webp" alt="" width="1200" height="901">
+</body>
+</html>

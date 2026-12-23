@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Trocar a senha | Barbearia Black Blue</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0c1122">
+    <link rel="icon" href="/imagens/icone.svg" type="image/svg+xml">
+    <link rel="preload" href="/fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/site.css">
+    <script type="module" src="/js/conta.js"></script>
+</head>
+<body class="pagina-conta">
+    <main class="conta">
+        <a class="placa" href="/" aria-label="Barbearia Black Blue, página inicial">Black Blue</a>
+        <h1>Trocar a senha</h1>
+        <form class="formulario" id="pedir-codigo">
+            <p>Informe o e-mail da sua conta. Vamos enviar um código de 6 números.</p>
+            <div class="campo">
+                <label for="email">E-mail</label>
+                <input class="entrada" id="email" name="email" type="email" autocomplete="username" required>
+            </div>
+            <button class="botao grande" type="submit">Enviar código</button>
+        </form>
+        <form class="formulario" id="nova-senha" hidden>
+            <p>Se houver uma conta com <strong id="email-enviado"></strong>, o código chega em instantes. Confira também o spam.</p>
+            <div class="campo">
+                <label for="codigo">Código</label>
+                <input class="entrada codigo" id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" title="6 números" required>
+            </div>
+            <div class="campo">
+                <label for="senha">Nova senha</label>
+                <input class="entrada" id="senha" name="senha" type="password" autocomplete="new-password" minlength="8" required aria-describedby="dica-senha">
+                <small id="dica-senha">Pelo menos 8 caracteres.</small>
+            </div>
+            <button class="botao grande" type="submit">Salvar nova senha</button>
+            <button class="link" type="button" id="outro-codigo">Não chegou? Pedir outro código</button>
+        </form>
+        <p><a href="/login">Voltar para a entrada</a></p>
+    </main>
+    <img class="conta-foto" src="/imagens/interior-1200.webp" alt="" width="1200" height="901">
+</body>
+</html>

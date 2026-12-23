@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Painel | Barbearia Black Blue</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0c1122">
+    <link rel="icon" href="/imagens/icone.svg" type="image/svg+xml">
+    <link rel="preload" href="/fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    <script type="module" src="/js/admin/painel.js"></script>
+</head>
+<body>
+    <a class="pular" href="#tela">Pular para o conteúdo</a>
+    <header class="lateral escuro">
+        <a class="placa" href="/admin/" aria-label="Painel da Barbearia Black Blue">Black Blue</a>
+        <nav aria-label="Painel">
+            <a href="#agenda" data-aba="agenda"><span data-icone="agenda"></span>Agenda</a>
+            <a href="#clientes" data-aba="clientes"><span data-icone="clientes"></span>Clientes</a>
+            <a href="#servicos" data-aba="servicos"><span data-icone="servicos"></span>Serviços</a>
+            <a href="#expediente" data-aba="expediente"><span data-icone="expediente"></span>Expediente</a>
+            <a href="#resultados" data-aba="resultados"><span data-icone="resultados"></span>Resultados</a>
+        </nav>
+        <div class="lateral-fim">
+            <a href="/"><span data-icone="site"></span>Ver o site</a>
+            <button type="button" id="sair"><span data-icone="sair"></span>Sair</button>
+        </div>
+    </header>
+    <main id="tela" tabindex="-1"></main>
+</body>
+</html>
