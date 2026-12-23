@@ -21,6 +21,12 @@ function periodoVisivel(modo, data) {
     return { de, ate: somarDias(`${somarMeses(mesDe(data), 1)}-01`, -1) };
 }
 
+// Cabe na coluna da semana: "Eduardo L."
+function nomeCurto(nome) {
+    const [primeiro, ...resto] = nome.trim().split(/\s+/);
+    return resto.length ? `${primeiro} ${resto.at(-1)[0]}.` : primeiro;
+}
+
 // Atendimentos que se cruzam (de dados antigos) dividem a largura da coluna.
 function distribuir(itens) {
     const posicionados = [];
@@ -89,10 +95,11 @@ function grade({ de, ate, agendamentos, funcionamento, bloqueios }) {
                     ${data === hoje() && minutosAgora >= abre && minutosAgora <= fecha
                         && html`<div class="agora" data-css="top:${topo(minutosAgora)}px"></div>`}
                     ${distribuir(agendamentos.filter((item) => item.data === data)).map((item) => html`
-                        <button type="button" class="atendimento ${item.status}" data-agendamento="${item.id}"
+                        <button type="button" class="atendimento ${item.status} ${item.duracao < 30 && "curto"}" data-agendamento="${item.id}"
+                            title="${item.horario} ${item.cliente}, ${item.servico}"
                             aria-label="${item.horario}, ${item.cliente}, ${item.servico}, ${SITUACAO[item.status]}"
                             data-css="${caixa(item.inicio, item.fim)};left:calc(${(item.faixa / item.faixas) * 100}% + 2px);width:calc(${100 / item.faixas}% - 4px)">
-                            <strong>${item.horario} ${item.cliente}</strong><span>${item.servico}</span>
+                            <strong>${item.horario} ${dias.length > 1 ? nomeCurto(item.cliente) : item.cliente}</strong><span>${item.servico}</span>
                         </button>`)}
                 </div>`)}
         </div>

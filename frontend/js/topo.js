@@ -31,10 +31,11 @@ function montarTopo() {
     tela.setAttribute("aria-label", "Menu");
     document.body.append(tela);
 
-    const desenhar = (usuario) => mostrar(tela, html`
+    const desenhar = (usuario) => {
+        mostrar(tela, html`
         <div class="menu-topo">
             <a class="logo" href="/" aria-label="BarberFlow, página inicial"><svg viewBox="0 0 561.48 88.06" aria-hidden="true"><use href="/imagens/logo.svg#logo"/></svg></a>
-            <button type="button" class="abrir-menu" data-fechar>${icone("fechar")} Fechar</button>
+            <div class="topo-acoes" data-tema-menu><button type="button" class="abrir-menu" data-fechar>${icone("fechar")} Fechar</button></div>
         </div>
         <nav class="titulo" aria-label="Menu">
             ${[["/agendar", "Agendar"], ["/#servicos", "Serviços"], ["/#planos", "Planos"], ["/#horarios", "Horários"]]
@@ -49,6 +50,8 @@ function montarTopo() {
                 <a class="botao claro" href="/login">Entrar</a>
                 <a class="botao contorno" href="/cadastro">Criar conta</a>`}
         </div>`);
+        tela.querySelector("[data-tema-menu]").prepend(botaoDeTema());
+    };
 
     desenhar(null);
     menu.addEventListener("click", () => tela.showModal());
@@ -64,11 +67,19 @@ function montarTopo() {
             return;
         }
 
+        if (usuario.tipo === "admin") {
+            const painel = document.createElement("a");
+            painel.className = "botao contorno topo-painel";
+            painel.href = "/admin/";
+            mostrar(painel, html`${icone("resultados")} Painel`);
+            conta.after(painel);
+            topo.classList.add("com-painel");
+        }
+
         mostrar(conta, html`
             <details>
                 <summary><span>${usuario.nome.split(" ")[0]}</span> ${icone("abaixo")}</summary>
                 <div>
-                    ${usuario.tipo === "admin" && html`<a href="/admin/">Painel da equipe</a>`}
                     <a href="/meus-agendamentos">Meus horários</a>
                     <button type="button">Sair</button>
                 </div>

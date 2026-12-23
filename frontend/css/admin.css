@@ -11,7 +11,7 @@
 .lateral nav a[aria-current]::before { transform: skewX(-14deg); }
 .lateral-fim .trocar-tema { margin: 0.5rem 0 0 0.4rem; }
 
-#tela { padding: 1.9rem clamp(1rem, 2.6vw, 2.5rem) 3rem; outline: none; }
+#tela { padding: 1.9rem clamp(1rem, 2.6vw, 2.5rem) 1.5rem; outline: none; }
 #tela > div { animation: subir 420ms var(--curva); }
 #tela h1 { font: italic 850 2.35rem/1 var(--titulo); }
 #tela h2 { font-size: 1.2rem; font-weight: 750; }
@@ -30,7 +30,7 @@
 :root[data-tema="escuro"] .segmentos button[aria-pressed="true"] { background: #36426a; }
 
 /* Grade do dia e da semana */
-.grade { display: grid; grid-template-columns: 3.4rem repeat(var(--dias), minmax(0, 1fr)); overflow: auto; border: 1px solid var(--linha); border-radius: var(--raio-g); background: var(--papel); max-height: calc(100dvh - 12.5rem); scrollbar-width: thin; }
+.grade { display: grid; grid-template-columns: 3.4rem repeat(var(--dias), minmax(0, 1fr)); overflow: auto; border: 1px solid var(--linha); border-radius: var(--raio-g); background: var(--papel); max-height: calc(100dvh - 13.5rem); scrollbar-width: thin; }
 .grade-dia { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 3.2rem; padding: 0.4rem 0.25rem; border: 0; border-bottom: 1px solid var(--linha); border-left: 1px solid var(--linha); background: var(--papel); color: var(--texto-2); font-weight: 600; }
 button.grade-dia:hover { background: var(--papel-2); }
 .grade-dia strong { display: grid; place-items: center; min-width: 1.9rem; height: 1.9rem; border-radius: 99px; color: var(--texto); font-size: 1.05rem; font-weight: 750; font-variant-numeric: tabular-nums; }
@@ -50,7 +50,10 @@ button.grade-dia:hover { background: var(--papel-2); }
 .atendimento:hover { background: var(--marcado-escuro); z-index: 2; }
 .atendimento strong { font-weight: 700; }
 .atendimento span { margin-left: 0.5rem; }
-.semana .atendimento :is(strong, span) { display: block; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Na semana cabem hora e nome; o serviço aparece ao passar o mouse e na ficha. */
+.semana .atendimento { padding-inline: 0.45rem; font-size: clamp(0.75rem, 0.95vw, 0.85rem); white-space: nowrap; }
+.semana .atendimento span { display: none; }
+.grade.semana { grid-template-columns: 3.4rem repeat(7, minmax(7.4rem, 1fr)); }
 .atendimento.pendente { background: var(--espera-fundo); border-color: var(--espera-linha); color: var(--espera); }
 .atendimento.realizado { background: var(--ok-fundo); border-color: var(--ok-linha); color: var(--ok); }
 .atendimento:is(.pendente, .realizado):hover { filter: brightness(1.08); }
@@ -113,21 +116,51 @@ p:has(> .busca) { margin-bottom: 1rem; }
 .indicadores dt { font-weight: 550; }
 .indicadores .total { margin: 0.3rem 0 0.4rem; font: italic 850 2.4rem/1 var(--titulo); }
 .indicadores small { color: var(--texto-2); font-size: 0.875rem; }
-.resultados { display: grid; gap: 1.75rem; }
+.resultados { display: grid; gap: 1.5rem; }
 .resultados > section { min-width: 0; }
 .grafico { position: relative; margin-top: 1rem; }
-.resultados > section:first-child { padding: 1.5rem; border: 1px solid var(--linha); border-radius: var(--raio-g); background: var(--papel); }
-.resultados > section:last-child .rolagem { margin-top: 0.9rem; }
+.cartao { padding: 1.5rem; border: 1px solid var(--linha); border-radius: var(--raio-g); background: var(--papel); }
+.cartao .tabela { margin-top: 0.6rem; }
 .grafico svg { width: 100%; height: 240px; overflow: visible; }
 .grafico text { fill: var(--texto-2); font-size: 12px; font-variant-numeric: tabular-nums; }
 .grafico .eixo { stroke: var(--linha); stroke-width: 1; }
 .grafico .barra { fill: var(--marca-viva); transition: fill 160ms; }
+.cresce .barra { transform-box: fill-box; transform-origin: 50% 100%; animation: crescer 700ms calc(var(--i) * 22ms) var(--curva) backwards; }
+@keyframes crescer { from { transform: scaleY(0); } }
 .grafico .alvo { fill: transparent; outline: none; }
 .grafico g:is(:hover, :focus-within) .barra { fill: var(--texto); }
 .grafico g:is(:hover, :focus-within) .alvo { fill: color-mix(in srgb, var(--texto) 7%, transparent); }
 .balao { position: absolute; width: max-content; top: 0; padding: 0.45rem 0.7rem; border-radius: 10px; background: var(--texto); color: var(--fundo); font-size: 0.875rem; font-weight: 600; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
 .proporcao { display: block; height: 0.55rem; border-radius: 0 4px 4px 0; background: var(--marca-viva); min-width: 2px; }
+.proporcao { transform-origin: 0 50%; animation: esticar 800ms calc(150ms + var(--i, 0) * 80ms) var(--curva) backwards; }
+@keyframes esticar { from { transform: scaleX(0); } }
+.medias { margin-top: 1rem; }
+.medias > div { display: grid; grid-template-columns: 5.2rem 1fr auto; align-items: center; gap: 1rem; min-height: 2.9rem; }
+.medias > div + div { border-top: 1px solid var(--linha); }
+.medias dt { font-weight: 550; }
 
+@media (min-width: 80rem) {
+    .resultados { grid-template-columns: 5fr 7fr; }
+    .resultados > section:first-child { grid-column: 1 / -1; }
+    .cartao .tabela strong { white-space: nowrap; }
+}
+@media (min-width: 48.01rem) and (max-width: 76rem) {
+    /* Para as ações caberem, as colunas de histórico só aparecem em telas mais largas. */
+    .clientes :is(th, td):nth-child(5) { display: none; }
+    .clientes :is(th, td) { padding-inline: 0.5rem; }
+    .clientes td:nth-child(2) { white-space: nowrap; }
+}
+@media (min-width: 48.01rem) and (max-width: 62rem) {
+    .clientes :is(th, td):nth-child(3) { display: none; }
+}
+@media (min-width: 48.01rem) and (max-width: 58rem) {
+    .clientes :is(th, td):nth-child(4) { display: none; }
+    .tabela.clientes { font-size: 0.9375rem; }
+    .tabela.clientes .acoes { gap: 0.75rem; }
+}
+@media (min-width: 48.01rem) and (max-width: 55rem) {
+    .clientes td:nth-child(2) { white-space: normal; }
+}
 @media (max-width: 64rem) {
     .expediente { grid-template-columns: minmax(0, 1fr); }
 }
@@ -146,14 +179,15 @@ p:has(> .busca) { margin-bottom: 1rem; }
     #tela { padding-top: 1.1rem; }
     .recados { bottom: 5rem; }
     .grade { max-height: calc(100dvh - 19rem); min-height: 20rem; }
-    .grade.semana { grid-template-columns: 3.4rem repeat(7, 8rem); }
+    .atendimento :is(strong, span) { display: block; margin: 0; }
+    .atendimento.curto span { display: none; }
     .mes button { min-height: 3.75rem; padding: 0.3rem; }
     .mes > span { padding: 0.35rem 0.3rem; font-size: 0.8125rem; }
     .mes .quantos i { display: none; }
     .indicadores { grid-template-columns: 1fr 1fr; }
     .indicadores > div { padding: 1rem; border-left: 0; }
     .rolagem { padding-inline: 1rem; }
-    .resultados > section:first-child { padding: 1rem; }
+    .cartao { padding: 1rem; }
     .dia-expediente { grid-template-columns: 1fr auto; }
     .dia-expediente .periodos { grid-column: 1 / -1; grid-row: 2; }
     .tabela .some { display: none; }
@@ -170,6 +204,10 @@ p:has(> .busca) { margin-bottom: 1rem; }
     .rolagem { padding-inline: 0.75rem; }
     .tabela :is(th, td) { padding-inline: 0.3rem; }
     .tabela:not(.clientes) { font-size: 0.875rem; }
+    .cartao .tabela { font-size: 0.8125rem; }
+    .cartao .tabela :is(th, td) { padding-inline: 0.2rem; }
+    .cartao .tabela :is(th, td):first-child { padding-left: 0; }
+    .cartao .tabela :is(th, td):last-child { padding-right: 0; }
     .lateral nav > a[data-aba] { letter-spacing: -0.02em; }
     .periodo { gap: 0.25rem; }
     .periodo .entrada { width: 6.5rem; padding-inline: 0.6rem; }

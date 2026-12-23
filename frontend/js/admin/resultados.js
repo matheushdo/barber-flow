@@ -1,5 +1,5 @@
 import { api } from "../api.js";
-import { dataCurta, hoje, mesDe, nomeCurtoDoMes, nomeDoMes, paraData, plural, preco, somarMeses } from "../formatos.js";
+import { DIAS, dataCurta, hoje, mesDe, nomeCurtoDoMes, nomeDoMes, paraData, plural, preco, somarMeses } from "../formatos.js";
 import { esqueletos, html, icone, mostrar } from "../interface.js";
 
 const ALTURA = 240;
@@ -9,6 +9,38 @@ const MARGEM = { esquerda: 56, baixo: 24, topo: 12 };
 function topoRedondo(maximo) {
     const base = 10 ** Math.floor(Math.log10(maximo));
     return [1, 2, 4, 6, 8, 10].map((n) => n * base).find((valor) => valor >= maximo);
+}
+
+// Os números sobem até o valor final, junto com as barras.
+function contar(raiz) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (const lugar of raiz.querySelectorAll("[data-conta]")) {
+        const fim = lugar.textContent;
+        const valor = Number(lugar.dataset.conta);
+        const formatar = lugar.hasAttribute("data-preco") ? preco : String;
+        const inicio = performance.now();
+        const passo = (agora) => {
+            const parte = Math.min(1, (agora - inicio) / 900);
+            lugar.textContent = parte < 1 ? formatar(Math.round(valor * (1 - (1 - parte) ** 3))) : fim;
+            if (parte < 1 && lugar.isConnected) requestAnimationFrame(passo);
+        };
+        requestAnimationFrame(passo);
+    }
+}
+
+// Quanto rende, em média, cada dia da semana com atendimento concluído.
+function mediaPorDiaDaSemana(porDia) {
+    const medias = [1, 2, 3, 4, 5, 6, 0].map((dia) => {
+        const itens = porDia.filter((item) => paraData(item.data).getDay() === dia);
+        const soma = itens.reduce((total, item) => total + item.faturamento, 0);
+        return { dia, media: itens.length ? Math.round(soma / itens.length) : 0 };
+    }).filter((item) => item.media > 0);
+    const maior = Math.max(...medias.map((item) => item.media));
+
+    return html`<dl class="medias">${medias.map(({ dia, media }, i) => html`
+        <div><dt>${DIAS[dia]}</dt>
+            <dd><span class="proporcao" data-css="--i:${i};width:${(media / maior) * 100}%"></span></dd>
+            <dd class="numero">${preco(media)}</dd></div>`)}</dl>`;
 }
 
 // Desenhado na largura real da tela, para o texto não esticar nem encolher.
@@ -39,7 +71,7 @@ function graficoPorDia(mes, porDia, largura) {
                 const esquerda = centro - barra / 2;
                 return html`<g ${item ? "data-valor" : ""} data-texto="${texto}" data-centro="${centro}">
                     ${item && html`
-                        <path class="barra" d="M${esquerda} ${chao}V${alto + raio}q0 ${-raio} ${raio} ${-raio}h${barra - 2 * raio}q${raio} 0 ${raio} ${raio}V${chao}z"/>
+                        <path class="barra" data-css="--i:${i}" d="M${esquerda} ${chao}V${alto + raio}q0 ${-raio} ${raio} ${-raio}h${barra - 2 * raio}q${raio} 0 ${raio} ${raio}V${chao}z"/>
                         <rect class="alvo" x="${x}" y="${MARGEM.topo}" width="${passo}" height="${chao - MARGEM.topo}" tabindex="0" role="img" aria-label="${texto}"/>`}
                     ${rotulo && html`<text x="${centro}" y="${ALTURA - 6}" text-anchor="middle">${dia}</text>`}
                 </g>`;
@@ -85,42 +117,52 @@ export function telaResultados(tela) {
 
             mostrar(area, html`
                 <dl class="indicadores numero">
-                    <div><dt>Faturamento</dt><dd class="total">${preco(atual.faturamento)}</dd>
+                    <div><dt>Faturamento</dt><dd class="total" data-conta="${atual.faturamento}" data-preco>${preco(atual.faturamento)}</dd>
                         <small>${comparar(atual.faturamento, anterior.faturamento, antes, preco)}</small></div>
-                    <div><dt>Atendimentos</dt><dd class="total">${atual.realizados}</dd>
+                    <div><dt>Atendimentos</dt><dd class="total" data-conta="${atual.realizados}">${atual.realizados}</dd>
                         <small>${comparar(atual.realizados, anterior.realizados, antes, String)}</small></div>
-                    <div><dt>Valor médio</dt><dd class="total">${preco(ticket(atual))}</dd>
+                    <div><dt>Valor médio</dt><dd class="total" data-conta="${ticket(atual)}" data-preco>${preco(ticket(atual))}</dd>
                         <small>${ticket(anterior) ? `${preco(ticket(anterior))} em ${antes}` : "Por atendimento"}</small></div>
-                    <div><dt>Cancelados</dt><dd class="total">${atual.cancelados}</dd>
+                    <div><dt>Cancelados</dt><dd class="total" data-conta="${atual.cancelados}">${atual.cancelados}</dd>
                         <small>${plural(atual.em_aberto, "ainda em aberto", "ainda em aberto")}</small></div>
                 </dl>
                 ${porDia.length === 0 ? html`<div class="vazio">
                     <strong>Nenhum atendimento concluído neste mês.</strong>
                     <p>O faturamento conta quando você abre um atendimento na agenda e escolhe Concluir.</p>
                 </div>` : html`<div class="resultados">
-                    <section>
+                    <section class="cartao">
                         <h2>Faturamento por dia</h2>
-                        <div class="grafico"></div>
+                        <div class="grafico cresce"></div>
                     </section>
-                    <section>
+                    <section class="cartao">
+                        <h2>Média por dia da semana</h2>
+                        ${mediaPorDiaDaSemana(porDia)}
+                    </section>
+                    <section class="cartao">
                         <h2>Por serviço</h2>
-                        <div class="rolagem"><table class="tabela">
+                        <table class="tabela">
                             <thead><tr><th>Serviço</th><th class="some"><span class="so-leitor">Proporção</span></th>
                                 <th class="direita">Atendimentos</th><th class="direita">Faturamento</th></tr></thead>
-                            <tbody>${porServico.map((item) => html`<tr>
+                            <tbody>${porServico.map((item, i) => html`<tr>
                                 <td><strong>${item.nome}</strong></td>
-                                <td class="some" data-css="width:40%"><span class="proporcao" data-css="width:${(item.faturamento / maior) * 100}%"></span></td>
+                                <td class="some" data-css="width:40%"><span class="proporcao" data-css="--i:${i};width:${(item.faturamento / maior) * 100}%"></span></td>
                                 <td class="direita">${item.atendimentos}</td>
                                 <td class="direita">${preco(item.faturamento)}</td>
                             </tr>`)}</tbody>
-                        </table></div>
+                        </table>
                     </section>
                 </div>`}`);
+            let larguraAtual = 0;
             desenharGrafico = () => {
                 const lugar = area.querySelector(".grafico");
-                if (lugar) mostrar(lugar, graficoPorDia(mes, porDia, lugar.clientWidth));
+                if (!lugar || lugar.clientWidth === larguraAtual) return;
+                // As barras só crescem na chegada dos dados, não ao mudar o tamanho da janela.
+                if (larguraAtual > 0) lugar.classList.remove("cresce");
+                larguraAtual = lugar.clientWidth;
+                mostrar(lugar, graficoPorDia(mes, porDia, larguraAtual));
             };
             desenharGrafico();
+            contar(area);
         } catch (erro) {
             if (numero === pedido) mostrar(area, html`<p class="aviso erro">${erro.message}</p>`);
         }

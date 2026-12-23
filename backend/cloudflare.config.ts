@@ -8,9 +8,9 @@ export default defineConfig({
         compatibilityFlags: ["nodejs_compat"],
         workersDev: true,
         assets: {
-            // A página 404 e os vídeos saem de services/arquivos.js.
+            // A página 404 sai de services/arquivos.js.
             notFoundHandling: "none",
-            runWorkerFirst: ["/api/*", "/videos/*"]
+            runWorkerFirst: ["/api/*"]
         },
         env: {
             ASSETS: bindings.assets(),

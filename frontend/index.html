@@ -10,17 +10,16 @@
     <link rel="icon" href="/imagens/favicon.svg" type="image/svg+xml">
     <link rel="preload" href="/fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fontes/archivo-italico.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" as="image" href="/imagens/abertura/cadeira-01.webp" media="(min-aspect-ratio: 4/5)" fetchpriority="high">
-    <link rel="preload" as="image" href="/imagens/abertura/m-cadeira-01.webp" media="not (min-aspect-ratio: 4/5)" fetchpriority="high">
+    <link rel="preload" as="image" href="/imagens/galeria/abertura.webp" media="(min-aspect-ratio: 4/5)" fetchpriority="high">
+    <link rel="preload" as="image" href="/imagens/galeria/abertura-em-pe.webp" media="not (min-aspect-ratio: 4/5)" fetchpriority="high">
     <link rel="stylesheet" href="/css/base.css">
     <link rel="stylesheet" href="/css/site.css">
     <script type="module" src="/js/topo.js"></script>
     <script type="module" src="/js/inicio.js"></script>
-    <script type="module" src="/js/cena.js"></script>
 </head>
 <body class="inicio">
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-    <header class="topo escuro no-filme">
+    <header class="topo escuro na-abertura">
         <a class="logo" href="/" aria-label="BarberFlow, página inicial"><svg viewBox="0 0 561.48 88.06" aria-hidden="true"><use href="/imagens/logo.svg#logo"/></svg></a>
         <nav aria-label="Principal">
             <a href="/#servicos">Serviços</a>
@@ -30,16 +29,15 @@
         <div class="topo-acoes" data-topo><a class="botao topo-agendar" href="/agendar">Agendar</a></div>
     </header>
     <main id="conteudo">
-        <section class="filme escuro" id="filme" aria-label="Abertura">
+        <section class="abertura escuro" id="abertura" aria-label="Abertura">
             <div class="palco">
                 <picture>
-                    <source srcset="/imagens/abertura/cadeira-01.webp" media="(min-aspect-ratio: 4/5)">
-                    <img class="palco-foto" src="/imagens/abertura/m-cadeira-01.webp" width="540" height="960" fetchpriority="high"
+                    <source srcset="/imagens/galeria/abertura.webp" media="(min-aspect-ratio: 4/5)">
+                    <img class="palco-foto" src="/imagens/galeria/abertura-em-pe.webp" width="540" height="960" fetchpriority="high"
                         alt="Cadeira de barbeiro em couro caramelo, vazia, dentro da barbearia">
                 </picture>
                 <div class="palco-veu"></div>
-                <canvas aria-hidden="true"></canvas>
-                <div class="fala fala-abre" data-de="0" data-ate="0.2">
+                <div class="fala">
                     <h1 class="titulo"><span><i>Sua cadeira</i></span> <span><i>está livre.</i></span></h1>
                     <p>Corte e barba com hora marcada. Escolha o serviço, veja o que está livre e reserve.</p>
                     <div class="fala-acoes">
@@ -48,11 +46,44 @@
                     </div>
                     <p class="proximo" id="proximo" aria-live="polite"></p>
                 </div>
-                <div class="fala fala-direita" data-de="0.32" data-ate="0.5" aria-hidden="true"><p class="titulo">Capricho<br>no corte,</p></div>
-                <div class="fala" data-de="0.58" data-ate="0.74" aria-hidden="true"><p class="titulo">na barba</p></div>
-                <div class="fala" data-de="0.84" data-ate="1.2" aria-hidden="true"><p class="titulo">e na hora<br>marcada.</p></div>
-                <div class="palco-linha"><i></i></div>
             </div>
+        </section>
+
+        <section class="passos" aria-labelledby="titulo-passos">
+            <h2 class="titulo" id="titulo-passos" data-entra="titulo">Como marcar</h2>
+            <ol data-entra="passos">
+                <li>
+                    <svg class="desenho tesoura" viewBox="0 0 240 160" aria-hidden="true">
+                        <path class="fio" d="M128 80H236"/>
+                        <g class="lamina"><path class="aco" d="M112 74 216 80 112 90z"/><path class="cabo" d="M116 82 76 104"/><circle class="cabo" cx="60" cy="112" r="17"/></g>
+                        <g transform="matrix(1 0 0 -1 0 160)"><g class="lamina"><path class="aco" d="M112 74 216 80 112 90z"/><path class="cabo" d="M116 82 76 104"/><circle class="cabo" cx="60" cy="112" r="17"/></g></g>
+                        <circle class="pino" cx="118" cy="80" r="5"/>
+                    </svg>
+                    <h3>1. Escolha o serviço</h3>
+                    <p>Preço e duração já aparecem.</p>
+                </li>
+                <li>
+                    <svg class="desenho calendario-anima" viewBox="0 0 240 160" aria-hidden="true">
+                        <rect class="folha" x="50" y="22" width="140" height="122" rx="14"/>
+                        <path class="argola" d="M84 12v20M156 12v20M50 56h140"/>
+                        <g class="celas"><rect x="66" y="70" width="16" height="15" rx="4" data-n="0"/><rect x="89" y="70" width="16" height="15" rx="4" data-n="1"/><rect x="112" y="70" width="16" height="15" rx="4" data-n="2"/><rect x="135" y="70" width="16" height="15" rx="4" data-n="3"/><rect x="158" y="70" width="16" height="15" rx="4" data-n="4"/><rect x="66" y="92" width="16" height="15" rx="4" data-n="1"/><rect x="89" y="92" width="16" height="15" rx="4" data-n="2"/><rect x="112" y="92" width="16" height="15" rx="4" data-n="3"/><rect x="158" y="92" width="16" height="15" rx="4" data-n="0"/><rect x="66" y="114" width="16" height="15" rx="4" data-n="2"/><rect x="89" y="114" width="16" height="15" rx="4" data-n="3"/><rect x="112" y="114" width="16" height="15" rx="4" data-n="4"/><rect x="135" y="114" width="16" height="15" rx="4" data-n="0"/><rect x="158" y="114" width="16" height="15" rx="4" data-n="1"/></g>
+                        <g class="escolhida"><rect x="131" y="88" width="24" height="23" rx="6"/><path d="m137 100 4 4 8-9"/></g>
+                    </svg>
+                    <h3>2. Escolha o horário</h3>
+                    <p>A lista mostra só o que está livre.</p>
+                </li>
+                <li>
+                    <svg class="desenho bilhete-anima" viewBox="0 0 240 160" aria-hidden="true">
+                        <rect class="folha" x="30" y="38" width="180" height="84" rx="14"/>
+                        <path class="listra" d="M56 38v84"/>
+                        <path class="linhas" d="M74 66h54M74 84h36M74 100h46"/>
+                        <circle class="disco" cx="168" cy="80" r="24"/>
+                        <path class="certo" pathLength="1" d="m157 81 8 8 15-17"/>
+                    </svg>
+                    <h3>3. Entre e confirme</h3>
+                    <p>Depois dá para remarcar ou cancelar pelo site.</p>
+                </li>
+            </ol>
         </section>
 
         <section class="servicos" id="servicos">
@@ -65,14 +96,26 @@
         <section class="livres" id="livres" aria-labelledby="titulo-livres">
             <div class="livres-texto">
                 <h2 class="titulo" id="titulo-livres" data-entra="titulo">A agenda,<br>ao vivo.</h2>
-                <p>Estes horários estão livres neste momento. Toque em um deles e a reserva já abre preenchida.</p>
+                <p>Estes horários estão livres neste momento. Quanto maior a barra, mais vagas no dia. Toque em um horário e a reserva já abre preenchida.</p>
             </div>
             <div class="livres-painel" id="painel-livres"></div>
         </section>
 
         <section class="planos escuro" id="planos" hidden>
-            <div class="planos-video" data-entra="corte">
-                <video src="/videos/poste.mp4" poster="/imagens/galeria/poste.webp" width="960" height="540" muted loop playsinline preload="none" aria-hidden="true"></video>
+            <div class="planos-poste" data-entra="corte">
+                <div><svg class="poste" viewBox="0 0 200 520" aria-hidden="true">
+                    <defs>
+                        <clipPath id="vidro"><path d="M62 100h76v320H62z"/></clipPath>
+                        <linearGradient id="brilho"><stop offset="0" stop-color="#070b18" stop-opacity=".5"/><stop offset=".3" stop-color="#fff" stop-opacity=".35"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#070b18" stop-opacity=".55"/></linearGradient>
+                        <linearGradient id="metal"><stop offset="0" stop-color="#7f8cab"/><stop offset=".3" stop-color="#fff"/><stop offset=".6" stop-color="#c3cde2"/><stop offset="1" stop-color="#5d6988"/></linearGradient>
+                    </defs>
+                    <g clip-path="url(#vidro)">
+                        <path fill="#fff" d="M62 100h76v320H62z"/>
+                        <g class="faixas"><path fill="#2b7bff" d="M62 -44 138 -104v30L62 -14zM62 60 138 0v30L62 90zM62 164 138 104v30L62 194zM62 268 138 208v30L62 298zM62 372 138 312v30L62 402zM62 476 138 416v30L62 506z"/><path fill="#0d1a42" d="M62 8 138 -52v30L62 38zM62 112 138 52v30L62 142zM62 216 138 156v30L62 246zM62 320 138 260v30L62 350zM62 424 138 364v30L62 454zM62 528 138 468v30L62 558z"/></g>
+                        <path fill="url(#brilho)" d="M62 100h76v320H62z"/>
+                    </g>
+                    <g fill="url(#metal)"><circle cx="100" cy="36" r="24"/><rect x="66" y="56" width="68" height="16" rx="6"/><rect x="50" y="70" width="100" height="34" rx="9"/><rect x="50" y="416" width="100" height="34" rx="9"/><rect x="66" y="448" width="68" height="16" rx="6"/><circle cx="100" cy="482" r="20"/></g>
+                </svg></div>
             </div>
             <div class="planos-texto">
                 <h2 class="titulo" data-entra="titulo">Cabelo em dia<br>o mês inteiro.</h2>
@@ -94,7 +137,7 @@
             <div class="casa-horarios">
                 <h2 class="titulo" data-entra="titulo">Quando abrimos</h2>
                 <p id="aberto" class="aberto"></p>
-                <dl id="semana"></dl>
+                <dl id="semana" data-entra="semana"></dl>
             </div>
         </section>
 

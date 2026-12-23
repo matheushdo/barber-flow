@@ -6,7 +6,7 @@ Agenda online e painel de gestão para barbearia. O cliente escolhe o serviço, 
 
 **Site**
 
-- Abertura em vídeo controlada pela rolagem, com versão estática para quem prefere menos movimento
+- Desenhos e gráficos animados em SVG, parados para quem prefere menos movimento
 - Modo claro e escuro, seguindo o sistema ou a escolha da pessoa
 - Horários livres dos próximos dias já na página inicial
 - Tabela de preços e horários de funcionamento lidos do banco
@@ -89,15 +89,14 @@ frontend
 ├── css/                   base (cores, temas, componentes), site e painel
 ├── js/                    módulos do site e, em admin/, do painel
 ├── fontes/
-├── imagens/               logo, fotos e quadros da abertura
-└── videos/
+└── imagens/               logo e fotos
 ```
 
-Arquivos de `fontes/`, `imagens/` e `videos/` ficam 30 dias no cache do navegador. Ao trocar um deles depois de publicado, use um nome novo.
+Arquivos de `fontes/` e `imagens/` ficam 30 dias no cache do navegador. Ao trocar um deles depois de publicado, use um nome novo.
 
 ## Créditos
 
-Fotos e vídeo extraídos de clipes do [Mixkit](https://mixkit.co/license/), sob a Mixkit Stock Video Free License. Fonte: Archivo, sob a SIL Open Font License.
+Fotos extraídas de clipes do [Mixkit](https://mixkit.co/license/), sob a Mixkit Stock Video Free License. Fonte: Archivo, sob a SIL Open Font License.
 
 ## API
 

@@ -1,12 +1,13 @@
 import { api } from "./api.js";
 import {
     DIAS, DIAS_CURTOS, dataPorExtenso, dataRelativa, duracao, hoje, hora, mesDe, paraData, paraMinutos,
-    periodosPorExtenso, preco, somarMeses
+    periodosPorExtenso, plural, preco, somarMeses
 } from "./formatos.js";
 import { fotoDe } from "./fotos.js";
 import { esqueletos, html, icone, mostrar } from "./interface.js";
 
 const $ = (seletor) => document.querySelector(seletor);
+const VISIVEIS = 12;
 const parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Marca o que entrou na tela; o movimento em si fica no CSS.
@@ -71,8 +72,9 @@ function mostrarLivres(servicos) {
     let dia = null;
     let pedido = 0;
 
-    const desenhar = () => {
+    const desenhar = (crescer = false) => {
         const escolhido = dias?.find((item) => item.data === dia);
+        const maior = Math.max(1, ...(dias ?? []).map((item) => item.horarios.length));
         mostrar(painel, html`
             <div class="pilulas" role="group" aria-label="Serviço">
                 ${servicos.map((item) => html`<button type="button" data-servico="${item.id}" aria-pressed="${item === servico}">${item.nome}</button>`)}
@@ -80,16 +82,20 @@ function mostrarLivres(servicos) {
             ${!dias ? html`<div class="livres-espera">${esqueletos(3, "3.2rem")}</div>` : dias.length === 0
                 ? html`<p class="dica">Sem vagas nos próximos dias para este serviço.</p>` : html`
                 <div class="dias-livres" role="group" aria-label="Dia">
-                    ${dias.map(({ data }) => html`
-                        <button type="button" data-dia="${data}" aria-pressed="${data === dia}" aria-label="${dataPorExtenso(data)}">
+                    ${dias.map(({ data, horarios }, i) => html`
+                        <button type="button" data-dia="${data}" aria-pressed="${data === dia}"
+                            aria-label="${dataPorExtenso(data)}, ${plural(horarios.length, "horário livre", "horários livres")}">
+                            <span class="barra-vagas ${crescer && "cresce"}" data-css="--p:${horarios.length / maior};--i:${i}"><b>${horarios.length}</b><i></i></span>
                             <span>${data === hoje() ? "Hoje" : DIAS_CURTOS[paraData(data).getDay()]}</span>
                             <strong class="titulo">${paraData(data).getDate()}</strong>
                         </button>`)}
                 </div>
                 <div class="horas-livres" aria-live="polite">
-                    ${escolhido.horarios.map((horario, i) => html`
+                    ${escolhido.horarios.slice(0, VISIVEIS).map((horario, i) => html`
                         <a data-css="--i:${Math.min(i, 20)}" href="/agendar?servico=${servico.id}&dia=${dia}&horario=${horario}">${horario}</a>`)}
-                </div>`}`);
+                </div>
+                ${escolhido.horarios.length > VISIVEIS && html`<a class="ver-todos" href="/agendar?servico=${servico.id}&dia=${dia}">
+                    Ver os ${escolhido.horarios.length} horários do dia ${icone("seta")}</a>`}`}`);
     };
 
     async function carregar() {
@@ -105,7 +111,7 @@ function mostrarLivres(servicos) {
             if (numero !== pedido) return;
             dias = achados.filter((item) => item.horarios.length > 0).slice(0, 6);
             dia = dias.some((item) => item.data === dia) ? dia : dias[0]?.data;
-            desenhar();
+            desenhar(true);
         } catch (erro) {
             if (numero === pedido) mostrar(painel, html`<p class="aviso erro">${erro.message}</p>`);
         }
@@ -154,13 +160,24 @@ async function mostrarHorarios() {
         const diaDeHoje = new Date().getDay();
         const ordem = [1, 2, 3, 4, 5, 6, 0].map((dia) => funcionamento[dia]);
 
+        const periodos = funcionamento.flatMap((dia) => dia.periodos);
+        const abre = Math.min(...periodos.map((item) => paraMinutos(item.inicio)));
+        const fecha = Math.max(...periodos.map((item) => paraMinutos(item.fim)));
+        const lugar = (minutos) => ((minutos - abre) / (fecha - abre)) * 100;
+        const agora = new Date().getHours() * 60 + new Date().getMinutes();
+
         aberto.textContent = situacaoAgora(funcionamento);
         aberto.classList.toggle("sim", aberto.textContent.startsWith("Aberto"));
-        mostrar($("#semana"), html`${ordem.map(({ dia, periodos }) => html`
+        mostrar($("#semana"), html`${ordem.map(({ dia, periodos }, i) => html`
             <div class="${dia === diaDeHoje ? "hoje" : ""}">
                 <dt>${DIAS[dia]}${dia === diaDeHoje && " (hoje)"}</dt>
-                <dd>${periodosPorExtenso(periodos)}</dd>
+                <dd>${periodosPorExtenso(periodos)}
+                    <span class="linha-do-dia" aria-hidden="true">
+                        ${periodos.map((item) => html`<i data-css="--i:${i};left:${lugar(paraMinutos(item.inicio))}%;width:${lugar(paraMinutos(item.fim)) - lugar(paraMinutos(item.inicio))}%"></i>`)}
+                        ${dia === diaDeHoje && agora > abre && agora < fecha && html`<b data-css="left:${lugar(agora)}%"></b>`}
+                    </span></dd>
             </div>`)}`);
+        observar($("#horarios"));
     } catch {
         aberto.textContent = "Não deu para carregar os horários agora.";
     }
@@ -190,19 +207,18 @@ function acenderManifesto() {
     atualizar();
 }
 
-// O vídeo só carrega e toca enquanto aparece.
-function tocarVideo() {
-    const video = $(".planos-video video");
-    if (parado || navigator.connection?.saveData) return;
+// O topo fica transparente enquanto a foto de abertura está atrás dele.
+function acompanharTopo() {
+    const topo = $(".topo");
     new IntersectionObserver(([item]) => {
-        if (item.isIntersecting) video.play().catch(() => {});
-        else video.pause();
-    }).observe(video);
+        topo.classList.toggle("na-abertura", item.isIntersecting);
+        topo.classList.toggle("escuro", item.isIntersecting);
+    }, { rootMargin: `-${topo.offsetHeight}px 0px 0px` }).observe($("#abertura"));
 }
 
 observar();
 acenderManifesto();
-tocarVideo();
+acompanharTopo();
 mostrarServicos();
 mostrarHorarios();
 mostrarProximo();
