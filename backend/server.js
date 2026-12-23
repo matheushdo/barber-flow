@@ -18,7 +18,7 @@ const origensPermitidas = (process.env.CORS_ORIGIN || "")
 app.use(cors({
     origin(origem, callback) {
         const origemLocal =
-    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origem || "");
+    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origem || "") || origem === "null";
         const permitida = !origem || origensPermitidas.includes(origem) ||
             (process.env.NODE_ENV !== "production" && origemLocal);
         callback(null, permitida);

@@ -2225,3 +2225,103 @@ button.calendario-dia:hover {
     }
 
 }
+
+/* ============================================================
+   FEEDBACK VISUAL (TOAST / NOTIFICAÇÃO)
+   ============================================================ */
+
+.toast-container {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 280px;
+    max-width: 440px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: rgba(11, 20, 34, 0.94);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    transform: translateX(120%);
+    opacity: 0;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+}
+
+.toast.visivel {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+.toast-sucesso {
+    border-color: rgba(16, 185, 129, 0.45);
+    box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.6), 0 0 24px rgba(16, 185, 129, 0.18);
+}
+
+.toast-erro {
+    border-color: rgba(239, 68, 68, 0.45);
+    box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.6), 0 0 24px rgba(239, 68, 68, 0.18);
+}
+
+.toast-icone-box {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.toast-sucesso .toast-icone-box {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+}
+
+.toast-erro .toast-icone-box {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+}
+
+.toast-icone {
+    width: 18px;
+    height: 18px;
+}
+
+.toast-texto {
+    color: #f1f5f9;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+}
+
+@media (max-width: 600px) {
+    .toast-container {
+        top: 16px;
+        right: 16px;
+        left: 16px;
+    }
+
+    .toast {
+        min-width: 0;
+        width: 100%;
+        max-width: none;
+    }
+}
+

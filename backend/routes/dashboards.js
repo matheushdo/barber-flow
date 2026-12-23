@@ -172,9 +172,9 @@ router.get("/proximos-atendimentos", (req, res) => {
 
         servicos.nome AS servico,
 
-        agendamentos.data,
+        DATE_FORMAT(agendamentos.data, '%Y-%m-%d') AS data,
 
-        agendamentos.horario
+        TIME_FORMAT(agendamentos.horario, '%H:%i') AS horario
 
     FROM agendamentos
 
